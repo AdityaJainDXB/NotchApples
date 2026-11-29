@@ -1,6 +1,15 @@
-# Handoff (updated 20 November 2026)
+# Handoff (updated 29 November 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 2.2.86: AI freeze fix (29 November 2026, Mac and Windows; weekly routine)
+
+- #135: the 2.2.82 redraw limit only covered the NotchAI tab; the **AI tab** (`ClaudeChatView`) still redrew on every token. Now throttled too (`StreamingReply`, tested). Likely fix, not profiled; keep #135 open until the reporter confirms.
+- `notchapple://ask` and unmuting through `notchapple://mic` ask first. Windows: "Lost my key?" link; `levels.rs` releases the capture on errors.
+- **Open, MEDIUM, from this audit (not fixed):** (1) Windows commands `run_command`, `convert_write`, `convert_run`, `read_file_base64`, `open_path`, `launch_app` and `http` accept any command, path or host from the webview; no script-injection path was found, but any future one would become full code execution. Lock them down (needs design: plugins and custom Actions use them). (2) Windows updater: hash optional, `update_run_installer` runs a fixed temp file unchecked. (3) `plugins.rs run_with_timeout` loses output over about 4 KB (pipe read only after exit). (4) `FriendsLogic` damaged-seed fallback makes a new key on every access, so Friends fails silently; regenerate once in `FriendsStore.identity()`. (5) Worker redeem: if the `used` write fails the code is blocked for an hour; a top-up payload without a quantity field is credited as 1 (check Whop's field name). (6) Other `notchapple://` actions (note, todo, theme, profile, activity) still run without a prompt.
+- **Open, LOW:** `levels.rs` reads 24-bit mixes as 16-bit and `LEVELS.lock().unwrap()`; Desert Heat leaves window listeners on stop (own window, destroyed on close) and builds HTML unescaped from its own constants; Music Wall `stop` does not free WebGL (never called today).
+- **Owner:** the "Weekly site update and audit" GitHub workflow has failed every week since 19 Oct: the `audit` job cannot get an OIDC token. Likely fix: pass `github_token: ${{ github.token }}` to both `claude-code-action` steps (keeps that job read-only; adding `id-token: write` would hand it the Claude app's write token). Not changed, because it switches on an unattended job that comments on issues and opens pull requests.
+- Worker changes from 2.2.84/2.2.85 still need `cd server/license-worker && npx wrangler deploy` unless already done.
 
 ## 2.2.85: audit fixes (28 November 2026, Mac; server needs a deploy)
 

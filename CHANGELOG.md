@@ -4,6 +4,13 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.86 · Windows 2.2.86 BETA · 29 November 2026 · AI freeze fix
+
+- Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)
+- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on
+- Windows: a new Lost my key? link under the key field (on a locked tab and in Settings, Access) opens key recovery
+- Windows: the Music Wall's sound capture is now released when the PC's audio device changes or fails
+
 ### Mac 2.2.85 · 28 November 2026 · Security and reliability fixes
 
 - Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself

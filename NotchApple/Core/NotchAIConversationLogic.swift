@@ -62,3 +62,15 @@ struct StreamPublishGate {
         return true
     }
 }
+
+/// A reply being streamed: keeps every piece and says when the screen should be updated (see `StreamPublishGate`).
+struct StreamingReply {
+    private(set) var text = ""
+    private var gate = StreamPublishGate()
+
+    /// Adds a piece. Returns the whole text when it is time to redraw, nil while the redraw is held back.
+    mutating func append(_ piece: String, now: TimeInterval) -> String? {
+        text += piece
+        return gate.shouldPublish(now: now) ? text : nil
+    }
+}

@@ -20,6 +20,10 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.86", date: "29 November 2026", headline: "AI freeze fix", items: [
+            "- Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)",
+            "- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on"
+        ]),
         ReleaseNote(version: "2.2.85", date: "28 November 2026", headline: "Security and reliability fixes", items: [
             "- Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself",
             "- Fixed: the notchapple://focus link from a Shortcuts Focus automation (focus?on=1&profile=Work) now works; it was hidden behind the focus timer link of the same name",

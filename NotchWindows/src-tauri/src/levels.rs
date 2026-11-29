@@ -74,51 +74,55 @@ mod capture {
             let channels = (*format).nChannels.max(1) as usize;
             let rate = (*format).nSamplesPerSec as f32;
             let bits = (*format).wBitsPerSample;
-            // 100 ms buffer, listen-only loopback of the shared mix.
-            client.Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 1_000_000, 0, format, None)?;
-            let capture: IAudioCaptureClient = client.GetService()?;
-            client.Start()?;
-            LIVE.store(true, Ordering::Relaxed);
-            let centres = [90.0f32, 400.0, 1600.0, 6000.0];
-            let mut filters: Vec<BandPass> = centres.iter().map(|c| BandPass::new(*c, 1.1, rate)).collect();
-            let mut peaks = [0.02f32; 4];
-            let mut acc = [0.0f32; 4];
-            let mut count = 0usize;
-            let block = (rate / 30.0) as usize;   // ~30 updates a second
-            loop {
-                if now_ms().saturating_sub(LAST_ASK.load(Ordering::Relaxed)) > 4000 { break; }   // nobody is watching: stop
-                std::thread::sleep(std::time::Duration::from_millis(10));
+            // In its own closure so an error (the output device was unplugged, say) still stops the capture and frees the format.
+            let result = (|| -> windows::core::Result<()> {
+                // 100 ms buffer, listen-only loopback of the shared mix.
+                client.Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 1_000_000, 0, format, None)?;
+                let capture: IAudioCaptureClient = client.GetService()?;
+                client.Start()?;
+                LIVE.store(true, Ordering::Relaxed);
+                let centres = [90.0f32, 400.0, 1600.0, 6000.0];
+                let mut filters: Vec<BandPass> = centres.iter().map(|c| BandPass::new(*c, 1.1, rate)).collect();
+                let mut peaks = [0.02f32; 4];
+                let mut acc = [0.0f32; 4];
+                let mut count = 0usize;
+                let block = (rate / 30.0) as usize;   // ~30 updates a second
                 loop {
-                    let packet = capture.GetNextPacketSize()?;
-                    if packet == 0 { break; }
-                    let mut data = std::ptr::null_mut();
-                    let mut frames = 0u32;
-                    let mut flags = 0u32;
-                    capture.GetBuffer(&mut data, &mut frames, &mut flags, None, None)?;
-                    let silent = flags & (AUDCLNT_BUFFERFLAGS_SILENT.0 as u32) != 0;
-                    for f in 0..frames as usize {
-                        let mut x = 0.0f32;
-                        if !silent && !data.is_null() {
-                            for c in 0..channels {
-                                let i = f * channels + c;
-                                x += if bits == 32 { *(data as *const f32).add(i) } else { *(data as *const i16).add(i) as f32 / 32768.0 };
+                    if now_ms().saturating_sub(LAST_ASK.load(Ordering::Relaxed)) > 4000 { break; }   // nobody is watching: stop
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                    loop {
+                        let packet = capture.GetNextPacketSize()?;
+                        if packet == 0 { break; }
+                        let mut data = std::ptr::null_mut();
+                        let mut frames = 0u32;
+                        let mut flags = 0u32;
+                        capture.GetBuffer(&mut data, &mut frames, &mut flags, None, None)?;
+                        let silent = flags & (AUDCLNT_BUFFERFLAGS_SILENT.0 as u32) != 0;
+                        for f in 0..frames as usize {
+                            let mut x = 0.0f32;
+                            if !silent && !data.is_null() {
+                                for c in 0..channels {
+                                    let i = f * channels + c;
+                                    x += if bits == 32 { *(data as *const f32).add(i) } else { *(data as *const i16).add(i) as f32 / 32768.0 };
+                                }
+                                x /= channels as f32;
                             }
-                            x /= channels as f32;
+                            for (k, filt) in filters.iter_mut().enumerate() { let y = filt.run(x); acc[k] += y * y; }
+                            count += 1;
+                            if count >= block {
+                                let rms = [ (acc[0] / count as f32).sqrt(), (acc[1] / count as f32).sqrt(), (acc[2] / count as f32).sqrt(), (acc[3] / count as f32).sqrt() ];
+                                *LEVELS.lock().unwrap() = normalise(rms, &mut peaks);
+                                acc = [0.0; 4]; count = 0;
+                            }
                         }
-                        for (k, filt) in filters.iter_mut().enumerate() { let y = filt.run(x); acc[k] += y * y; }
-                        count += 1;
-                        if count >= block {
-                            let rms = [ (acc[0] / count as f32).sqrt(), (acc[1] / count as f32).sqrt(), (acc[2] / count as f32).sqrt(), (acc[3] / count as f32).sqrt() ];
-                            *LEVELS.lock().unwrap() = normalise(rms, &mut peaks);
-                            acc = [0.0; 4]; count = 0;
-                        }
+                        capture.ReleaseBuffer(frames)?;
                     }
-                    capture.ReleaseBuffer(frames)?;
                 }
-            }
+                Ok(())
+            })();
             let _ = client.Stop();
             CoTaskMemFree(Some(format as *const _));
-            Ok(())
+            result
         }
     }
 }

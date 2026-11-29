@@ -412,6 +412,8 @@ final class ClaudeChatModel: ObservableObject {
                     history[i] = m
                 }
             }
+            // What has arrived so far. The bubble is redrawn only a few times a second (see StreamPublishGate).
+            var streamed = StreamingReply()
             do {
                 if provider == .openRouter {
                     // Free OpenRouter models are often busy or can't read images: retry and fall back to ones that can.
@@ -427,7 +429,7 @@ final class ClaudeChatModel: ObservableObject {
                     }
                 } else {
                     for try await piece in AIClient.stream(history, provider: provider, model: model, system: system) {
-                        update(replyID) { $0.text += piece }
+                        if let text = streamed.append(piece, now: ProcessInfo.processInfo.systemUptime) { update(replyID) { $0.text = text } }
                     }
                 }
                 if Task.isCancelled { update(replyID) { $0.stopped = true } }
@@ -446,6 +448,8 @@ final class ClaudeChatModel: ObservableObject {
             } catch {
                 self.error = error.localizedDescription
             }
+            // Show everything that arrived, also after a stop or an error (the redraw limit may have held the end back).
+            if !streamed.text.isEmpty { update(replyID) { $0.text = streamed.text } }
             // Drop an empty reply (failed before any text arrived).
             if let r = messages.first(where: { $0.id == replyID }), r.text.isEmpty {
                 messages.removeAll { $0.id == replyID }

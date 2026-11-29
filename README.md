@@ -150,6 +150,13 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.86 · Windows 2.2.86 BETA · 29 November 2026 · AI freeze fix
+
+- Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)
+- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on
+- Windows: a new Lost my key? link under the key field (on a locked tab and in Settings, Access) opens key recovery
+- Windows: the Music Wall's sound capture is now released when the PC's audio device changes or fails
+
 ### Mac 2.2.85 · 28 November 2026 · Security and reliability fixes
 
 - Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself
@@ -164,13 +171,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Fixed: the calculator could close the app when solving or factoring an equation with very large or awkward fractions; it now falls back to a decimal answer
 - Fixed: restoring a settings backup no longer overwrites licence, update-server or other machine-specific settings with the file's values
 - Fixed: an admin key with redeemed Humanizer top-up words could overflow the word counter
-
-### Mac 2.2.83 · 20 November 2026 · 🌴 Desert Heat
-
-- New: Desert Heat, an open-world game set in Dubai and Abu Dhabi (Games → Desert Heat → Play full screen). Real Dubai roads from OpenStreetMap, traffic, the Metro, landmarks, weather, the desert, Abu Dhabi and Yas
-- Two characters you switch between, Fareej and Fatimah, and a story of 29 missions with planned heists and two endings
-- Guns and police, shops you can enter, a phone with GPS and a bank, ride-hailing jobs, cars and tuning, property, jet skis and a helicopter. Online play is coming soon
-- Windows got Desert Heat in 2.2.82; Windows 2.2.83 has no code changes
 
 ## Plugins
 

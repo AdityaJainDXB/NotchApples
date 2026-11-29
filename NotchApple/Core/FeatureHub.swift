@@ -201,11 +201,15 @@ enum FeatureHub {
             switch parts.first ?? "" {
             case "ask":
                 AppDelegate.showNotch(tab: .claude)
-                if let q = query["q"], !q.isEmpty { ClaudeChatModel.shared.send(q) }
+                // A link can come from any web page, and a question spends your AI allowance and can read the clipboard (/summarize).
+                if let q = query["q"], !q.isEmpty,
+                   URLHandler.confirm("Send this to your AI provider?", detail: "A link or app asked Notch Apple to send: \(q.prefix(300))") { ClaudeChatModel.shared.send(q) }
             case "palette": CommandPalette.toggle()
             case "grab": TextGrab.shared.grab {}
-        case "mic": MicMute.shared.toggle()
-        case "dnd": DNDToggle.toggle()
+            case "mic":
+                // Muting is harmless; turning the microphone back on asks first.
+                if !MicMute.shared.isMuted || URLHandler.confirm("Turn the microphone back on?", detail: "A link or app asked Notch Apple to do this.") { MicMute.shared.toggle() }
+            case "dnd": DNDToggle.toggle()
             case "ruler": ScreenRuler.show()
             case "markup": ScreenMarkup.captureAndMarkUp()
             case "note": if let t = query["text"] { NotesStore.shared.add(t) }

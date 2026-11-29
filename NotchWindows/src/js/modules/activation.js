@@ -46,7 +46,8 @@ export function keyField(onDone) {
        { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' }],
       { duration: 320, easing: 'ease-in-out' });
   });
-  const host = el('div', { class: 'col', style: 'align-items:center;gap:6px;width:100%' }, input, error, button);
+  const lost = el('a', { class: 'small', onclick: () => openUrl(`${BUY_URL}#recover`) }, 'Lost my key?');
+  const host = el('div', { class: 'col', style: 'align-items:center;gap:6px;width:100%' }, input, error, button, lost);
   return host;
 }
 

@@ -21,6 +21,8 @@ For Hey Clicky comparison rows: Equivalent and verified · Better or extended ·
 
 ## Handoff: what remains, for whoever continues (12 November 2026)
 
+Checked 29 November 2026 (weekly routine, 2.2.86): no NotchAI backlog work was done; the items below are unchanged.
+
 The owner is handing the remaining features to another developer. This section is the starting point; the **Living status** table further down is the detailed truth for each row.
 
 ### Your first steps (do these in order)

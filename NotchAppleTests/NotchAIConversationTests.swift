@@ -134,3 +134,13 @@ final class StreamPublishGateTests: XCTestCase {
         XCTAssertTrue(g.shouldPublish(now: 50))
     }
 }
+
+final class StreamingReplyTests: XCTestCase {
+    func testHeldBackPiecesAreKeptAndPublishedLater() {
+        var r = StreamingReply()
+        XCTAssertEqual(r.append("Hel", now: 1), "Hel")
+        XCTAssertNil(r.append("lo", now: 1.01))
+        XCTAssertEqual(r.text, "Hello")
+        XCTAssertEqual(r.append("!", now: 1.2), "Hello!")
+    }
+}
