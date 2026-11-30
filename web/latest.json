@@ -1,11 +1,11 @@
 {
-  "version": "2.2.84",
-  "title": "Notch Apple 2.2.84 · Stability fixes",
-  "notes": "## Notch Apple 2.2.84\n\n- Fixed: a stopped or interrupted AI answer now shows all the text that had arrived, and a late reply from an earlier chat can no longer appear in a new one (issue #135 follow-up)\n- Fixed: the calculator could close the app when solving or factoring an equation with very large or awkward fractions; it now falls back to a decimal answer\n- Fixed: restoring a settings backup no longer overwrites licence, update-server or other machine-specific settings with the file's values\n- Fixed: an admin key with redeemed Humanizer top-up words could overflow the word counter\n",
-  "published": "2026-11-22T06:15:38Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.84/NotchApple-2.2.84.dmg",
-  "dmgSize": 37143257,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.84",
+  "version": "2.2.85",
+  "title": "Notch Apple 2.2.85",
+  "notes": "## Notch Apple 2.2.85\n\n- Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself\n- Fixed: the notchapple://focus link from a Shortcuts Focus automation (focus?on=1&profile=Work) now works; it was hidden behind the focus timer link of the same name\n- Fixed: a damaged Friends key in storage no longer closes the app; a fresh key is made instead\n- Fixed: adding a second passkey to a key now needs one of its existing passkeys to confirm it (the app opens the browser twice)\n- Fixed: a Humanizer top-up bought in a different quantity no longer takes the payment total as the number of units; a code redeemed twice at the same moment is no longer added twice (licence server; needs a worker deploy)\n",
+  "published": "2026-11-28T18:30:48Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.85/NotchApple-2.2.85.dmg",
+  "dmgSize": 37213677,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.85",
   "stars": 4,
   "windows": {
     "version": "2.2.82",
