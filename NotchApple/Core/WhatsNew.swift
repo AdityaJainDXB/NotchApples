@@ -22,7 +22,8 @@ enum WhatsNew {
     static let releases: [ReleaseNote] = [
         ReleaseNote(version: "2.2.86", date: "29 November 2026", headline: "AI freeze fix", items: [
             "- Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)",
-            "- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on"
+            "- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on",
+            "- Fixed: opening the notch no longer turns the whole menu bar nearly black; the dimming is now light, so the menu bar stays readable over your wallpaper (issue #142)"
         ]),
         ReleaseNote(version: "2.2.85", date: "28 November 2026", headline: "Security and reliability fixes", items: [
             "- Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself",

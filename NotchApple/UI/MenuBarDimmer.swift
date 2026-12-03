@@ -16,8 +16,9 @@ final class MenuBarDimmer {
     static let key = "notch.dimMenuBar"
     static var isOn: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 
-    /// How dark the menu bar gets: faint enough to still read a name if you look for it.
-    private let strength: CGFloat = 0.82
+    /// How dark the menu bar gets. It was 0.82, which read as the whole top bar turning black over a light wallpaper
+    /// (issue #142); now a light shade that keeps the menu names readable while the open notch still stands out.
+    private let strength: CGFloat = 0.4
     private var panel: NSPanel?
 
     /// Fades the strip in over the menu bar of `screen`, just under the notch's own window (`level`). Does nothing when the menu bar

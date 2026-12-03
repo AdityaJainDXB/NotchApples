@@ -154,6 +154,7 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 - Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)
 - Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on
+- Fixed: opening the notch no longer turns the whole menu bar nearly black; the dimming is now light, so the menu bar stays readable over your wallpaper (issue #142)
 - Windows: a new Lost my key? link under the key field (on a locked tab and in Settings, Access) opens key recovery
 - Windows: the Music Wall's sound capture is now released when the PC's audio device changes or fails
 
