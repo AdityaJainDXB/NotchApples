@@ -150,6 +150,11 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.87 · Windows 2.2.87 BETA · 6 December 2026 · Friends key and Windows fixes
+
+- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key
+- Windows: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)
+
 ### Mac 2.2.86 · Windows 2.2.86 BETA · 29 November 2026 · AI freeze fix
 
 - Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)
@@ -165,13 +170,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Fixed: a damaged Friends key in storage no longer closes the app; a fresh key is made instead
 - Fixed: adding a second passkey to a key now needs one of its existing passkeys to confirm it (the app opens the browser twice)
 - Fixed: a Humanizer top-up bought in a different quantity no longer takes the payment total as the number of units; a code redeemed twice at the same moment is no longer added twice (licence server; needs a worker deploy)
-
-### Mac 2.2.84 · 22 November 2026 · Stability fixes
-
-- Fixed: a stopped or interrupted AI answer now shows all the text that had arrived, and a late reply from an earlier chat can no longer appear in a new one (issue #135 follow-up)
-- Fixed: the calculator could close the app when solving or factoring an equation with very large or awkward fractions; it now falls back to a decimal answer
-- Fixed: restoring a settings backup no longer overwrites licence, update-server or other machine-specific settings with the file's values
-- Fixed: an admin key with redeemed Humanizer top-up words could overflow the word counter
 
 ## Plugins
 

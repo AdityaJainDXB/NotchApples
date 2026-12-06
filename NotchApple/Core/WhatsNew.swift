@@ -20,6 +20,10 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.87", date: "6 December 2026", headline: "Friends key and Windows fixes", items: [
+            "- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key",
+            "- Windows: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)"
+        ]),
         ReleaseNote(version: "2.2.86", date: "29 November 2026", headline: "AI freeze fix", items: [
             "- Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)",
             "- Changed: a notchapple://ask link now asks before it sends a question to your AI provider, and notchapple://mic asks before it turns the microphone back on",

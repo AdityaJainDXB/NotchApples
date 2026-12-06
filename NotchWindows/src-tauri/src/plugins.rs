@@ -133,20 +133,35 @@ pub fn run_with_timeout(mut cmd: Command, timeout: Duration) -> Result<String, S
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("Couldn't run it: {e}"))?;
+    // Drain both pipes on helper threads while we wait: a child that prints more than the pipe buffer
+    // (about 4 KB on Windows) would otherwise block on write until the timeout kills it.
+    fn drain<R: std::io::Read + Send + 'static>(r: Option<R>) -> std::thread::JoinHandle<Vec<u8>> {
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            if let Some(mut r) = r {
+                let _ = r.read_to_end(&mut buf);
+            }
+            buf
+        })
+    }
+    let out_t = drain(child.stdout.take());
+    let err_t = drain(child.stderr.take());
     let start = Instant::now();
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
             Ok(None) if start.elapsed() > timeout => {
                 let _ = child.kill();
+                let _ = child.wait();
                 return Err(format!("Stopped after {} seconds.", timeout.as_secs()));
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(50)),
             Err(e) => return Err(e.to_string()),
         }
     }
-    let out = child.wait_with_output().map_err(|e| e.to_string())?;
-    let text = String::from_utf8_lossy(if out.stdout.is_empty() { &out.stderr } else { &out.stdout }).to_string();
+    let stdout = out_t.join().unwrap_or_default();
+    let stderr = err_t.join().unwrap_or_default();
+    let text = String::from_utf8_lossy(if stdout.is_empty() { &stderr } else { &stdout }).to_string();
     Ok(text.chars().take(4000).collect())
 }
 
@@ -189,7 +204,9 @@ pub async fn run_command(command: String) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_name;
+    use super::{parse_name, run_with_timeout};
+    use std::process::Command;
+    use std::time::Duration;
 
     #[test]
     fn reads_the_interval_from_the_file_name() {
@@ -199,5 +216,14 @@ mod tests {
         assert_eq!(parse_name("news.1h.bat"), ("news".into(), 3600));
         assert_eq!(parse_name("plain.ps1"), ("plain".into(), 300));
         assert_eq!(parse_name("my-stats.2d.js"), ("my stats".into(), 172_800));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn big_output_does_not_hang() {
+        let mut c = Command::new("sh");
+        c.args(["-c", "head -c 300000 /dev/zero | tr '\\0' 'a'"]);
+        let out = run_with_timeout(c, Duration::from_secs(10)).unwrap();
+        assert_eq!(out.len(), 4000);
     }
 }

@@ -1,6 +1,14 @@
-# Handoff (updated 29 November 2026)
+# Handoff (updated 6 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 2.2.87: Friends key and Windows output fixes (6 December 2026, Mac and Windows; weekly routine)
+
+- Fixed from the weekly audit: `FriendIdentity` damaged-seed fallback now derives one stable key from the damaged bytes (was a new random key on every read; tested). Windows `run_with_timeout` now drains stdout and stderr on helper threads (large output no longer stalls until the timeout; Rust test added; not run on a real Windows PC).
+- **Open, MEDIUM (not fixed):** (1) Windows command lockdown still open (`run_command`, `convert_write`, `convert_read`, `launch_app`, `open_path` reachable from any local window; needs a `build.rs` AppManifest and per-window permissions, a design decision). (2) Updater: hash and size come from the page, `update_run_installer` runs the temp file unchecked, the download is held in memory with no size cap. (3) `convert.rs` PowerPoint conversion calls `Quit()` on an already open PowerPoint; shared LibreOffice temp folder. (4) `%` in paths is expanded by `cmd /C start` (apps.rs) and the update script. (5) A `notchapple://snippet` link, after its confirm prompt, pastes while Notch Apple is frontmost, so the paste may miss the previous app (note the front app and re-activate it before sending Cmd-V). (6) Worker `humanizerRedeem` claim-then-read does not stop a true concurrent double redeem on KV (needs a Durable Object). (7) `actions.js` and `stats.js` build `cmd` strings from a target or process name without escaping `"`.
+- **Open, LOW:** `levels.rs` mutex `unwrap()`; file dialogs `rx.recv()` without timeout.
+- Node here fails 12 Windows test files (ESM import of CommonJS modules; same on clean HEAD), so `run-windows-smoke.sh` fails locally; Mac tests 700/0, worker 78 pass, cargo 55 pass, site gate passes.
+- #142 has a fix comment waiting for the reporter; #135 and #141 still wait for answers. The weekly GitHub workflow still fails (see the 2.2.86 note).
 
 ## 2.2.86: AI freeze fix (29 November 2026, Mac and Windows; weekly routine)
 

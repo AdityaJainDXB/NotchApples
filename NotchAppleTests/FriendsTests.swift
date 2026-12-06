@@ -13,6 +13,13 @@ final class FriendsTests: XCTestCase {
         return FriendIdentity(code: "0123456789", signSeed: Friends.unb64u(d["signSeed"]!)!, dhSeed: Friends.unb64u(d["dhSeed"]!)!)
     }
 
+    func testDamagedSeedGivesTheSameKeyEveryTime() {
+        let bad = FriendIdentity(code: "0123456789", signSeed: Data([1, 2, 3]), dhSeed: Data([4, 5]))
+        XCTAssertEqual(bad.signPublic, bad.signPublic)
+        XCTAssertEqual(bad.dhPublic, bad.dhPublic)
+        XCTAssertEqual(bad.fingerprint, bad.fingerprint)
+    }
+
     func testCodesAreCleanAndNormalise() {
         let c = Friends.newCode()
         XCTAssertEqual(c.count, 10)

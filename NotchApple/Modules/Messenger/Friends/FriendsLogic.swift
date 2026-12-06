@@ -111,9 +111,17 @@ struct FriendIdentity: Codable, Equatable {
                        dhSeed: Curve25519.KeyAgreement.PrivateKey().rawRepresentation)
     }
 
-    // A damaged stored seed (not 32 bytes) used to crash the app; it now gets a fresh key instead of a trap.
-    var signKey: Curve25519.Signing.PrivateKey { (try? Curve25519.Signing.PrivateKey(rawRepresentation: signSeed)) ?? Curve25519.Signing.PrivateKey() }
-    var dhKey: Curve25519.KeyAgreement.PrivateKey { (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: dhSeed)) ?? Curve25519.KeyAgreement.PrivateKey() }
+    // A damaged stored seed (not 32 bytes) used to crash the app. It now maps to a fixed key derived from the
+    // damaged bytes (the same key on every read), not a new random key each time.
+    private static func fixedSeed(_ d: Data, _ tag: String) -> Data { Data(SHA256.hash(data: Data(tag.utf8) + d)) }
+    var signKey: Curve25519.Signing.PrivateKey {
+        (try? Curve25519.Signing.PrivateKey(rawRepresentation: signSeed))
+            ?? (try! Curve25519.Signing.PrivateKey(rawRepresentation: Self.fixedSeed(signSeed, "sign")))
+    }
+    var dhKey: Curve25519.KeyAgreement.PrivateKey {
+        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: dhSeed))
+            ?? (try! Curve25519.KeyAgreement.PrivateKey(rawRepresentation: Self.fixedSeed(dhSeed, "dh")))
+    }
     var signPublic: Data { signKey.publicKey.rawRepresentation }
     var dhPublic: Data { dhKey.publicKey.rawRepresentation }
     var box: String { Friends.box(for: code) }

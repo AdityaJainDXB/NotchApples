@@ -4,6 +4,11 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.87 · Windows 2.2.87 BETA · 6 December 2026 · Friends key and Windows fixes
+
+- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key
+- Windows: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)
+
 ### Mac 2.2.86 · Windows 2.2.86 BETA · 29 November 2026 · AI freeze fix
 
 - Fixed: a fast AI answer in the AI tab no longer redraws the whole reply for every word, which could freeze the notch (likely fix for issue #135)
