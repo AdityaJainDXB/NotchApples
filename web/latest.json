@@ -1,18 +1,18 @@
 {
-  "version": "2.2.85",
-  "title": "Notch Apple 2.2.85",
-  "notes": "## Notch Apple 2.2.85\n\n- Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself\n- Fixed: the notchapple://focus link from a Shortcuts Focus automation (focus?on=1&profile=Work) now works; it was hidden behind the focus timer link of the same name\n- Fixed: a damaged Friends key in storage no longer closes the app; a fresh key is made instead\n- Fixed: adding a second passkey to a key now needs one of its existing passkeys to confirm it (the app opens the browser twice)\n- Fixed: a Humanizer top-up bought in a different quantity no longer takes the payment total as the number of units; a code redeemed twice at the same moment is no longer added twice (licence server; needs a worker deploy)\n",
-  "published": "2026-11-28T18:30:48Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.85/NotchApple-2.2.85.dmg",
-  "dmgSize": 37213677,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.85",
+  "version": "2.2.87",
+  "title": "Notch Apple 2.2.87 · Friends key and Windows fixes",
+  "notes": "## Notch Apple 2.2.87\n\n- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key\n",
+  "published": "2026-12-06T11:24:05Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.87/NotchApple-2.2.87.dmg",
+  "dmgSize": 37147993,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.87",
   "stars": 4,
   "windows": {
-    "version": "2.2.82",
-    "notes": "",
-    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.82/Notch.apple_2.2.82_x64-setup.exe",
-    "sha256": "3d276752f501efae1a5df95223a20c58d07b661e851915cededa96eb1ced8682",
-    "size": 11284703,
-    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.82"
+    "version": "2.2.87",
+    "notes": "## Notch Apple for Windows 2.2.87 (BETA)\n\n- Fixed: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)\n",
+    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.87/Notch.apple_2.2.87_x64-setup.exe",
+    "sha256": "3c0c98af651a17a8574c93070d81469fd98707151c953f8250bed5f1679d08ab",
+    "size": 11278996,
+    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.87"
   }
 }
