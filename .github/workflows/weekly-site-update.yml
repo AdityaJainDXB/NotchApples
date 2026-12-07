@@ -56,6 +56,9 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Without this the action asks GitHub for an OIDC token (id-token permission) and the job stops with
+          # "Unable to get ACTIONS_ID_TOKEN_REQUEST_URL"; the workflow's own token is enough here.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: --max-turns 40 --allowedTools "Read,Glob,Grep,Edit,Write"
           prompt: |
             The website quality gate failed. Its log is in ${{ runner.temp }}/gate.log. Read it, then fix what it reports by
@@ -145,6 +148,9 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Without this the action asks GitHub for an OIDC token (id-token permission) and the job stops with
+          # "Unable to get ACTIONS_ID_TOKEN_REQUEST_URL"; the workflow's own token is enough here.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: --max-turns 60 --allowedTools "Read,Glob,Grep,Edit,Write"
           prompt: |
             You are doing the weekly audit of the Notch Apple repository. Latest release tag: ${{ needs.site.outputs.latest }}.
