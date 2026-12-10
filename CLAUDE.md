@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 10 Dec 2026: added the MacPip badge to the website footer (web/index.html) and macpip.com to the site gate's host allowlist, for the free MacPip launch (listing saved but not sent; it needs the badge live, then Check my site, then 2 more votes). Open: the Whop site copy is not redone; the owner sends the MacPip listing.
 - 8 Dec 2026: weekly audit prompt now says to edit only app and web/ files (it edited docs/HANDOFF.md, which the allowlist refuses, so the 8 Dec run failed). The workflow token fix is confirmed: the Claude steps now run. Open: next weekly run; #141 needs the owner's Brevo steps.
 - 7 Dec 2026: weekly site workflow passes the workflow's GitHub token to the Claude steps (they failed asking for an OIDC token since 23 Nov). The 6 Dec website deploy failures were a GitHub glitch (two runs racing); the live site is at 2.2.87. Open: watch the next weekly run; #141 needs the owner to finish the Brevo IP change.
 - 6 Dec 2026: weekly routine, 2.2.87: Friends damaged-seed fallback is one stable key, Windows command output no longer stalls past 4 KB (run_with_timeout drains pipes). Open: MEDIUM audit items in docs/HANDOFF.md (Windows command lockdown, updater, snippet paste focus, worker redeem race); #135, #141, #142 await reporters; weekly GitHub workflow still failing; worker deploy.
