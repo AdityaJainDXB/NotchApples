@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 10 Dec 2026: fixed the previous commit's chat.spec.ts (my comment sat mid-line and commented out the rest, so the site gate failed to parse it). Open: confirm the deploy goes green and the MacPip badge is live; then the owner presses Check my site on MacPip, adds 2 more votes and sends.
 - 10 Dec 2026: allowed the MacPip badge hotlink (macpip.com) in the site test chat.spec.ts and said so in web/cookie-policy.html, because the first badge PR broke the site quality gate. Open: deploy must go green; owner then presses Check my site on MacPip, adds 2 more votes and sends; Whop site copy not redone.
 - 10 Dec 2026: added the MacPip badge to the website footer (web/index.html) and macpip.com to the site gate's host allowlist, for the free MacPip launch (listing saved but not sent; it needs the badge live, then Check my site, then 2 more votes). Open: the Whop site copy is not redone; the owner sends the MacPip listing.
 - 8 Dec 2026: weekly audit prompt now says to edit only app and web/ files (it edited docs/HANDOFF.md, which the allowlist refuses, so the 8 Dec run failed). The workflow token fix is confirmed: the Claude steps now run. Open: next weekly run; #141 needs the owner's Brevo steps.

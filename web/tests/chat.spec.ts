@@ -13,7 +13,7 @@ test('the helper opens, answers from the FAQ, admits when it is unsure, and send
   const outside: string[] = [];
   await page.route('**/api.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ licenseServer: 'https://notchapple-licenses.adityajain1225.workers.dev' }) }));   // no Turnstile key: the plain path
   await page.route('**/ask', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"busy"}' }));   // the AI server is down: fall back to the FAQ's honest answer
-  page.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && !u.protocol.startsWith('data') && u.pathname !== '/ask' && u.hostname !== 'macpip.com')   // the MacPip badge in the footer is the one allowed outside image (see the cookie policy) outside.push(r.url()); });
+  page.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && !u.protocol.startsWith('data') && u.pathname !== '/ask' && u.hostname !== 'macpip.com') outside.push(r.url()); });   // the MacPip badge in the footer is the one allowed outside image (see the cookie policy)
   await open(page, '/index.html');
   const fab = page.getByRole('button', { name: 'Ask a question about Notch Apple' });
   await expect(fab).toBeVisible();
