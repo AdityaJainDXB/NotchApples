@@ -67,7 +67,7 @@ Notch Apple lives in the black cutout at the top of your MacBook screen (a small
 
 ## Download
 
-Pick your computer. Both buttons start the download straight away. The Mac link always opens the latest stable release; the Windows link always downloads the newest Windows installer.
+Pick your computer. The Mac button opens the latest stable release, where you pick the `.dmg`; the Windows button downloads the newest Windows installer straight away.
 
 <table align="center">
   <tr>
@@ -83,7 +83,7 @@ Pick your computer. Both buttons start the download straight away. The Mac link 
     </td>
   </tr>
   <tr>
-    <td align="center">macOS 14 or newer<br>about 33 MB</td>
+    <td align="center">macOS 14 or newer<br>about 35 MB</td>
     <td align="center">Windows 10 or 11 (64-bit)<br>Beta: please report problems</td>
   </tr>
   <tr>
@@ -108,9 +108,9 @@ Pick your computer. Both buttons start the download straight away. The Mac link 
 <summary><b>Something not working on Windows?</b></summary>
 
 - **I can't see it.** Look at the very top centre of your screen. Or find the Notch Apple icon near the clock (click the **^** arrow if it's hidden), right-click it and choose **Open notch**. If you pressed `Ctrl + Alt + O`, the notch is hidden: press it again.
-- **It doesn't start with Windows.** Not yet. Open it from the Start menu when you want it.
+- **It doesn't start with Windows.** Turn on **Settings → General → Start with Windows**, or open it from the Start menu.
 - **My antivirus removed the file.** Restore it from the antivirus quarantine, or [build it yourself](docs/BUILDING.md#build-from-source).
-- **Updating.** Download again and run the new installer. It replaces the old version.
+- **Updating.** The app updates itself when a new version is out. You can also download the installer again and run it: it replaces the old version.
 - **Remove your key from this PC.** **Settings → Access → Remove the key from this PC** frees the device slot.
 - **Uninstall.** **Settings → Apps → Installed apps → Notch Apple → Uninstall.**
 - **Need an `.msi` instead** (for a work-managed PC)? Get [`NotchApple-Windows.msi`](https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows.msi).
