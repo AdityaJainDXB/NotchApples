@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit W-14 (partial): received file names drop the invisible direction marks and overrides (U+202E and friends) in the Mac room files, the Windows room files and the Windows Friends staging, so a name cannot hide its real extension; tests added (JS 15 pass, Mac 959 pass). Open: Windows still writes no Mark-of-the-Web on received files; the PairDrop Downloads path was not changed.
 - 11 Dec 2026: audit C-10 (partial): the Messenger room keeps at most the newest 400 messages in memory (received files up to 2 MB each were kept for the whole session). Open: typechecked only, not profiled; the browser web view and Racing view stay alive when closed, so the memory report is not closed; older messages are no longer shown in a long room.
 - 11 Dec 2026: audit C-08: the lyrics position fallback (AppleScript) asks for one position at a time instead of starting a new background call every 0.5 s. Open: typechecked only, not run with Music/Spotify; NSAppleScript is still called off the main thread; C-09, C-10 not done.
 - 11 Dec 2026: audit (C-13, from the Mac correctness notes): a screen-draft reply made only of 3 or more backticks no longer crashes (inverted range); test added, 959 pass. Open: new test not shown to fail on the old code.
