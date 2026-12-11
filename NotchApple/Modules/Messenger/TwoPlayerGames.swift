@@ -232,10 +232,10 @@ enum PlayRules {
                 return inRange(m.n, 0, 800) && inRange(m.a, 0, 63) && inRange(m.b, 0, 63) && (m.s == nil || Chess.promotions.contains(m.s!)) ? m : nil
             }
             return inRange(m.n, 0, 100) && inRange(m.a, 0, 6) ? m : nil
-        case "commit": return inRange(m.r, 0, 1000) && inRange(m.n, 0, 10) && isHex64(m.h) ? m : nil
+        case "commit": return inRange(m.r, 0, 1000) && inRange(m.n, 0, 1000) && isHex64(m.h) ? m : nil
         case "reveal":
             guard inRange(m.r, 0, 1000), let s = m.s, s.count >= 1, s.count <= 140 else { return nil }
-            if m.g == PlayKind.rps.rawValue { return inRange(m.n, 0, 10) && inRange(m.a, 0, 2) ? m : nil }
+            if m.g == PlayKind.rps.rawValue { return inRange(m.n, 0, 1000) && inRange(m.a, 0, 2) ? m : nil }
             return m.g == PlayKind.battleship.rawValue ? m : nil
         case "ready": return inRange(m.r, 0, 1000) && isHex64(m.h) ? m : nil
         case "shoot": return inRange(m.r, 0, 1000) && inRange(m.n, 0, 200) && inRange(m.a, 0, 99) ? m : nil

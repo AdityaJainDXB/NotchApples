@@ -252,6 +252,22 @@ test('Rock Paper Scissors: commit then reveal, a changed pick is refused, first 
   assert.deepEqual(s.rps.score, [2, 0]);
 });
 
+test('Rock Paper Scissors: a match of many ties keeps going past game 11 (audit B-001)', () => {
+  const h = 'a'.repeat(64);
+  assert.ok(P.parse({ g: 'rps', op: 'commit', gid: 'g', r: 0, n: 11, h }), 'game 12 of a long match is understood');
+  assert.ok(P.parse({ g: 'rps', op: 'reveal', gid: 'g', r: 0, n: 11, a: 1, s: 'x' }));
+  assert.equal(P.parse({ g: 'rps', op: 'commit', gid: 'g', r: 0, n: 1001, h }), null, 'still bounded');
+  let s = started('rps');
+  for (let game = 0; game < 14; game++) {                         // every game ties, so nobody ever reaches two wins
+    s = send(s, P.commitMsg(s, 1, 'sa' + game), a);
+    s = send(s, P.commitMsg(s, 1, 'sb' + game), b);
+    s = send(s, P.revealMsg(s, 1, 'sa' + game), a);
+    s = send(s, P.revealMsg(s, 1, 'sb' + game), b);
+    assert.equal(s.rps.n, game + 1, `game ${game + 1} was scored`);
+  }
+  assert.equal(s.status, 'playing');
+});
+
 test('Rock Paper Scissors: every pairing is scored right', () => {
   // rock(0) < paper(1) < scissors(2) < rock
   const results = { '0,1': 1, '1,2': 1, '2,0': 1, '1,0': 0, '2,1': 0, '0,2': 0 };

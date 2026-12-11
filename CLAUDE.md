@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit B-001: a Rock Paper Scissors match with no winner after 11 games hung forever (game number capped at 10 on Windows and Mac); cap raised to 1000, regression test added, 0 failures in 300 runs of the old flaky test. Open: Mac side not compiled/run beyond typecheck; mixed old/new installs still hang in that rare case.
 - 10 Dec 2026: audit M-06: the remote-view eye and red Controlled hand were dropped at launch for Ultimate users (FeatureHub replaced the providers list); RemoteViewHub now sits first in FeatureHub. Open: not seen on a real paired phone; indicator can still be hidden by meeting mode or notchapple://hide (reported).
 - 10 Dec 2026: new Free features: Drives card with Eject on the Devices tab, and an opt-in Recent screenshots row on the Shelf (pure logic, 9 tests). Open: neither run in the isolated audit build yet; Drives needs a real USB/disk image to try.
 - 10 Dec 2026: audit B-002/B-003: run-app-tests.sh now runs the 24 test files that never ran, the Xcode test target compiles again (SettingsSearchTests excluded, B-004), README Mac download button shows 2.2.87 and release.sh keeps it in step. Open: B-001 flaky RPS test, B-004 SettingsSearchTests.

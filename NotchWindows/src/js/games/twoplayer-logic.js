@@ -413,12 +413,12 @@ export function parse(raw) {
       if (!isInt(m.r, 0, 1000)) return null;
       if (m.g === 'ch' || m.g === 'ck') return ok(isInt(m.n, 0, 800) && isInt(m.a, 0, 63) && isInt(m.b, 0, 63) && (m.s === undefined || CHESS_PROMOTIONS.includes(m.s)));   // a from, b to, s promotion
       return ok(isInt(m.n, 0, 100) && isInt(m.a, 0, 6));
-    case 'commit': return ok(isInt(m.r, 0, 1000) && isInt(m.n, 0, 10) && isHex64(m.h));
+    case 'commit': return ok(isInt(m.r, 0, 1000) && isInt(m.n, 0, 1000) && isHex64(m.h));
     case 'reveal': {
       if (!isInt(m.r, 0, 1000) || typeof m.s !== 'string') return null;
       const len = Array.from(m.s).length;
       if (len < 1 || len > 140) return null;
-      if (m.g === 'rps') return ok(isInt(m.n, 0, 10) && isInt(m.a, 0, 2));
+      if (m.g === 'rps') return ok(isInt(m.n, 0, 1000) && isInt(m.a, 0, 2));
       return m.g === 'bs' ? m : null;
     }
     case 'ready': return ok(isInt(m.r, 0, 1000) && isHex64(m.h));
