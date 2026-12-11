@@ -87,7 +87,7 @@ All four phases of `PLAN.md` are built (`NotchWindows/src/js/games/f1/*.js`, glu
 3. **Screen Recording** must also be allowed for NotchAI Screen awareness, then Notch Apple restarted. The 2.2.69 Screen-button change has **not** been run on a real screen.
 4. **Memory/CPU report:** the owner said the app overloaded memory and they quit it. At idle it measured about 0.1% CPU and 80–120 MB; the cause was not reproduced. Ask which tab was open, then profile that (`sample`, `vmmap -summary`).
 5. **Issue #65** (revoked Ultimate key): the owner said they will handle it.
-6. **Refund wording:** the owner says there is a no-refund policy, but `web/terms.html` says "handled case by case". Ask which to keep.
+6. **Refund wording:** done on 11 Dec 2026 at the owner's choice: terms, pro page and README now say all sales are final (no refunds, except where the law requires one). The Whop site copy is not updated.
 7. NotchAI: real-device verification (microphone, speaker, screen, sign-in, a Windows PC) and the Do It test (private branch `notchai-doit-bridge` is not merged) are still open; see `docs/NOTCHAI_ROADMAP.md`.
 
 ## Rules to keep

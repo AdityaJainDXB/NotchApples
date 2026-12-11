@@ -234,7 +234,7 @@ The full feature-by-feature plan is in [docs/TIERS.md](docs/TIERS.md).
 - **Upgrade** from Pro to Ultimate for the $10 difference. Your Pro key keeps working until you activate the new one.
 - **Lost your key?** Use **Lost my key?** on the pricing page; it's emailed to the address you bought with.
 - **Keys from before tiers** (`NOTCH-XXXX-XXXX-XXXX` and access codes) keep working as Pro.
-- Refunds are case by case; see the [terms](https://adityajaindxb.github.io/NotchApples/terms.html).
+- All sales are final (no refunds, except where the law requires one); see the [terms](https://adityajaindxb.github.io/NotchApples/terms.html).
 - Questions about a purchase: **notchapples.support@gmail.com**.
 - How the paid features are protected, and what a modified copy can and can't do: [docs/PROTECTING_PAID_FEATURES.md](docs/PROTECTING_PAID_FEATURES.md).
 - The license server's source is published too: [server/license-worker](server/license-worker). Its signing key and admin codes are never in the repository.

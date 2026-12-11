@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: refund wording changed at the owner's choice: terms, pro page and README now say all sales are final (no refunds, except where the law requires one). Open: Whop site copy not updated; the site gate was not rerun on the idle machine; wording is not legal advice.
 - 11 Dec 2026: audit C-11: a typo in a custom AI address now gives an error instead of crashing. Open: typechecked only.
 - 11 Dec 2026: audit M-11: an unreadable Friends vault is moved aside (vault.unreadable-<time>.bin) before the empty one is used, so it is not overwritten. Open: typechecked only, no test; the vault key still sits in plaintext secrets.json.
 - 11 Dec 2026: audit M-09: the iPhone companion no longer sends clipboard text that a password manager marked secret (same type list as clipboard history). Open: typechecked only, no test (pasteboard code), not tried with a real phone.
