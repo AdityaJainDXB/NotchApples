@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit C-02: iCloud notes/to-do sync no longer copies the files back and forth every minute (copy now keeps the source's date, identical text is not rewritten; NotesSyncLogic, 5 tests, 947 pass). Open: a pending debounced note save can still be overwritten by a reload; two-Mac behaviour not tried.
 - 11 Dec 2026: audit C-01: F1 Big view keeps live timing when the notch closes or another tab is picked (viewers set in F1Model instead of one on/off flag). Open: typechecked only, not seen in the running app; Sports/Tennis/Markets/lyrics have the same single-flag pattern (C-09).
 - 11 Dec 2026: audit W-03/W-04: Scribble scores are forced to numbers and Capture the Flag room settings are range-checked, so a room member can no longer inject HTML into other players' notch (files also ship in the Mac app). Open: no new test (existing 22 ctf/scribble tests pass); Scribble still accepts state from any member, not only the host; Markdown link injection W-05 not fixed.
 - 11 Dec 2026: audit B-001: a Rock Paper Scissors match with no winner after 11 games hung forever (game number capped at 10 on Windows and Mac); cap raised to 1000, regression test added, 0 failures in 300 runs of the old flaky test. Open: Mac side not compiled/run beyond typecheck; mixed old/new installs still hang in that rare case.

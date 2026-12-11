@@ -247,6 +247,7 @@ targets:
       - NotchApple/Core/TokenTrailLogic.swift
       - NotchApple/Core/DrivesLogic.swift
       - NotchApple/Core/RecentScreenshotsLogic.swift
+      - NotchApple/Core/NotesSyncLogic.swift
       - NotchApple/Modules/Games/ThreeCardLogic.swift
       - NotchApple/Modules/Messenger/BoardGames.swift
       - NotchApple/Modules/Messenger/FileChunks.swift
