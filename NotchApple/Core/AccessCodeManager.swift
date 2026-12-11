@@ -15,6 +15,11 @@ import Foundation
 import CryptoKit
 
 enum AccessCodeManager {
+    /// The 50 old access codes are no longer honoured (audit L-01): their hashes are public, so anyone could unlock Pro with a
+    /// hash written into secrets.json or into their own account record, or by working the codes out offline. A code that was
+    /// already saved stops counting too. Holders move to a signed key (NTCH-PRO- / NTCH-ULTM-), which the server checks.
+    static let acceptsOldCodes = false
+
     /// SHA-256 of "NOTCH" + the 8 code characters (no dashes, upper case).
     private static let validHashes: Set<String> = [
         "8c71d5c4d8df7b252f3cc6543476019524361c9cc0619a4bac9ae97b030d14dc",
@@ -85,7 +90,7 @@ enum AccessCodeManager {
     static func validateCode(_ input: String) -> Bool {
         let clean = sanitize(input)
         guard clean.count == 13, clean.hasPrefix("NOTCH") else { return false }
-        return validHashes.contains(hash(of: clean))
+        return acceptsOldCodes && validHashes.contains(hash(of: clean))
     }
 
     /// Formats what the user has typed as NOTCH-XXXX-XXXX(-XXXX) while they type.
@@ -105,7 +110,7 @@ enum AccessCodeManager {
 
     static func isAppActivated() -> Bool {
         KeychainHelper.get(.activated) == "true"
-            && KeychainHelper.get(.activatedCodeHash).map { validHashes.contains($0) || $0 == KeychainHelper.get(.productKeyHash) } == true
+            && KeychainHelper.get(.activatedCodeHash).map { (acceptsOldCodes && validHashes.contains($0)) || $0 == KeychainHelper.get(.productKeyHash) } == true
     }
 
     /// Saves the activation for a product key that ProductKeys has checked and redeemed online.
@@ -132,7 +137,7 @@ enum AccessCodeManager {
     /// Activates from a saved code hash (restored from your Notch Apple account). Only hashes of real codes work.
     @discardableResult
     static func activate(hash: String, mask: String) -> Bool {
-        guard validHashes.contains(hash) || hash == KeychainHelper.get(.productKeyHash) else { return false }
+        guard (acceptsOldCodes && validHashes.contains(hash)) || hash == KeychainHelper.get(.productKeyHash) else { return false }
         return KeychainHelper.set(hash, for: .activatedCodeHash)
             && KeychainHelper.set(mask, for: .activatedCodeMask)
             && KeychainHelper.set("true", for: .activated)
