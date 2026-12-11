@@ -4,7 +4,8 @@
 //
 //  A drop zone that remembers files and folders across launches. Each item is
 //  persisted as a security-scoped bookmark so the sandboxed app keeps access
-//  to it without asking again.
+//  to it without asking again. An optional "Recent screenshots" row shows the
+//  newest screenshots from the folder macOS saves them to (RecentScreenshotsLogic).
 //
 
 import SwiftUI
@@ -124,6 +125,9 @@ struct FileShelfView: View {
     private var shown: [ShelfItem] { entitlements.canUse(.shelfPlus) ? store.visible(in: store.currentFolder) : store.items }
 
     @AppStorage("shelf.page") private var page = "files"
+    // Off until turned on: reading the screenshot folder (usually the Desktop) makes macOS ask for folder access.
+    @AppStorage("shelf.recentScreenshots") private var showScreenshots = false
+    @StateObject private var screenshots = RecentScreenshotsModel.shared
 
     var body: some View {
         VStack(spacing: 8) {
@@ -153,10 +157,17 @@ struct FileShelfView: View {
                         Label("Hold to clear", systemImage: "trash")
                     }
                 }
+                IconButton(systemImage: "camera.viewfinder",
+                           help: showScreenshots ? "Hide recent screenshots" : "Show your recent screenshots here") {
+                    showScreenshots.toggle()
+                }
+                .accessibilityLabel(showScreenshots ? "Hide recent screenshots" : "Show recent screenshots")
                 // Keyboard/pointer alternative to drag and drop (HIG › Drag and drop).
                 Button { addViaPanel() } label: { Label("Add files…", systemImage: "plus") }
                     .buttonStyle(PurpleButtonStyle())
             }
+
+            if showScreenshots { recentScreenshots }
 
             if entitlements.canUse(.shelfPlus) {
                 HStack(spacing: 4) {
@@ -200,6 +211,23 @@ struct FileShelfView: View {
         }
     }
 
+    private var recentScreenshots: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Recent screenshots").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textSecondary)
+            if let problem = screenshots.problem {
+                Text(problem).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            } else if screenshots.files.isEmpty {
+                Text("No screenshots yet. Press ⌘⇧4 and they show up here.").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) { ForEach(screenshots.files) { ScreenshotTile(file: $0) } }
+                }
+            }
+        }
+        .onAppear { screenshots.start() }
+        .onDisappear { screenshots.stop() }
+    }
+
     private func folderChip(_ folder: String?, _ title: String) -> some View {
         Button(title) { store.currentFolder = folder }
             .buttonStyle(MetalPlainStyle()).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
@@ -218,6 +246,101 @@ struct FileShelfView: View {
         panel.canChooseDirectories = true
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK { withAnimation(Theme.spring) { panel.urls.forEach(store.add) } }
+    }
+}
+
+/// The newest screenshots in the folder macOS saves them to, watched while the row is on screen.
+@MainActor
+final class RecentScreenshotsModel: ObservableObject {
+    static let shared = RecentScreenshotsModel()
+
+    @Published private(set) var files: [ScreenshotFile] = []
+    @Published private(set) var problem: String?
+    private var source: DispatchSourceFileSystemObject?
+
+    func start() {
+        guard source == nil else { return }
+        let fd = open(Self.folder().path, O_EVTONLY)
+        if fd >= 0 {
+            let watcher = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
+            watcher.setEventHandler { [weak self] in Task { @MainActor in self?.refresh() } }
+            watcher.setCancelHandler { close(fd) }
+            watcher.resume()
+            source = watcher
+        }
+        refresh()
+    }
+
+    func stop() {
+        source?.cancel()
+        source = nil
+    }
+
+    func refresh() {
+        Task.detached {
+            let folder = Self.folder()
+            let found: [ScreenshotFile]?
+            do { found = RecentScreenshotsLogic.recent(try Self.scan(folder)) } catch { found = nil }
+            await MainActor.run {
+                if let found {
+                    self.files = found
+                    self.problem = nil
+                } else {
+                    self.files = []
+                    self.problem = "Notch Apple can't read \((folder.path as NSString).abbreviatingWithTildeInPath). Allow it in System Settings › Privacy & Security › Files and Folders."
+                }
+            }
+        }
+    }
+
+    nonisolated private static func folder() -> URL {
+        let fm = FileManager.default
+        return RecentScreenshotsLogic.folder(location: UserDefaults(suiteName: "com.apple.screencapture")?.string(forKey: "location"),
+                                             home: fm.homeDirectoryForCurrentUser) { url in
+            var isDir: ObjCBool = false
+            return fm.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
+        }
+    }
+
+    nonisolated private static func scan(_ folder: URL) throws -> [ScreenshotFile] {
+        try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])
+            .filter { RecentScreenshotsLogic.imageExtensions.contains($0.pathExtension.lowercased()) }
+            .map { url in
+                let created = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
+                let tagged = getxattr(url.path, RecentScreenshotsLogic.screenCaptureAttribute, nil, 0, 0, 0) >= 0
+                return ScreenshotFile(url: url, created: created, isScreenCapture: tagged)
+            }
+    }
+}
+
+private struct ScreenshotTile: View {
+    let file: ScreenshotFile
+    @State private var thumbnail: NSImage?
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Group {
+                if let thumbnail { Image(nsImage: thumbnail).resizable().scaledToFit() }
+                else { Image(systemName: "photo").font(.system(size: 22)).foregroundStyle(Theme.accent) }
+            }
+            .frame(width: 64, height: 44)
+            Text(file.created.formatted(date: .omitted, time: .shortened)).font(.system(size: 10)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+        }
+        .padding(4)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+        .onTapGesture(count: 2) { NSWorkspace.shared.open(file.url) }
+        .onDrag { NSItemProvider(contentsOf: file.url) ?? NSItemProvider() }
+        .contextMenu {
+            Button("Open") { NSWorkspace.shared.open(file.url) }
+            Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
+            Button("Keep on the Shelf") { withAnimation { FileShelfStore.shared.add(file.url) } }
+        }
+        .help("\(file.url.lastPathComponent)\nDouble-click to open · drag into any app · right-click for more")
+        .accessibilityLabel("Screenshot \(file.url.lastPathComponent)")
+        .task {
+            let req = QLThumbnailGenerator.Request(fileAt: file.url, size: CGSize(width: 64, height: 44), scale: 2, representationTypes: .thumbnail)
+            thumbnail = (try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: req))?.nsImage ?? NSWorkspace.shared.icon(forFile: file.url.path)
+        }
     }
 }
 
