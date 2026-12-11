@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit M-02: scripts/release.sh now signs the DMG with the update key (env or private/update-signing-key.b64), verifies it, uploads the .sig, and stops before any push if the key is missing. Open: not run (a real release needs the signing Mac); the CI step still publishes unsigned when UPDATE_SIGNING_KEY is unset; requireSignature stays false until a signed release is confirmed.
 - 11 Dec 2026: refund wording changed at the owner's choice: terms, pro page and README now say all sales are final (no refunds, except where the law requires one). Open: Whop site copy not updated; the site gate was not rerun on the idle machine; wording is not legal advice.
 - 11 Dec 2026: audit C-11: a typo in a custom AI address now gives an error instead of crashing. Open: typechecked only.
 - 11 Dec 2026: audit M-11: an unreadable Friends vault is moved aside (vault.unreadable-<time>.bin) before the empty one is used, so it is not overwritten. Open: typechecked only, no test; the vault key still sits in plaintext secrets.json.
