@@ -160,6 +160,9 @@ await test('Pro → Ultimate upgrade charges $4 and the old Pro key still verifi
   assert.ok(await verifyKey(env, proKey));
   const old = JSON.parse(store.get('key:' + parseKey(proKey).keyId));
   assert.equal(old.upgradedTo, parseKey(c.key).keyId);
+  // L-10: the same Pro key cannot buy a second discounted Ultimate key.
+  const again = await call('/order', { tier: 'ultimate', email: 'Buyer@Example.com', upgradeFrom: proKey });
+  assert.equal(again.status, 400); assert.match(again.error, /already been upgraded/);
 });
 
 await test('Upgrade needs a real Pro key', async () => {

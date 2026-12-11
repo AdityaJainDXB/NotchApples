@@ -634,6 +634,7 @@ async function order(env, body) {
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
     if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if ((await getJSON(env, `key:${k.keyId}`))?.upgradedTo) throw new HTTPError(400, 'That Pro key has already been upgraded.');
     usd = p.upgrade; upgradeFrom = k.keyId;
   }
   // A 20% comeback coupon (from the last reminder email), valid for the address it was sent to.
@@ -760,6 +761,7 @@ async function cardOrder(env, request, body) {
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
     if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if ((await getJSON(env, `key:${k.keyId}`))?.upgradedTo) throw new HTTPError(400, 'That Pro key has already been upgraded.');
     base = p.upgrade; upgradeFrom = k.keyId;
   }
   let coupon = null, percent = 0;
