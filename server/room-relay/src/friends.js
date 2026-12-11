@@ -25,6 +25,21 @@ const sha256hex = async (data) => hex(await crypto.subtle.digest('SHA-256', type
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
 const fail = (status, error) => reply({ error }, status);
 
+/** The request body as text, or null once it passes `max` characters. Stops reading at the limit even when no content-length was sent. */
+async function readBounded(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length; text += decoder.decode(value, { stream: true });
+    if (text.length > max || bytes > max * 4) { await reader.cancel().catch(() => {}); return null; }
+  }
+  text += decoder.decode();
+  return text.length > max ? null : text;
+}
+
 async function edKey(rawB64u) {
   const raw = unb64u(rawB64u);
   if (raw.length !== 32) throw new Error('bad key');
@@ -62,8 +77,8 @@ export class Mailbox {
     const url = new URL(request.url), path = url.pathname, method = request.method;
     const box = path.split('/')[3] || '';
     if (method === 'GET' && path.startsWith('/f/ws/')) return this.socket(request, url);
-    const text = method === 'GET' || method === 'DELETE' ? '' : await request.text();
-    if (text.length > MAX_BODY) return fail(413, 'Too large');
+    const text = method === 'GET' || method === 'DELETE' ? '' : await readBounded(request, MAX_BODY);
+    if (text === null) return fail(413, 'Too large');
     let body = {};
     if (text) { try { body = JSON.parse(text); } catch { return fail(400, 'Bad JSON'); } }
 
@@ -246,8 +261,8 @@ export async function routeFriends(request, env) {
 
   let text = null, body = {};
   if (method === 'POST' || method === 'PUT') {
-    text = await request.text();
-    if (text.length > MAX_BODY) return fail(413, 'Too large');
+    text = await readBounded(request, MAX_BODY);
+    if (text === null) return fail(413, 'Too large');
     try { body = JSON.parse(text || '{}'); } catch { return fail(400, 'Bad JSON'); }
   }
   // Which mailbox, and which limit.

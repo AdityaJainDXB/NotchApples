@@ -74,6 +74,21 @@ const sha256hex = async (text) => hex(await crypto.subtle.digest('SHA-256', enc.
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
 const fail = (status, error) => reply({ error }, status);
 
+/** The request body as text, or null once it passes `max` characters. Stops reading at the limit even when no content-length was sent. */
+async function readBounded(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length; text += decoder.decode(value, { stream: true });
+    if (text.length > max || bytes > max * 4) { await reader.cancel().catch(() => {}); return null; }
+  }
+  text += decoder.decode();
+  return text.length > max ? null : text;
+}
+
 /** One board: every score friends on this board have posted, kept for 90 days. */
 export class Board {
   constructor(state) { this.state = state; this.s = state.storage; }
@@ -138,8 +153,8 @@ export async function routeScores(request, env) {
   if (method === 'OPTIONS') return new Response(null, { headers: CORS });
   let board, forward = request, bucket, max, window;
   if (method === 'POST' && path === '/s/score') {
-    const text = await request.text();
-    if (text.length > MAX_BODY) return fail(413, 'Too large');
+    const text = await readBounded(request, MAX_BODY);
+    if (text === null) return fail(413, 'Too large');
     let body; try { body = JSON.parse(text); } catch { return fail(400, 'Bad JSON'); }
     const v = validateScore(body);
     if (!v.ok) return fail(400, v.error);
