@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit (C-13, from the Mac correctness notes): a screen-draft reply made only of 3 or more backticks no longer crashes (inverted range); test added, 959 pass. Open: new test not shown to fail on the old code.
 - 11 Dec 2026: audit C-12: Apple Intelligence replies no longer repeat the whole answer when a snapshot is rewritten, and a combining mark that arrives later is kept (StreamDeltaLogic, 3 tests). Open: typechecked and unit-tested only, not tried with a real Apple Intelligence model; a rewritten start of the reply cannot be undone in the chat, so the earlier text stays.
 - 11 Dec 2026: audit W-08 (partial): the Windows PowerPoint converter no longer quits PowerPoint when the user already had it open with their own decks. Open: cargo check only, not run on a real PC with PowerPoint; the shared LibreOffice profile (two conversions at once can collide) is not changed; W-06, W-07, W-09..W-11, W-14 not done.
 - 11 Dec 2026: audit L-01 follow-up: pro.html and the README no longer say old NOTCH-XXXX keys and access codes keep working; they tell holders to email support for a signed key. Open: wording only, site not redeployed; docs/FEATURES.md, SCREENSHOTS.md, STATUS_AUDIT.md and the website changelog still describe access codes; the owner must issue the signed keys by hand.

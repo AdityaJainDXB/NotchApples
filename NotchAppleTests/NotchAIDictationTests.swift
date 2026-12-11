@@ -103,4 +103,9 @@ final class NotchAIDictationTests: XCTestCase {
         XCTAssertTrue(ScreenDraftLogic.problem(instruction: "reply", proAllowed: true, screenOn: false)!.contains("Screen awareness"))
         XCTAssertNil(ScreenDraftLogic.problem(instruction: "reply", proAllowed: true, screenOn: true))
     }
+
+    func testAReplyThatIsOnlyBackticksDoesNotCrash() {
+        for n in 3...8 { _ = ScreenDraftLogic.clean(String(repeating: "`", count: n)) }
+        XCTAssertEqual(ScreenDraftLogic.clean("```\nhello\n```"), "hello")
+    }
 }
