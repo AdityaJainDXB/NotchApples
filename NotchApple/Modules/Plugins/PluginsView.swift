@@ -88,13 +88,19 @@ final class PluginHost: ObservableObject {
         }
     }
 
+    private var running = Set<URL>()
+
     private func runDue(force: Bool = false) {
         for i in plugins.indices where force || Date.now.timeIntervalSince(plugins[i].lastRun) >= plugins[i].interval {
-            plugins[i].lastRun = .now
             let url = plugins[i].url
-            Task.detached {
+            // A plugin that is still running from the last time is left alone, so slow plugins can't pile up threads.
+            guard !running.contains(url) else { continue }
+            plugins[i].lastRun = .now
+            running.insert(url)
+            // A plain background queue, not Swift's shared task pool: a plugin that blocks must not stall the app's async work.
+            DispatchQueue.global(qos: .utility).async {
                 let result = Self.execute(url)
-                await MainActor.run { self.update(url, result) }
+                DispatchQueue.main.async { self.running.remove(url); self.update(url, result) }
             }
         }
     }
@@ -124,7 +130,8 @@ final class PluginHost: ObservableObject {
         let parts = raw.components(separatedBy: " | ")
         var href: URL?, run: String?
         for p in parts.dropFirst() {
-            if p.hasPrefix("href=") { href = URL(string: String(p.dropFirst(5))) }
+            // Only web links: a plugin line can't open another app's URL scheme or a file.
+            if p.hasPrefix("href=") { href = URL(string: String(p.dropFirst(5))).flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil } }
             if p.hasPrefix("run=") { run = String(p.dropFirst(4)) }
         }
         return Line(text: parts[0], href: href, run: run)
@@ -146,18 +153,42 @@ final class PluginHost: ObservableObject {
         let pipe = Pipe()
         p.standardOutput = pipe
         p.standardError = pipe
-        do { try p.run() } catch { return (false, "Couldn't run: \(error.localizedDescription)") }
-        let killer = DispatchWorkItem { if p.isRunning { p.terminate() } }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 10, execute: killer)
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        killer.cancel()
-        return (p.terminationStatus == 0, String(decoding: data.prefix(20_000), as: UTF8.self))
+        // Read as the output arrives instead of waiting for the pipe to close: a background child that keeps it open
+        // (`sleep 600 &`) must not hold this run forever.
+        let output = Output()
+        pipe.fileHandleForReading.readabilityHandler = { h in
+            let d = h.availableData
+            if d.isEmpty { h.readabilityHandler = nil } else { output.append(d) }
+        }
+        let finished = DispatchSemaphore(value: 0)
+        p.terminationHandler = { _ in finished.signal() }
+        do { try p.run() } catch { pipe.fileHandleForReading.readabilityHandler = nil; return (false, "Couldn't run: \(error.localizedDescription)") }
+        if finished.wait(timeout: .now() + 10) == .timedOut {
+            p.terminate()
+            if finished.wait(timeout: .now() + 2) == .timedOut { kill(p.processIdentifier, SIGKILL); _ = finished.wait(timeout: .now() + 2) }
+        }
+        pipe.fileHandleForReading.readabilityHandler = nil
+        return (p.terminationStatus == 0, String(decoding: output.data.prefix(20_000), as: UTF8.self))
+    }
+
+    /// Collects a plugin's output as it arrives, from the reading thread.
+    private final class Output: @unchecked Sendable {
+        private let lock = NSLock()
+        private var bytes = Data()
+        func append(_ d: Data) { lock.lock(); if bytes.count < 40_000 { bytes.append(d) }; lock.unlock() }
+        var data: Data { lock.lock(); defer { lock.unlock() }; return bytes }
     }
 
     func perform(_ line: Line) {
         if let href = line.href { NSWorkspace.shared.open(href); AppDelegate.current?.notch?.closeNotch() }
         if let run = line.run {
+            // The command comes from a plugin file: show it and ask first (Cancel is the default button).
+            let alert = NSAlert()
+            alert.messageText = "Run this command?"
+            alert.informativeText = String(run.prefix(400))
+            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "Run")
+            guard alert.runModal() == .alertSecondButtonReturn else { return }
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/bin/zsh")
             p.arguments = ["-c", run]
