@@ -22,8 +22,8 @@ const NAV = { General: ['settings', '#8e8e93'], Updates: ['share', '#30d158'], A
 const ICONS_UPDATES = 1;
 const ICONS = { Report: '🐞', General: '⚙', Appearance: '🎨', Tabs: '🗂', Shortcuts: '⌨', AI: '✨', Calendar: '📅', Weather: '⛅', Clipboard: '📋', Security: '🔒', Rules: '🧭', Automations: '🤖', Access: '🔑', About: 'ℹ' };
 
-/// Keys that hold a secret (a licence, an AI key, a token, the clipboard-link code): never in a backup, never restored from one.
-const SECRET_KEY = /^(ai\.key\.|license\.|entitle\.|clipsync\.code$)|\.(token|pass|password|secret)$/;
+/// Keys that hold a secret or an allowance (a licence, an AI key, a token, the clipboard-link code, the Humanizer word count): never in a backup, never restored from one.
+const SECRET_KEY = /^(ai\.key\.|license\.|entitle\.|humanizer\.usage$|clipsync\.code$)|\.(token|pass|password|secret)$/;
 /// Keys that decide where stored secrets are sent: a restored file may not change them.
 const PROTECTED_KEY = /^(smarthome\.(url|token)|ai\.(base|url|endpoint)|bambu\.on$)/;
 /// A stored value as a backup may carry it: the printers' access codes are left out.
