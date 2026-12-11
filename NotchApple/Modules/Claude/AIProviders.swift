@@ -258,7 +258,8 @@ enum AIClient {
         case .custom: base = AIProvider.customBaseURL
         default: base = "https://api.openai.com/v1"
         }
-        var request = URLRequest(url: URL(string: "\(base)/chat/completions")!)
+        guard let endpoint = URL(string: "\(base)/chat/completions") else { throw AIError.http(0, "That isn't a valid URL.") }
+        var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.timeoutInterval = provider == .ollama ? 300 : 120
         request.setValue("application/json", forHTTPHeaderField: "content-type")

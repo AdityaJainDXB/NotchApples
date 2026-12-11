@@ -204,7 +204,8 @@ extension AIClient {
             case .custom: base = AIProvider.customBaseURL
             default: base = "https://api.openai.com/v1"
             }
-            var r = URLRequest(url: URL(string: "\(base)/chat/completions")!)
+            guard let endpoint = URL(string: "\(base)/chat/completions") else { throw AIError.http(0, "That isn't a valid URL.") }   // a typo in a custom address used to crash here
+            var r = URLRequest(url: endpoint)
             r.httpMethod = "POST"
             r.timeoutInterval = provider == .ollama ? 300 : 120
             r.setValue("application/json", forHTTPHeaderField: "content-type")
