@@ -363,7 +363,8 @@ final class AccountSync: NSObject, ObservableObject {
     }
 
     private static func post(_ url: String, json: [String: Any]) async throws -> [String: Any] {
-        var req = URLRequest(url: URL(string: url)!)
+        guard let target = URL(string: url) else { throw URLError(.badURL) }
+        var req = URLRequest(url: target)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         identify(&req)
@@ -374,7 +375,8 @@ final class AccountSync: NSObject, ObservableObject {
     }
 
     private static func postForm(_ url: String, _ form: [String: String]) async throws -> [String: Any] {
-        var req = URLRequest(url: URL(string: url)!)
+        guard let target = URL(string: url) else { throw URLError(.badURL) }
+        var req = URLRequest(url: target)
         req.httpMethod = "POST"
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         identify(&req)

@@ -205,6 +205,11 @@ pub fn clipboard_copy_text(text: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn clipboard_copy_image(path: String) -> Result<(), String> {
+    // Check the size first: a huge file or a decompression bomb must not be decoded into memory.
+    let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    if size > 64 * 1024 * 1024 { return Err("That image is too large to copy.".into()); }
+    let (iw, ih) = image::image_dimensions(&path).map_err(|_| "That image is no longer on this PC.")?;
+    if (iw as u64) * (ih as u64) > 64_000_000 { return Err("That image is too large to copy.".into()); }
     let img = image::open(&path).map_err(|_| "That image is no longer on this PC.")?.to_rgba8();
     let (w, h) = img.dimensions();
     OWN_WRITE.store(true, Ordering::Relaxed);

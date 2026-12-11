@@ -85,10 +85,11 @@ export class Room {
   }
 
   webSocketMessage(ws, data) {
-    if (data === 'ping') { ws.send('pong'); return; }
-    const size = typeof data === 'string' ? data.length : data.byteLength;
-    if (size === 0 || size > MAX_FRAME) return;
+    // Pings count against the same budget (a socket could otherwise send them without limit), and the size is in bytes.
     let b = this.buckets.get(ws); if (!b) { b = { n: FRAME_BURST, t: Date.now() }; this.buckets.set(ws, b); }
+    if (data === 'ping') { if (allowFrame(b)) ws.send('pong'); return; }
+    const size = typeof data === 'string' ? new TextEncoder().encode(data).length : data.byteLength;
+    if (size === 0 || size > MAX_FRAME) return;
     if (!allowFrame(b)) return;
     for (const peer of this.state.getWebSockets()) {
       if (peer !== ws) { try { peer.send(data); } catch { /* closed */ } }

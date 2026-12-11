@@ -207,15 +207,19 @@ enum FeatureHub {
                 if let q = query["q"], !q.isEmpty,
                    URLHandler.confirm("Send this to your AI provider?", detail: "A link or app asked Notch Apple to send: \(q.prefix(1500))") { ClaudeChatModel.shared.send(q) }
             case "palette": CommandPalette.toggle()
-            case "grab": TextGrab.shared.grab {}
+            case "grab":
+                // Reads text off the screen: a link must not do that unasked.
+                if URLHandler.confirm("Grab text from the screen?", detail: "A link or app asked Notch Apple to do this.") { TextGrab.shared.grab {} }
             case "mic":
                 // Muting is harmless; turning the microphone back on asks first.
                 if !MicMute.shared.isMuted || URLHandler.confirm("Turn the microphone back on?", detail: "A link or app asked Notch Apple to do this.") { MicMute.shared.toggle() }
             case "dnd": DNDToggle.toggle()
             case "ruler": ScreenRuler.show()
-            case "markup": ScreenMarkup.captureAndMarkUp()
-            case "note": if let t = query["text"] { NotesStore.shared.add(t) }
-            case "todo": if let t = query["text"] { TodoStore.shared.add(t) }
+            case "markup":
+                if URLHandler.confirm("Capture the screen to mark it up?", detail: "A link or app asked Notch Apple to do this.") { ScreenMarkup.captureAndMarkUp() }
+            // Notes and to-dos stay unconfirmed (they are what scripts use them for), but one link cannot add a wall of text that syncs.
+            case "note": if let t = query["text"] { NotesStore.shared.add(String(t.prefix(500))) }
+            case "todo": if let t = query["text"] { TodoStore.shared.add(String(t.prefix(500))) }
             case "theme":
                 if let id = query["id"].flatMap(ThemeID.init(rawValue:)) ?? ThemeID.allCases.first(where: { AppTheme.theme(for: $0).name.lowercased() == query["name"]?.lowercased() }),
                    !id.isPro || Entitlements.shared.canUse(.proThemes) { ThemeManager.shared.setTheme(id) }
