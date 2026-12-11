@@ -4,6 +4,16 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.89 · Windows 2.2.89 BETA · 11 December 2026 · Follow-up fixes
+
+- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours
+- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line
+- Fixed: when an update cannot be installed, the notification saying so now actually appears
+- Changed: notchapple://grab and notchapple://markup now ask before they read the screen; note and to-do links keep at most 500 characters
+- Changed: the iPhone companion server accepts at most 32 connections at once
+- Windows: Fixed: copying a very large image from the clipboard history is refused instead of using all memory
+- Windows: Changed: the same server-side fixes as the Mac apply (turned-off keys, free promo codes, IPv6 lock-outs)
+
 ### Mac 2.2.88 · Windows 2.2.88 BETA · 11 December 2026 · Audit fixes
 
 - Changed: old access codes and old website product keys no longer unlock the app. Anyone who still has one can email notchapples.support@gmail.com with the key and transaction ID to get a signed key

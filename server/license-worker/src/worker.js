@@ -962,7 +962,10 @@ async function promo(env, body) {
     const pct = promoPercent(made);
     if (pct < 100) throw new HTTPError(400, `That code gives ${pct}% off. Enter it in the Discount code box when you buy.`);
   }
-  await env.KV.put(`promo:${h}`, 'claiming');
+  // Claim first and read it back (as the Humanizer top-up code does), so two requests at once cannot both get a key.
+  const mine = hex(randomBytes(8));
+  await env.KV.put(`promo:${h}`, `claiming:${mine}`);
+  if ((await env.KV.get(`promo:${h}`)) !== `claiming:${mine}`) throw new HTTPError(409, 'That promo code has already been used.');
   const { key, keyId } = await issueKey(env, TIER.pro, 'promo', body.email.trim(), { promo: h });
   await env.KV.put(`promo:${h}`, keyId);
   const emailed = await sendMail(env, body.email.trim(), 'Your Notch Apple Pro key', keyMail([{ tier: TIER.pro, key }]));
@@ -988,8 +991,9 @@ async function recover(env, body) {
   }
   // Nothing matched the transaction (or none was given): the keys bought with this address, which only go to this address.
   if (!found.length) found = (await getJSON(env, `email:${eh}`)) || [];
-  const revoked = await revokedIds(env);
-  found = found.filter((k) => !revoked.includes(parseKey(k.key)?.keyId));
+  const live = [];
+  for (const k of found) { const id = parseKey(k.key)?.keyId; if (id && !(await isRevoked(env, id))) live.push(k); }
+  found = live;
   if (found.length) await sendMail(env, body.email.trim(), 'Your Notch Apple key', keyMail(found));
   return generic;
 }
@@ -1883,10 +1887,10 @@ async function gameUltimate(env, body) {
   // longer pull the private game onto any number of machines. Twice the licence's device limit leaves room for reinstalls.
   // An admin key has no limit.
   if (k.tier !== ADMIN_TIER) {
-    const dh = (await sha256(`dev|${device}`)).slice(0, 24), seen = rec.gameDevices || [];
+    const dh = (await sha256(`dev|${device}`)).slice(0, 24), seen = (await getJSON(env, `gamedev:${k.keyId}`)) || rec.gameDevices || [];
     if (!seen.includes(dh)) {
       if (seen.length >= Number(env.GAME_DEVICE_LIMIT || Number(env.DEVICE_LIMIT || 3) * 2)) throw new HTTPError(409, `This key has already opened the game on ${seen.length} devices. Email support to reset it.`);
-      await putJSON(env, `key:${k.keyId}`, { ...rec, gameDevices: [...seen, dh] });
+      await putJSON(env, `gamedev:${k.keyId}`, [...seen, dh]);   // its own record: rewriting the key record here could undo a suspension made at the same moment
     }
   }
   let file = (await env.KV.get('gamefile:flight-economy', 'text')) || FLIGHT_ECONOMY;
@@ -2197,7 +2201,7 @@ async function skyCall(env, path, payload) {
 async function skySync(env, request, body) {
   await addressLimit(env, request, 'sky', 90);
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const addr = await sha256(`sky|${ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip}`);   // an IPv6 /64 counts as one address
+  const addr = await sha256(`sky|${net64(ip)}`);   // an IPv6 /64 counts as one address
   return await skyCall(env, '/sync', { ...body, addr });
 }
 
@@ -2215,11 +2219,22 @@ export class PlaneRate {
   }
 }
 
+/** The network part of an address: an IPv4 address as it is, an IPv6 address as its first 64 bits (so "2001:db8::a:b" and "2001:db8:0:0:a:b::" agree). */
+export function net64(ip) {
+  if (!ip.includes(':')) return ip;
+  const v4 = ip.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);            // ::ffff:1.2.3.4
+  if (v4) return ip;
+  const [head, tail = null] = ip.toLowerCase().split('::');
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const groups = tail === null ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return groups.slice(0, 4).map((g) => (g || '0').replace(/^0+(?=.)/, '')).join(':');
+}
+
 /** At most `max` calls a minute from one address (a /64 for IPv6), checked BEFORE a shared object or a KV write is paid for. */
 async function addressLimit(env, request, bucket, max) {
   if (!env.PLANE_RATE) return;
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const net = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+  const net = net64(ip);
   const r = await (await env.PLANE_RATE.get(env.PLANE_RATE.idFromName(await sha256(`${bucket}|${net}`))).fetch(`https://rate/?max=${max}`, { method: 'POST' })).json();
   if (!r.ok) throw new HTTPError(429, 'Too many requests. Try again in a minute.');
 }
@@ -2272,7 +2287,7 @@ async function readBounded(request, max) {
 /** Only the admin tokens work; 10 wrong tries from an address lock it out for an hour. */
 async function adminGate(env, request) {
   const addr = request.headers.get('cf-connecting-ip') || 'unknown';
-  const ip = addr.includes(':') ? addr.split(':').slice(0, 4).join(':') : addr;   // an IPv6 /64 counts as one address
+  const ip = net64(addr);   // an IPv6 /64 counts as one address
   const fails = Number(await env.KV.get(`adminfail:${ip}`)) || 0;
   if (fails >= 10) throw new HTTPError(429, 'Too many wrong tries. Wait an hour.');
   if (!(await isAdmin(env, request))) {
@@ -2299,7 +2314,7 @@ export default {
         if (path === '/plane/sky/count') { await addressLimit(env, request, 'skycount', 30); return json(env.PLANE_SKY ? await (await env.PLANE_SKY.get(env.PLANE_SKY.idFromName('sky')).fetch('https://sky/count')).json() : { pilots: 0 }); }
         if (path === '/plane/net') {      // a room code everyone on the same Wi-Fi gets, so friends on one network land in the same shared Battle
           await addressLimit(env, request, 'netcode', 20);
-          const ip = request.headers.get('cf-connecting-ip') || 'unknown', net = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip, chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+          const ip = request.headers.get('cf-connecting-ip') || 'unknown', net = net64(ip), chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
           const h = await sha256(`battle-net|${env.EMAIL_PEPPER || ''}|${net}`);
           return json({ code: Array.from({ length: 6 }, (_, i) => chars[parseInt(h.slice(i * 2, i * 2 + 2), 16) % chars.length]).join('') }, 200, { 'cache-control': 'no-store' });
         }

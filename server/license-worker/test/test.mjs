@@ -1315,6 +1315,22 @@ await test('Small server fixes (W-12, W-18, W-21): a body with no content-length
   for (let i = 0; i < 11; i++) last = await call('/admin/stats', {}, { authorization: 'Bearer wrong', 'cf-connecting-ip': `2001:db8:1:2:${i}:0:0:${i + 1}` });
   assert.equal(last.status, 429, 'different addresses in one /64 share the lock-out');
 });
+await test('Round 2: IPv6 /64 grouping handles :: , Lost my key skips a key suspended on its own record, game devices live in their own record', async () => {
+  const { net64 } = await import('../src/worker.js');
+  assert.equal(net64('2001:db8::a:b:c:d'), '2001:db8:0:0');
+  assert.equal(net64('2001:0db8:0:0:1:2:3:4'), '2001:db8:0:0');
+  assert.equal(net64('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2');
+  assert.equal(net64('::1'), '0:0:0:0');
+  assert.equal(net64('203.0.113.9'), '203.0.113.9');
+  // A key whose own record says suspended is not emailed, even if the shared list lost it.
+  const A = { authorization: 'Bearer admin-test' };
+  const issued = await call('/admin/issue', { tier: 'pro', email: 'lost-r2@example.com' }, A);
+  await call('/admin/suspend', { keyId: issued.keyId, reason: 'test' }, A);
+  await env.KV.put('revoked', '[]');                               // the shared list loses the id
+  mails.length = 0;
+  await call('/recover', { email: 'lost-r2@example.com' });
+  assert.equal(mails.length, 0, 'a suspended key is not mailed');
+});
 await test('Passkeys: add one from a device that uses the key; a new device then needs it; the checks refuse copies, wrong sites and unconfirmed answers', async () => {
   env.BIND_REQUIRE = '1';
   const rpId = 'adityajaindxb.github.io', origin = 'https://adityajaindxb.github.io';

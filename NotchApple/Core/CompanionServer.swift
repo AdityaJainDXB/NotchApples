@@ -135,7 +135,20 @@ final class CompanionServer: ObservableObject {
 
     // MARK: Requests
 
+    private var open = 0     // connections being read right now
+
     private func handle(_ conn: NWConnection) {
+        // A device on the network could otherwise open hundreds of connections that each hold up to 1 MB for 10 seconds.
+        guard open < 32 else { conn.cancel(); return }
+        open += 1
+        var counted = true     // .failed is followed by .cancelled: give the slot back once
+        conn.stateUpdateHandler = { [weak self] state in
+            switch state {
+            case .cancelled, .failed:
+                Task { @MainActor in if counted { counted = false; self?.open = max(0, (self?.open ?? 1) - 1) } }
+            default: break
+            }
+        }
         conn.start(queue: .main)
         receive(conn, buffer: Data())
         // Never keep a connection longer than 10 seconds, unless it has turned into a remote view stream.

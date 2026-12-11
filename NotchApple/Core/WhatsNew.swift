@@ -20,6 +20,13 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.89", date: "11 December 2026", headline: "Follow-up fixes", items: [
+            "- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours",
+            "- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line",
+            "- Fixed: when an update cannot be installed, the notification saying so now actually appears",
+            "- Changed: notchapple://grab and notchapple://markup now ask before they read the screen; note and to-do links keep at most 500 characters",
+            "- Changed: the iPhone companion server accepts at most 32 connections at once"
+        ]),
         ReleaseNote(version: "2.2.88", date: "11 December 2026", headline: "Audit fixes", items: [
             "- Changed: old access codes and old website product keys no longer unlock the app. Anyone who still has one can email notchapples.support@gmail.com with the key and transaction ID to get a signed key",
             "- Added: a Drives card on the Devices tab lists your drives and ejects them; an optional Recent screenshots row on the Shelf (off until you turn it on in the Shelf)",

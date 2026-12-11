@@ -364,12 +364,12 @@ struct LicenseKey: Equatable {
         return (ids, ms.map { Date(timeIntervalSince1970: $0 / 1000) })
     }
 
-    /// Whether a genuine list may be used. An old copy of a real answer (replayed by something between this Mac and the server)
-    /// must not un-revoke a key or restart the 72-hour clock: it has to be recent and not older than the last list used.
-    /// Two days either way leaves room for a Mac whose clock is a little off.
-    static func acceptsRevokedList(at: Date?, lastAccepted: Date?, now: Date = Date(), toleranceHours: Int = 48) -> Bool {
-        guard let at, abs(now.timeIntervalSince(at)) <= Double(toleranceHours) * 3600 else { return false }
-        if let lastAccepted, at < lastAccepted { return false }
+    /// Whether a genuine list may be used. The worker stamps every answer with the time it signed it, so a copy that is not newer
+    /// than the last list used is a replay (it must not un-revoke a key or restart the 72-hour clock). This does not look at
+    /// this Mac's clock, so a Mac whose clock is wrong still renews its 72 hours.
+    static func acceptsRevokedList(at: Date?, lastAccepted: Date?) -> Bool {
+        guard let at else { return false }
+        if let lastAccepted, at <= lastAccepted { return false }
         return true
     }
 

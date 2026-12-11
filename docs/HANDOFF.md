@@ -2,6 +2,11 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 2.2.89: follow-up fixes (11 December 2026, Mac and Windows)
+
+- A second audit of 2.2.88 found a bug in my own fix: the revoked-list replay check used the Mac's clock, so a Mac more than two days off would lose its key after 72 hours. Fixed, with the plugin output drain, the update notification, the worker fixes (IPv6 /64, Lost my key skips suspended keys, /promo claim read-back, game devices in their own record), grab and markup link confirms and a companion connection cap.
+- **Still open:** two discounted Ultimate keys from one Pro key if two upgrade orders are opened before either is paid (needs a refund decision); support form and admin routes can mail any address; Windows private-game window may reach app commands (R2-08, suspected, W-06 lockdown plan in audit notes); W-03, W-13, W-14; M-01/M-04 signature enforcement; plugin enable step; the Phase 5 runtime testing of the isolated build was never done.
+
 ## 2.2.88: audit fixes (11 December 2026, Mac and Windows; PREPARED, NOT RELEASED)
 
 - Branch `audit/2026-12-10`, PR 150. Version, notes, WhatsNew, CHANGELOG and README say 2.2.88. Nothing is merged, tagged, published or deployed.
