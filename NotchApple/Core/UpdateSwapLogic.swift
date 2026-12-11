@@ -6,7 +6,8 @@ enum UpdateSwapLogic {
     /// Arguments: 1 installed app, 2 new app, 3 where the old app is parked, 4 pid to wait for, 5 command that opens an app,
     /// 6 osascript (a test passes /usr/bin/true), used to show a message.
     static let script = """
-    say() { "$6" -e "display notification \\"$1\\" with title \\"Notch Apple\\"" 2>/dev/null; }
+    osa="$6"
+    say() { "$osa" -e "display notification \\"$1\\" with title \\"Notch Apple\\"" 2>/dev/null; }
     while kill -0 "$4" 2>/dev/null; do sleep 0.2; done
     parked=0
     if [ -e "$1" ]; then

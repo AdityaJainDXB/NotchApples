@@ -48,6 +48,18 @@ final class UpdateSwapTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: backup.path))
     }
 
+    func testTheFailureMessageIsSentToTheNotifier() throws {
+        let target = try app("Installed.app", marker: "old")
+        let log = root.appendingPathComponent("notified.txt"), stub = root.appendingPathComponent("osa.sh")
+        try "#!/bin/sh\necho \"$@\" >> \"\(log.path)\"\n".write(to: stub, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: stub.path)
+        let args = ["-c", UpdateSwapLogic.script, "sh", target.path, root.appendingPathComponent("gone.app").path,
+                    root.appendingPathComponent("previous.app").path, "999999", "/usr/bin/true", stub.path]
+        XCTAssertNotEqual(run("/bin/sh", args), 0)
+        let said = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+        XCTAssertTrue(said.contains("could not be installed"), "the notifier gets the message: \(said)")
+    }
+
     func testOldAppThatCannotBeMovedAsideIsLeftAloneAndNothingIsNested() throws {
         let target = try app("Installed.app", marker: "old"), staged = try app("Staged.app", marker: "new")
         // The backup folder is a path whose parent does not exist, so moving the old app aside fails.
