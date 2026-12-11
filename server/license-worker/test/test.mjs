@@ -207,6 +207,16 @@ await test('Lost my key: by email sends every key bought with it; by transaction
   const wrong = await call('/recover', { email: 'thief@example.com', txid: txid(1) });
   assert.equal(wrong.ok, true);
   assert.equal(mails.length, 0);
+  // W-07: a transaction ID of another coin (stored as tx:btc:<id>) still finds the key; an ID that matches nothing falls back to the address.
+  const btcTx = 'b'.repeat(64), orderId = (await env.KV.get(`tx:${txid(1)}`));
+  await env.KV.put(`tx:btc:${btcTx}`, orderId); await env.KV.delete(`tx:${txid(1)}`);
+  mails.length = 0;
+  await call('/recover', { email: 'buyer@example.com', txid: btcTx });
+  assert.equal(mails.length, 1, 'a Bitcoin transaction ID finds the key');
+  mails.length = 0;
+  await call('/recover', { email: 'buyer@example.com', txid: 'c'.repeat(64) });
+  assert.equal(mails.length, 1, 'an unknown ID falls back to the keys bought with the address');
+  await env.KV.put(`tx:${txid(1)}`, orderId); await env.KV.delete(`tx:btc:${btcTx}`);
 });
 
 const dev = (n) => n.toString(16).padStart(64, 'a');

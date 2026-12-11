@@ -976,13 +976,19 @@ async function recover(env, body) {
   const generic = { ok: true, message: "If that email bought a key, it's on its way. Check your spam folder too." };
   let found = [];
   if (body.txid) {
-    const txid = String(body.txid).toLowerCase().match(/[0-9a-f]{64}/)?.[0];
-    const id = txid && (await env.KV.get(`tx:${txid}`));
-    const o = id && (await getJSON(env, `order:${id}`));
-    if (o?.emailHash === eh) found = [{ tier: o.tier, key: o.key }];
-  } else {
-    found = (await getJSON(env, `email:${eh}`)) || [];
+    // Litecoin ids are stored as tx:<id>; Bitcoin, Ethereum and Solana ones as tx:btc:, tx:eth: and tx:sol: (Solana ids are case-sensitive).
+    const raw = String(body.txid).trim();
+    const hex = raw.toLowerCase().match(/[0-9a-f]{64}/)?.[0];
+    const sol = raw.match(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/)?.[0];
+    const names = [...(hex ? [`tx:${hex}`, `tx:btc:${hex}`, `tx:eth:0x${hex}`] : []), ...(sol ? [`tx:sol:${sol}`] : [])];
+    for (const name of names) {
+      const id = await env.KV.get(name);
+      const o = id && (await getJSON(env, `order:${id}`));
+      if (o?.emailHash === eh) { found = [{ tier: o.tier, key: o.key }]; break; }
+    }
   }
+  // Nothing matched the transaction (or none was given): the keys bought with this address, which only go to this address.
+  if (!found.length) found = (await getJSON(env, `email:${eh}`)) || [];
   const revoked = await revokedIds(env);
   found = found.filter((k) => !revoked.includes(parseKey(k.key)?.keyId));
   if (found.length) await sendMail(env, body.email.trim(), 'Your Notch Apple key', keyMail(found));
