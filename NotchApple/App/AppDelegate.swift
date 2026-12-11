@@ -383,7 +383,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func startMessengerInBackground() {
         MessengerNotifier.shared.start()
         FriendsClient.shared.startIfActive()
-        LiveActivityCenter.shared.providers.append { RemoteViewHub.shared.liveActivity }
         RemoteViewHub.shared.watchSystem()
         GlobalHotkeyManager.shared.register(.stopRemote) { RemoteViewHub.shared.stopAll("Stopped from the Mac keyboard.") }
         guard SettingsManager.shared.messengerEnabled else { return }

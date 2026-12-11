@@ -28,6 +28,8 @@ enum FeatureHub {
         let settings = SettingsManager.shared
         ThermalWatcher.shared.start()
         center.providers = [
+            // First, so nothing outranks it: the eye or red hand shown while a paired iPhone watches or controls this Mac.
+            { RemoteViewHub.shared.liveActivity },
             { ScreenRecorder.shared.liveActivity },
             { VoiceNotesModel.shared.liveActivity },
             { settings.meetingAlert && Entitlements.shared.canUse(.meetingAlert) ? MeetingWatcher.shared.liveActivity : nil },
