@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit W-08 (partial): the Windows PowerPoint converter no longer quits PowerPoint when the user already had it open with their own decks. Open: cargo check only, not run on a real PC with PowerPoint; the shared LibreOffice profile (two conversions at once can collide) is not changed; W-06, W-07, W-09..W-11, W-14 not done.
 - 11 Dec 2026: audit L-01 follow-up: pro.html and the README no longer say old NOTCH-XXXX keys and access codes keep working; they tell holders to email support for a signed key. Open: wording only, site not redeployed; docs/FEATURES.md, SCREENSHOTS.md, STATUS_AUDIT.md and the website changelog still describe access codes; the owner must issue the signed keys by hand.
 - 11 Dec 2026: audit X-05: the pricing page labels an upgrade order 'Upgrade to Ultimate' from the request instead of the old $4 price. Open: not seen in a browser; pro.html is not redeployed.
 - 11 Dec 2026: audit X-01, X-03, X-04: README download text (Mac opens the release page, about 35 MB, Start with Windows exists, the app updates itself), terms say 3 devices (Macs or Windows PCs) and describe the help chat, and the cookie policy names raw.githubusercontent.com. Open: wording only; the website is not redeployed; the site gate was not rerun; X-05 (stale upgrade price label), X-06, README line about 1.31.0 builds, and access-code mentions on the site are not done.
