@@ -23,8 +23,8 @@ struct F1View: View {
             }
             .frame(width: 250)
         }
-        .onAppear { f1.viewing = true }
-        .onDisappear { if !F1BigWindow.isOpen { f1.viewing = false } }      // the big window keeps the timing live
+        .onAppear { f1.setViewer(inBigWindow ? "big" : "tab", true) }
+        .onDisappear { f1.setViewer(inBigWindow ? "big" : "tab", false) }      // the other viewer keeps the timing live
     }
 
     // MARK: Timing tower
@@ -229,7 +229,7 @@ enum F1BigWindow {
 
     fileprivate static func closed() {
         window = nil
-        F1Model.shared.viewing = false
+        F1Model.shared.setViewer("big", false)
     }
 }
 
