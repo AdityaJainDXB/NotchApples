@@ -465,7 +465,8 @@ enum MathAlgebra {
     /// Integer square factor: √n → (k, m) with √n = k√m.
     static func simplifySqrt(_ n: Int) -> (Int, Int) {
         var k = 1, m = n, f = 2
-        while f * f <= m { while m % (f * f) == 0 { m /= f * f; k *= f }; f += 1 }
+        // Stops at 1,000,000: past that the rest stays under the root, which is still the right value, just not simplified.
+        while f <= 1_000_000, f * f <= m { while m % (f * f) == 0 { m /= f * f; k *= f }; f += 1 }
         return (k, m)
     }
 
@@ -675,7 +676,18 @@ enum MathAlgebra {
         return out + factors.joined() + leftover
     }
 
-    private static func divisors(_ n: Int) -> [Int] { n == 0 ? [1] : (1...n).filter { n % $0 == 0 } }
+    /// All positive divisors of |n|, found in pairs up to the square root (the old 1...n loop took 10 s for a number near a billion).
+    private static func divisors(_ n: Int) -> [Int] {
+        guard n != 0 else { return [1] }
+        let m = abs(n)
+        var small: [Int] = [], large: [Int] = []
+        var d = 1
+        while d <= m / d {
+            if m % d == 0 { small.append(d); if d != m / d { large.append(m / d) } }
+            d += 1
+        }
+        return small + large.reversed()
+    }
 
     // MARK: Derivatives
 

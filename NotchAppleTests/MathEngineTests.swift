@@ -121,4 +121,14 @@ final class MathEngineTests: XCTestCase {
         _ = run("x^7 + x^6/997 + x^5/991 + x^4/983 + x^3/977 + x^2/971 + x/967 + 1/961")
         _ = run("factor(x^7 + x^6/997 + x^5/991 + x^4/983 + x^3/977 + x^2/971 + x/967 + 1/961)")
     }
+
+    func testFactoringABigConstantIsQuick() {
+        // factor() used to try every number up to the constant: about 10 seconds near a billion, and the input was saved, so it came back on every launch.
+        let start = Date()
+        _ = run("factor(x^2 - 999999937)")
+        _ = run("999999999x^2 + x + 999999999 = 0")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 3)
+        XCTAssertEqual(last("factor(x^2 - 5x + 6)"), "(x - 2)(x - 3)", "small cases still factor")
+        XCTAssertEqual(last("factor(6x^2 + 5x + 1)"), "(2x + 1)(3x + 1)")
+    }
 }

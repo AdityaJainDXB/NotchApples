@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit C-03: Calculator factor()/quadratic no longer freeze on big constants (divisors in pairs to the square root, sqrt simplification capped at 1,000,000); test added. Open: the calculator still evaluates on the main thread; C-04 image copy stall not fixed.
 - 11 Dec 2026: audit C-02: iCloud notes/to-do sync no longer copies the files back and forth every minute (copy now keeps the source's date, identical text is not rewritten; NotesSyncLogic, 5 tests, 947 pass). Open: a pending debounced note save can still be overwritten by a reload; two-Mac behaviour not tried.
 - 11 Dec 2026: audit C-01: F1 Big view keeps live timing when the notch closes or another tab is picked (viewers set in F1Model instead of one on/off flag). Open: typechecked only, not seen in the running app; Sports/Tennis/Markets/lyrics have the same single-flag pattern (C-09).
 - 11 Dec 2026: audit W-03/W-04: Scribble scores are forced to numbers and Capture the Flag room settings are range-checked, so a room member can no longer inject HTML into other players' notch (files also ship in the Mac app). Open: no new test (existing 22 ctf/scribble tests pass); Scribble still accepts state from any member, not only the host; Markdown link injection W-05 not fixed.
