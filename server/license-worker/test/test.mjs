@@ -376,6 +376,19 @@ await test('Admin: a key can be emailed with a personal intro (for a student, sa
   assert.ok(long.emailed && mails[mails.length - 1].text.indexOf('Thanks for supporting') <= 905, 'a very long intro is cut');
 });
 
+await test('Suspended key stays off even if the shared revoked list loses its id (L-07)', async () => {
+  const A = { authorization: 'Bearer admin-test' };
+  const b = await call('/admin/issue', { tier: 'pro', note: 'l07' }, A);
+  const id = b.keyId, key = b.key;
+  await call('/admin/suspend', { keyId: id, reason: 'test' }, A);
+  // Two admin actions at once can overwrite the one shared list; simulate the lost id.
+  const ids = JSON.parse(await env.KV.get('revoked')).filter((x) => x !== id);
+  await env.KV.put('revoked', JSON.stringify(ids));
+  assert.ok(!ids.includes(id));
+  assert.equal((await call('/activate', { key, device: 'd'.repeat(64) })).reason, 'revoked', 'activate still refuses');
+  assert.equal((await call('/activate', { key, device: 'd'.repeat(64) })).ok, false);
+});
+
 await test('Admin panel: batch issue, list, suspend, unsuspend, notes, devices, lockout', async () => {
   const A = { authorization: 'Bearer admin-test' };
   const page = await worker.fetch(new Request('https://x/admin'), env);

@@ -173,6 +173,13 @@ const keyMeta = (r) => ({ t: r.tier, s: r.source, c: r.created, d: (r.devices ||
   n: String(r.note || '').slice(0, 60), e: r.emailHash ? 1 : 0 });
 const emailHash = (env, email) => sha256((env.EMAIL_PEPPER || '') + '|' + email.trim().toLowerCase());
 async function revokedIds(env) { return (await getJSON(env, 'revoked')) || []; }
+// A key is off if it is on the shared list OR its own record says so. The list is one KV value that two simultaneous admin
+// actions can overwrite, so a suspended key must never depend on the list alone.
+async function isRevoked(env, id) {
+  if ((await revokedIds(env)).includes(id)) return true;
+  const rec = await getJSON(env, `key:${id}`);
+  return !!(rec && rec.revoked);
+}
 
 /** Mints a key and records it (plus the buyer's email hash for recovery). */
 /** How many admin keys are live (not revoked, not suspended). `exclude` leaves one key out of the count. */
@@ -626,7 +633,7 @@ async function order(env, body) {
     if (tier !== TIER.ultimate) throw new HTTPError(400, 'Only Pro can be upgraded, to Ultimate.');
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
-    if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
     usd = p.upgrade; upgradeFrom = k.keyId;
   }
   // A 20% comeback coupon (from the last reminder email), valid for the address it was sent to.
@@ -752,7 +759,7 @@ async function cardOrder(env, request, body) {
     if (tier !== TIER.ultimate) throw new HTTPError(400, 'Only Pro can be upgraded, to Ultimate.');
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
-    if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
     base = p.upgrade; upgradeFrom = k.keyId;
   }
   let coupon = null, percent = 0;
@@ -968,7 +975,7 @@ async function activate(env, body, add) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) return { ok: false, reason: 'revoked' };
+  if (await isRevoked(env, k.keyId)) return { ok: false, reason: 'revoked' };
   const rec = (await getJSON(env, `key:${k.keyId}`)) || { tier: k.tier, source: 'unknown', devices: [] };
   const has = rec.devices.includes(body.device);
   if (!add) {
@@ -1082,7 +1089,7 @@ async function passkeyBegin(env, body, now = Date.now()) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'This key was revoked.');
+  if (await isRevoked(env, k.keyId)) throw new HTTPError(403, 'This key was revoked.');
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec) throw new HTTPError(400, "That key isn't valid.");
   const registered = rec.devices.includes(body.device), have = (rec.passkeys || []).length;
@@ -1173,7 +1180,7 @@ async function passkeyActivate(env, body, now = Date.now()) {
   const { id, t } = await pkTicket(env, body, now);
   const k = await verifyKey(env, body.key);
   if (!k || t.k !== k.keyId || t.device !== body.device || t.purpose !== 'verify' || t.status !== 'approved') throw new HTTPError(400, 'That passkey confirmation is not valid. Start again.');
-  if ((await revokedIds(env)).includes(k.keyId)) return { ok: false, reason: 'revoked' };
+  if (await isRevoked(env, k.keyId)) return { ok: false, reason: 'revoked' };
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec) throw new HTTPError(400, "That key isn't valid.");
   await env.KV.delete(`pk:${id}`);                                  // one use
@@ -1233,7 +1240,7 @@ async function otpPrepare(env, body) {
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
   if (!validEmail(body.email)) throw new HTTPError(400, 'Enter a valid email address.');
-  const revoked = (await revokedIds(env)).includes(k.keyId);
+  const revoked = await isRevoked(env, k.keyId);
   const rec = (await getJSON(env, `key:${k.keyId}`)) || { tier: k.tier, source: 'unknown', devices: [] };
   // A key that is already in use but has no email yet can be given one only from a device that already uses it. A device hash can't be
   // made from the leaked key alone, so a thief cannot claim an old key before its real owner adds an email.
@@ -1381,7 +1388,7 @@ async function keyOwner(env, body) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'This key was revoked.');
+  if (await isRevoked(env, k.keyId)) throw new HTTPError(403, 'This key was revoked.');
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec || !rec.devices.includes(body.device)) throw new HTTPError(403, 'Open this from a device that already uses the key.');
   return { k, rec };
@@ -1784,7 +1791,7 @@ async function assetGet(env, request, id) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   const p = await verifyToken(env, 'ent1', token);
   if (!p) throw new HTTPError(401, 'This content needs a valid licence. Open the app and try again.');
-  if ((await revokedIds(env)).includes(p.k)) throw new HTTPError(403, 'This licence has been revoked.');
+  if (await isRevoked(env, p.k)) throw new HTTPError(403, 'This licence has been revoked.');
   const { value, metadata } = await env.KV.getWithMetadata(`asset:${id}`, 'arrayBuffer');
   if (!value) throw new HTTPError(404, 'Not found');
   if (p.t < (metadata?.tier || 1)) throw new HTTPError(403, `This content is part of ${TIER_NAME[metadata?.tier || 1]}.`);
@@ -1843,7 +1850,7 @@ async function gameUltimate(env, body) {
   const k = await verifyKey(env, String(body.key || ''));
   if (!k || (k.tier !== TIER.ultimate && k.tier !== ADMIN_TIER)) throw new HTTPError(403, 'Ultimate is needed to play this game.');
   const rec = await getJSON(env, `key:${k.keyId}`);
-  if (!rec || rec.revoked || (await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'That key has been turned off.');
+  if (!rec || rec.revoked || (await isRevoked(env, k.keyId))) throw new HTTPError(403, 'That key has been turned off.');
   const device = String(body.device || '');
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(device)) throw new HTTPError(400, 'Missing device id.');
   let file = (await env.KV.get('gamefile:flight-economy', 'text')) || FLIGHT_ECONOMY;
@@ -1948,7 +1955,7 @@ async function aiChat(env, request) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   const p = await verifyToken(env, 'ent1', token);
   if (!p) throw new HTTPError(401, 'Notch Apple AI needs a valid Pro or Ultimate key. Open the app and try again.');
-  if ((await revokedIds(env)).includes(p.k)) throw new HTTPError(403, 'This licence has been revoked.');
+  if (await isRevoked(env, p.k)) throw new HTTPError(403, 'This licence has been revoked.');
   const text = await request.text();
   if (text.length > 3 * 1024 * 1024) throw new HTTPError(413, 'Too large.');
   let body; try { body = JSON.parse(text); } catch { throw new HTTPError(400, 'Bad JSON'); }
