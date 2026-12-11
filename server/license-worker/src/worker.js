@@ -1590,6 +1590,8 @@ async function admin(env, path, body) {
       if (rec) { rec.revoked = { at: Date.now(), reason: String(body.reason || '').slice(0, 200) }; await putJSON(env, `key:${id}`, rec); }
       return { suspended: id };
     }
+    // Bringing a suspended admin key back counts as making one: the cap of four applies here too.
+    if (rec?.tier === ADMIN_TIER && (await activeAdminKeys(env, id)) >= MAX_ADMIN_KEYS) throw adminFull();
     if (ids.includes(id)) { ids = ids.filter((x) => x !== id); await putJSON(env, 'revoked', ids); }
     if (rec?.revoked) { delete rec.revoked; await putJSON(env, `key:${id}`, rec); }
     return { unsuspended: id };

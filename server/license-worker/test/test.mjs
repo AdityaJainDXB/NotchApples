@@ -687,6 +687,12 @@ await test('Admin keys: only the admin route makes one, at most four live at a t
   // An admin key can use the AI past the Pro and Ultimate limits.
   const tok = (await call('/entitle', { key: re.key, device: devn(700) })).token;
   for (let i = 0; i < 5; i++) { const r = await aiCall(tok, chatBody); assert.equal(r.status, 200); assert.ok(Number(r.remaining) > 1000000, 'the allowance is unlimited'); }
+  // L-14: bringing a suspended admin key back counts against the cap of four.
+  const H = { authorization: 'Bearer admin-test' };
+  await call('/admin/suspend', { keyId: parseKey(c.key).keyId, reason: 'test' }, H);
+  const f = await admin('six, in the freed slot');
+  assert.ok(f.key, 'a suspended key frees its slot');
+  assert.equal((await call('/admin/unsuspend', { keyId: parseKey(c.key).keyId }, H)).status, 409, 'unsuspending a fifth live admin key is refused');
   // Keep e's key for the Swift fixture below.
   globalThis.__adminFixture = e.key;
 });
