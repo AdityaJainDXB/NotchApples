@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 10 Dec 2026: audit B-002/B-003: run-app-tests.sh now runs the 24 test files that never ran, the Xcode test target compiles again (SettingsSearchTests excluded, B-004), README Mac download button shows 2.2.87 and release.sh keeps it in step. Open: B-001 flaky RPS test, B-004 SettingsSearchTests.
 - 10 Dec 2026: fixed the previous commit's chat.spec.ts (my comment sat mid-line and commented out the rest, so the site gate failed to parse it). Open: confirm the deploy goes green and the MacPip badge is live; then the owner presses Check my site on MacPip, adds 2 more votes and sends.
 - 10 Dec 2026: allowed the MacPip badge hotlink (macpip.com) in the site test chat.spec.ts and said so in web/cookie-policy.html, because the first badge PR broke the site quality gate. Open: deploy must go green; owner then presses Check my site on MacPip, adds 2 more votes and sends; Whop site copy not redone.
 - 10 Dec 2026: added the MacPip badge to the website footer (web/index.html) and macpip.com to the site gate's host allowlist, for the free MacPip launch (listing saved but not sent; it needs the badge live, then Check my site, then 2 more votes). Open: the Whop site copy is not redone; the owner sends the MacPip listing.
