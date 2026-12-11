@@ -233,7 +233,7 @@ The full feature-by-feature plan is in [docs/TIERS.md](docs/TIERS.md).
 - **Activate** in **Settings → License** (paste the key) or with the **Activate in Notch Apple** link. The key is checked on your Mac against a public key built into the app, so it works offline. It works on up to 3 of your Macs; **Deactivate this Mac** frees a slot.
 - **Upgrade** from Pro to Ultimate for the $10 difference. Your Pro key keeps working until you activate the new one.
 - **Lost your key?** Use **Lost my key?** on the pricing page; it's emailed to the address you bought with.
-- **Keys from before tiers** (`NOTCH-XXXX-XXXX-XXXX` and access codes) keep working as Pro.
+- **Keys from before tiers** (`NOTCH-XXXX-XXXX-XXXX` and access codes) are no longer accepted by the app. Email notchapples.support@gmail.com with your key and transaction ID to get a signed Pro key.
 - All sales are final (no refunds, except where the law requires one); see the [terms](https://adityajaindxb.github.io/NotchApples/terms.html).
 - Questions about a purchase: **notchapples.support@gmail.com**.
 - How the paid features are protected, and what a modified copy can and can't do: [docs/PROTECTING_PAID_FEATURES.md](docs/PROTECTING_PAID_FEATURES.md).
