@@ -94,17 +94,21 @@ Up to five at a time; the most recently updated one shows (two with **Two activi
   - the plugin gallery's list and the plugins you choose to install, from `raw.githubusercontent.com` (Ultimate)
   - iCloud Drive, only for settings, notes and to-dos you choose to sync
   - your own iPhone on your local Wi-Fi, only if you turn on the iPhone companion (Ultimate); nothing leaves your network
+  - MyMemory (`mymemory.translated.net`) for the Translator: the text you translate is sent in the request
+  - lrclib.net for lyrics: the track and artist that are playing
+  - the Notch Apple license server, if you use a key: your key and a hash of your Mac when you activate, the signed access token it hands back, hosted AI chat, and Friends
+  - Todoist and Bambu Lab cloud, only if you connect them
   - open.er-api.com for currency rates, only when you convert a currency (Pro)
   - DuckDuckGo, only when you turn on web search in the AI tab (Pro): just your question
   - CoinGecko and Yahoo Finance for Markets (Pro), ADSB.lol for live flight status (Pro) and the Flight Radar tab: only the symbols and flight numbers you add, and your location rounded to about 1 km while the Flight Radar tab is open
   - Apple's speech recognition when you dictate (on this Mac when your Mac supports it)
   - your plugins, which run whatever their scripts do (you install them)
   - GitHub, only when you choose to send feedback, a bug report or a crash report (you review it and submit it yourself)
-  - your own Home Assistant on your local network, only if you set up Smart Home (Ultimate): the token is kept in the Keychain
+  - your own Home Assistant on your local network, only if you set up Smart Home (Ultimate): the token is kept in `secrets.json` (see below), not the Keychain
   - the clipboard link relay (`notchapple-rooms`, Cloudflare), only if you set a link code: it forwards sealed bytes it cannot read and stores nothing; secrets are never sent
   - `speed.cloudflare.com` for the speed test and a tiny Cloudflare page for the internet-drop check, only when you run them or turn the check on
   - Windows only, if you turn on the experimental notification peek: Windows' own notification list on this PC is read (read-only) to flash the newest notification beside the pill. It stays on the PC: nothing is stored or sent, and the temporary copy used when Windows has the list locked is deleted straight away
-  - the license server, only if you agree to the anonymous user count or send feedback (a random install id, app version, OS version and plan; the text you typed), and if you activate a signed key: activating or deactivating sends the key and a one-way hash of your Mac (salted per key, so it can't be linked across keys) to enforce the 3-Mac limit, and about once a day it downloads the signed list of turned-off keys (nothing about you is sent). The website's `api.json` says where the server is. Keys are checked offline; without internet, activation still works
+  - the license server, only if you agree to the anonymous user count or send feedback (a random install id, app version, OS version and plan; the text you typed), and if you activate a signed key: activating or deactivating sends the key and a one-way hash of your Mac (salted per key, so it can't be linked across keys) to enforce the 3-Mac limit, and at launch, when your Mac wakes and about every ten minutes while a key is active it downloads the signed list of turned-off keys (nothing about you is sent). The website's `api.json` says where the server is. Keys are checked offline; without internet, activation still works
 - Nearby Wi-Fi chat never leaves your local network.
 - Anonymous room messages are end-to-end encrypted before they leave your Mac, and the relay (`ntfy.sh`, or a public MQTT broker as a fallback) stores nothing.
 - Per-app audio is processed in memory on your Mac. Nothing is recorded.

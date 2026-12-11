@@ -241,7 +241,7 @@ The full feature-by-feature plan is in [docs/TIERS.md](docs/TIERS.md).
 
 ## Privacy
 
-Everything runs on your Mac. **Settings → Privacy** shows it live. The only network requests are the AI provider you chose (with your own key, and only when you ask; with Ollama or Apple Intelligence nothing leaves your Mac), update checks (which you can turn off), and the public data feeds for the features you open (weather, scores, F1, flights).
+Everything runs on your Mac. **Settings → Privacy** shows it live. The network requests are the AI provider you chose (with your own key, and only when you ask; with Ollama or Apple Intelligence nothing leaves your Mac), update checks (which you can turn off), the licence server if you use a key (checking it, hosted AI and Friends), lookups for features you use (translation, lyrics, Todoist, Bambu cloud), and the public data feeds for the features you open (weather, scores, F1, flights).
 
 The full list of requests and what each one sends: [docs/REFERENCE.md](docs/REFERENCE.md#privacy).
 
