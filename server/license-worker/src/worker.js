@@ -1853,6 +1853,16 @@ async function gameUltimate(env, body) {
   if (!rec || rec.revoked || (await isRevoked(env, k.keyId))) throw new HTTPError(403, 'That key has been turned off.');
   const device = String(body.device || '');
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(device)) throw new HTTPError(400, 'Missing device id.');
+  // The game keeps its own random device id (not the licence's), so count those per key: a leaked Ultimate key string can no
+  // longer pull the private game onto any number of machines. Twice the licence's device limit leaves room for reinstalls.
+  // An admin key has no limit.
+  if (k.tier !== ADMIN_TIER) {
+    const dh = (await sha256(`dev|${device}`)).slice(0, 24), seen = rec.gameDevices || [];
+    if (!seen.includes(dh)) {
+      if (seen.length >= Number(env.GAME_DEVICE_LIMIT || Number(env.DEVICE_LIMIT || 3) * 2)) throw new HTTPError(409, `This key has already opened the game on ${seen.length} devices. Email support to reset it.`);
+      await putJSON(env, `key:${k.keyId}`, { ...rec, gameDevices: [...seen, dh] });
+    }
+  }
   let file = (await env.KV.get('gamefile:flight-economy', 'text')) || FLIGHT_ECONOMY;
   if (!file) throw new HTTPError(503, 'The game is not available yet. Try again later.');
   // An admin key also gets the cheat panel (J). It is part of the file only for that key, so its version differs and a device that
