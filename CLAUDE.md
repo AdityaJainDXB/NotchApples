@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit M-09: the iPhone companion no longer sends clipboard text that a password manager marked secret (same type list as clipboard history). Open: typechecked only, no test (pasteboard code), not tried with a real phone.
 - 11 Dec 2026: audit W-05: Windows Markdown no longer lets a link's address add HTML attributes (bare-URL pass skips existing links; checked in a scratch copy). Open: no committed test (ui.js cannot load in Node); the Mac has no equivalent renderer checked.
 - 11 Dec 2026: audit C-06 and C-07: rain alert reads Open-Meteo dates with en_US_POSIX (broke under Thai/Japanese calendars and 12/24-hour overrides); the internet-drop watcher now counts a failed request as down. Open: neither has a test (network/date code), not tried on a real network drop.
 - 11 Dec 2026: audit C-05: NotchAI document search no longer crashes on long lines with Turkish İ (case-insensitive search on the original line); test added. Open: new test not shown to fail on the old code.
