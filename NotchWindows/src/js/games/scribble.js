@@ -298,7 +298,7 @@
         const was = v; v = m.s; lastSeenState = Date.now();
         if (v.ph !== 'lobby' && !menu.hidden && v.ph !== 'over') { menu.hidden = true; root.focus(); }
         if (v.ph === 'over' && menu.hidden) {
-          const rank = v.pl.slice().sort((a, b) => b[2] - a[2]);
+          const rank = v.pl.slice().sort((a, b) => (Number(b[2]) | 0) - (Number(a[2]) | 0));
           showMenu(`<h2>🏆 ${esc(rank[0] ? rank[0][1] : '')} wins!</h2><div class="lobby" style="flex-direction:column;align-items:center">${rank.map((p, i) => `<span>${i + 1}. ${p[4] ? '🤖 ' : ''}${esc(p[1])} · ${p[2]}</span>`).join('')}</div><p class="small">The host can start another game.</p><div class="row"><button data-a="back">Leave</button></div>`, (el) => { el.querySelector('[data-a=back]').onclick = () => { send({ t: 'bye', id: myId }); mainMenu(); }; });
         }
         if (!was || was.dr !== v.dr || (was.ph !== v.ph && v.ph === 'choosing')) { if (v.dr !== myId) { myWord = null; myChoices = null; } }
@@ -450,7 +450,7 @@
       const sig = JSON.stringify([s.pl, s.dr, ph]);
       if (sig !== playersSig) {
         playersSig = sig;
-        playersEl.innerHTML = s.pl.slice().sort((a, b) => b[2] - a[2]).map((p) => `<div class="pl ${p[0] === s.dr && ph !== 'lobby' ? 'draw' : ''} ${p[3] && ph === 'drawing' ? 'got' : ''}">${p[0] === s.dr && ph !== 'lobby' ? '✏️' : p[3] && ph === 'drawing' ? '✓' : p[4] ? '🤖' : '•'} <span>${esc(p[1])}${p[0] === myId ? ' (you)' : ''}</span><b>${p[2]}</b></div>`).join('');
+        playersEl.innerHTML = s.pl.slice().sort((a, b) => b[2] - a[2]).map((p) => `<div class="pl ${p[0] === s.dr && ph !== 'lobby' ? 'draw' : ''} ${p[3] && ph === 'drawing' ? 'got' : ''}">${p[0] === s.dr && ph !== 'lobby' ? '✏️' : p[3] && ph === 'drawing' ? '✓' : p[4] ? '🤖' : '•'} <span>${esc(p[1])}${p[0] === myId ? ' (you)' : ''}</span><b>${Number(p[2]) | 0}</b></div>`).join('');
       }
       const csig = chat.length + (chat[chat.length - 1] ? chat[chat.length - 1].text : '');
       if (csig !== chatSig) { chatSig = csig; chatEl.innerHTML = chat.map((c) => `<div class="m-${c.k}">${c.name ? `<span class="name">${esc(c.name)}:</span> ` : ''}${esc(c.text)}</div>`).join(''); chatEl.scrollTop = chatEl.scrollHeight; }

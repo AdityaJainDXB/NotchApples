@@ -29,6 +29,12 @@
   const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   const normCode = (raw) => { const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 6 && [...c].every((ch) => CODE_CHARS.includes(ch)) ? c : null; };
   const clean = (t, n = 14) => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  // A room's settings come from another player: keep only numbers in range, so they can never carry markup.
+  const cleanCfg = (raw, old) => {
+    const r = raw && typeof raw === 'object' ? raw : {}, o = old || {};
+    const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : d);
+    return { ...o, size: Math.round(num(r.size, 2, 5, o.size ?? 3)), level: num(r.level, 0, 1, o.level ?? 0.72), to: Math.round(num(r.to, 1, 20, o.to ?? 3)), limit: Math.round(num(r.limit, 30, 3600, o.limit ?? 300)) };
+  };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const myId = (() => { let id = store.get('id', ''); if (!id) { id = [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('id', id); } return id; })();
   const clock = (t) => { t = Math.max(0, Math.ceil(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -252,12 +258,12 @@
         if ((g.pv || 0) !== PV) return;
         if (net.role === 'host' && net.autoStart === undefined && g.host !== myId && String(g.host) < myId) { net.role = 'client'; net.hostId = g.host; }
         if (net.role !== 'client') return;
-        net.hostSeen = Date.now(); net.hostId = String(g.host); net.cfg = g.cfg || net.cfg; net.roster = Array.isArray(g.roster) ? g.roster.slice(0, 10) : []; if (screen === 'menu') showUi();
+        net.hostSeen = Date.now(); net.hostId = String(g.host); net.cfg = cleanCfg(g.cfg, net.cfg); net.roster = Array.isArray(g.roster) ? g.roster.slice(0, 10) : []; if (screen === 'menu') showUi();
         return;
       }
       if (g.t === 'start') {
         if (net.role !== 'client' || !Array.isArray(g.players) || !g.cfg) return;
-        net.running = true; net.cfg = g.cfg;
+        net.running = true; net.cfg = g.cfg = cleanCfg(g.cfg, net.cfg);
         begin(g.cfg, g.players.map((p) => ({ id: String(p.id), name: clean(p.name) || 'Player', team: p.team === 1 ? 1 : 0, bot: !!p.bot })), false); return;
       }
       if (!m || screen === 'menu') return;
