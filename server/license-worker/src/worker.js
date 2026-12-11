@@ -403,9 +403,18 @@ async function mailAllowed(env, to, cold) {
   if (!env.KV || to === SUPPORT_TO(env)) return true;
   const eh = await emailHash(env, to);
   const slots = [[`mailcap:${eh}`, MAIL_PER_DAY], ...(cold ? [[`mailcold:${eh}`, COLD_PER_DAY(env)]] : [])];
-  const counts = await Promise.all(slots.map(async ([id]) => Number(await env.KV.get(id)) || 0));
-  if (slots.some(([, cap], i) => counts[i] >= cap)) { console.error('Mail capped for an address' + (cold ? ' (cold)' : '')); return false; }
-  await Promise.all(slots.map(([id], i) => env.KV.put(id, String(counts[i] + 1), { expirationTtl: 86400 })));
+  // The window starts at the first mail and ends 24 hours later: later mails count inside it but do not push the end back
+  // (they used to, so one mail every 23 hours locked an address out for good). Old entries are a bare number.
+  const now = Math.floor(Date.now() / 1000);
+  const read = async (id) => {
+    const raw = await env.KV.get(id);
+    if (!raw) return { n: 0, until: now + 86400 };
+    try { const j = JSON.parse(raw); if (j && typeof j === 'object') return { n: Number(j.n) || 0, until: Number(j.until) || now + 86400 }; } catch { /* a bare number */ }
+    return { n: Number(raw) || 0, until: now + 86400 };
+  };
+  const state = await Promise.all(slots.map(([id]) => read(id)));
+  if (slots.some(([, cap], i) => state[i].n >= cap)) { console.error('Mail capped for an address' + (cold ? ' (cold)' : '')); return false; }
+  await Promise.all(slots.map(([id], i) => env.KV.put(id, JSON.stringify({ n: state[i].n + 1, until: state[i].until }), { expiration: Math.max(state[i].until, now + 60) })));
   return true;
 }
 

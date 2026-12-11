@@ -1277,6 +1277,17 @@ await test('Mail cap: one address cannot be flooded with mail from us', async ()
   assert.ok(got <= 2, 'a mail nobody asked for: at most 2 a day to one address, got ' + got);
   env.COLD_PER_DAY = '99';
 });
+await test('Mail cap (W-04): later mails count inside the first 24-hour window and do not push its end back', async () => {
+  const seen = new Map(), put = KV.put.bind(KV);
+  KV.put = async (k, v, o) => { if (k.startsWith('mailcap:')) seen.set(k, [...(seen.get(k) || []), { v: JSON.parse(v), exp: o?.expiration }]); return put(k, v, o); };
+  try {
+    for (let i = 0; i < 3; i++) await call('/support', { kind: 'question', title: 'Window test ' + i, text: 'a question long enough to be accepted', email: 'window@example.com' }, { 'cf-connecting-ip': '8.8.8.' + i });
+  } finally { KV.put = put; }
+  const runs = [...seen.values()].find((r) => r.length >= 2);
+  assert.ok(runs, 'the address was counted more than once');
+  assert.ok(runs.every((r) => r.exp === runs[0].exp && r.v.until === runs[0].v.until), 'the window end stays where the first mail put it');
+  assert.deepEqual(runs.map((r) => r.v.n), runs.map((_, i) => i + 1));
+});
 await test('Passkeys: add one from a device that uses the key; a new device then needs it; the checks refuse copies, wrong sites and unconfirmed answers', async () => {
   env.BIND_REQUIRE = '1';
   const rpId = 'adityajaindxb.github.io', origin = 'https://adityajaindxb.github.io';
