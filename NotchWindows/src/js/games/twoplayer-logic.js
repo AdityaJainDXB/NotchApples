@@ -796,6 +796,7 @@ export function createPlayController({ myID: myIdOrFn, name = () => 'Someone', t
       const s = s0(), me = s ? indexOf(s, idOf()) : null;
       if (!s || s.kind !== 'rps' || s.status !== 'playing' || me === null || s.rps.commit[me] !== null || myPick !== null || !isInt(choice, 0, 2)) return;
       myPick = choice;
+      salt = saltText();   // a new salt for every pick: an earlier game's reveal must not let the opponent read this one before choosing
       send(commitMsg(s, choice, salt));
       changed();
     },

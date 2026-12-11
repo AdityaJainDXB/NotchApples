@@ -581,6 +581,16 @@ test('controllers: a pick is locked once made, and the opponent never sees it be
   assert.equal(last[1 - ia], 0);
 });
 
+test('controllers: every Rock Paper Scissors pick gets a new salt, so an earlier reveal never shows a later pick (W-02)', () => {
+  const p = pair();
+  startGame(p, 'rps');
+  const seen = [], push = p.queue.push.bind(p.queue);
+  p.queue.push = (item) => { if (item.from === a && item.m.op === 'commit') seen.push(item.m.h); return push(item); };
+  for (let game = 0; game < 3; game++) { p.A.pick(1); p.B.pick(1); p.deliver(); }   // three draws: the same pick every time
+  assert.equal(seen.length, 3);
+  assert.equal(new Set(seen).size, 3, 'the same pick must not produce the same commit twice');
+});
+
 test('controllers: a full Battleship game plays itself with automatic answers and a clean reveal', () => {
   for (const shuffle of [false, true]) {
     const p = pair({ shuffle });

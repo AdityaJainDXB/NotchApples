@@ -133,6 +133,8 @@ final class PlayController: ObservableObject {
     func pick(_ choice: Int) {
         guard let s = session, s.kind == .rps, s.status == .playing, let me = s.index(of: myID), s.rps.commit[me] == nil, myPick == nil else { return }
         myPick = choice
+        // A new salt for every pick: the reveal of an earlier game must not let the opponent read this one before choosing.
+        salt = String((0..<16).map { _ in "abcdefghjkmnpqrstuvwxyz23456789".randomElement()! })
         send(PlayRules.commit(s, pick: choice, salt: salt))
     }
 
