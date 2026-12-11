@@ -447,15 +447,9 @@ final class UpdateChecker: ObservableObject {
         }
         // Wait for us to quit, move the old copy to the Trash-like temp spot, put the new one in, relaunch.
         let backup = fm.temporaryDirectory.appendingPathComponent("NotchApple-previous-\(UUID().uuidString).app")
-        let script = """
-        while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done
-        [ -e "$1" ] && mv "$1" "$3"
-        mv "$2" "$1" && xattr -dr com.apple.quarantine "$1" 2>/dev/null
-        open "$1"
-        """
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", script, "sh", target.path, staged.path, backup.path]
+        process.arguments = UpdateSwapLogic.arguments(target: target.path, staged: staged.path, backup: backup.path, pid: ProcessInfo.processInfo.processIdentifier)
         try process.run()
         NSApp.terminate(nil)
     }
