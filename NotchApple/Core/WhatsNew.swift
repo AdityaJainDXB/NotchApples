@@ -20,6 +20,22 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.88", date: "11 December 2026", headline: "Audit fixes", items: [
+            "- Changed: old access codes and old website product keys no longer unlock the app. Anyone who still has one can email notchapples.support@gmail.com with the key and transaction ID to get a signed key",
+            "- Added: a Drives card on the Devices tab lists your drives and ejects them; an optional Recent screenshots row on the Shelf (off until you turn it on in the Shelf)",
+            "- Fixed: the remote-view eye and the red Controlled hand were missing after launch for Ultimate users",
+            "- Fixed: the iCloud notes and to-do sync no longer copies the same files back and forth every minute",
+            "- Fixed: F1 live timing keeps going when the notch closes or you change tab while the Big view is open",
+            "- Fixed: the Calculator no longer freezes on factor() or a quadratic with a very large number; searching documents in NotchAI no longer crashes on a line with a Turkish İ; a typo in a custom AI address shows an error instead of crashing; a draft reply made only of backticks no longer crashes",
+            "- Fixed: Apple Intelligence no longer repeats its whole answer when it rewrites the start of a reply",
+            "- Fixed: a failed update now puts your previous app back, and an update that can't move the old app aside leaves it alone instead of nesting the new one inside it",
+            "- Fixed: the iPhone companion no longer sends text your password manager marked secret; images copied to the clipboard history no longer stall the notch; an unreadable Friends vault is set aside instead of being overwritten",
+            "- Fixed: Messenger and Friends files you receive keep macOS's “downloaded” check, and file names can no longer hide their real extension; a room keeps only its newest 400 messages in memory",
+            "- Changed: settings backups, restores and sync no longer carry the AI provider, the custom AI address, the Ollama cloud switch, the SearXNG address or the Humanizer word count",
+            "- Changed: plugins run one at a time, are stopped hard if they hang, only open http and https links, and ask before running a run= command; notchapple:// confirmation dialogs now default to Cancel",
+            "- Changed: the privacy text, permission descriptions and terms now list every service the app talks to; all sales are final (no refunds except where the law requires one)",
+            "- Fixed: the lyrics fallback asks Music or Spotify for the position one request at a time; a replayed old list of turned-off keys is ignored"
+        ]),
         ReleaseNote(version: "2.2.87", date: "6 December 2026", headline: "Friends key and Windows fixes", items: [
             "- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key",
             "- Windows: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)"

@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.2.87"
+    MARKETING_VERSION: "2.2.88"
     CURRENT_PROJECT_VERSION: "261"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual

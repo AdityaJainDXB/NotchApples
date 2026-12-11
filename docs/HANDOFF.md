@@ -1,6 +1,15 @@
-# Handoff (updated 6 December 2026)
+# Handoff (updated 11 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 2.2.88: audit fixes (11 December 2026, Mac and Windows; PREPARED, NOT RELEASED)
+
+- Branch `audit/2026-12-10`, PR 150. Version, notes, WhatsNew, CHANGELOG and README say 2.2.88. Nothing is merged, tagged, published or deployed.
+- **Owner to do before release:** `wrangler deploy` for `server/license-worker` and `server/room-relay` (many worker fixes), merge PR 150, release the Mac build from the signing Mac (`scripts/release.sh` now signs the DMG with the update key), tag `win-v2.2.88`, run `scripts/prune-releases.sh`.
+- **Owner decisions open:** Humanizer word allowance metering on the worker (L-04), revoking the old Pro key after an upgrade (L-10), Pro and Ultimate AI daily caps (L-11), a plugin enable step (M-07), turning `requireSignature` on after a signed release is confirmed (M-01/M-04), hand-issuing signed keys to holders of old access codes (L-01), Whop site copy.
+- **Still open from the audit:** Windows command lockdown (W-06), Windows updater Authenticode and hash source (W-07), Windows revocation check (L-03), W-08 LibreOffice profile, Mark-of-the-Web (W-14), relay W-13 (hello frame) and W-14 (Durable Object allowance), C-09/C-10 leftovers, M-05, remaining M-13 items, docs and site wording about access codes.
+- **Not tested:** the isolated audit build was never launched (Phase 5 runtime testing not done); Windows-only Rust is not compiled on this Mac; the site gate was not rerun.
+- Issues #146, #142, #141, #135 are still open; keep #25 open. Nothing was commented on or closed.
 
 ## 2.2.87: Friends key and Windows output fixes (6 December 2026, Mac and Windows; weekly routine)
 

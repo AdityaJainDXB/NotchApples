@@ -21,6 +21,9 @@ For Hey Clicky comparison rows: Equivalent and verified · Better or extended ·
 
 ## Handoff: what remains, for whoever continues (12 November 2026)
 
+**11 December 2026 audit (2.2.88 prepared, not released):** no NotchAI feature changed. Audit fixes touching it: document search no longer crashes on a Turkish İ (C-05), the AI provider, custom AI address, Ollama cloud switch and SearXNG address are no longer carried by backups or sync (M-08, L-05), Apple Intelligence replies no longer repeat on a rewritten snapshot (C-12), and a typo in a custom AI address shows an error instead of crashing (C-11). Still open: no runtime testing of NotchAI in the isolated audit build; Pro and Ultimate daily AI caps (L-11) wait for the owner. NotchAI stays local-first and fails closed.
+
+
 Checked 29 November 2026 (weekly routine, 2.2.86): no NotchAI backlog work was done; the items below are unchanged.
 
 The owner is handing the remaining features to another developer. This section is the starting point; the **Living status** table further down is the detailed truth for each row.
