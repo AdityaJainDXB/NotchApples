@@ -292,7 +292,12 @@ final class Entitlements: ObservableObject {
         guard force || Date().timeIntervalSince1970 - last > 600, let server = await LicenseServer.url(),
               let r = await LicenseServer.get(server, "revoked"),
               let list = r["list"] as? String, let sig = r["sig"] as? String,
-              let ids = LicenseKey.revokedIDs(list: list, signature: sig) else { return }
+              let signed = LicenseKey.revokedList(list: list, signature: sig) else { return }
+        // A replayed old answer is ignored: it could otherwise take a suspended key off the list or restart the offline clock.
+        let lastAt = (defaults.object(forKey: "license.revokedListAt") as? Double).map { Date(timeIntervalSince1970: $0) }
+        guard LicenseKey.acceptsRevokedList(at: signed.at, lastAccepted: lastAt), let listAt = signed.at else { return }
+        let ids = signed.ids
+        defaults.set(listAt.timeIntervalSince1970, forKey: "license.revokedListAt")
         defaults.set(ids, forKey: "license.revoked")
         defaults.set(Date().timeIntervalSince1970, forKey: "license.revokedCheckedAt")
         lastVerified = Date()

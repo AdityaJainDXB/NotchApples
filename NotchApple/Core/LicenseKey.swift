@@ -356,6 +356,23 @@ struct LicenseKey: Equatable {
         return json["ids"] as? [String] ?? []
     }
 
+    /// The signed list with the time the server signed it (`at`, milliseconds), so an old copy can be told from a new one.
+    static func revokedList(list: String, signature: String, publicKey: Data = productionPublicKey) -> (ids: [String], at: Date?)? {
+        guard let ids = revokedIDs(list: list, signature: signature, publicKey: publicKey),
+              let json = try? JSONSerialization.jsonObject(with: Data(list.utf8)) as? [String: Any] else { return nil }
+        let ms = (json["at"] as? Double) ?? (json["at"] as? Int).map(Double.init)
+        return (ids, ms.map { Date(timeIntervalSince1970: $0 / 1000) })
+    }
+
+    /// Whether a genuine list may be used. An old copy of a real answer (replayed by something between this Mac and the server)
+    /// must not un-revoke a key or restart the 72-hour clock: it has to be recent and not older than the last list used.
+    /// Two days either way leaves room for a Mac whose clock is a little off.
+    static func acceptsRevokedList(at: Date?, lastAccepted: Date?, now: Date = Date(), toleranceHours: Int = 48) -> Bool {
+        guard let at, abs(now.timeIntervalSince(at)) <= Double(toleranceHours) * 3600 else { return false }
+        if let lastAccepted, at < lastAccepted { return false }
+        return true
+    }
+
     /// A key that has not been checked against the server's revoked list for this long stops counting until the
     /// Mac is online again. It keeps a suspended key from working for ever on a Mac that never connects.
     static let verificationGraceHours = 72

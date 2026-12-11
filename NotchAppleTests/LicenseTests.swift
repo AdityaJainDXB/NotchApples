@@ -9,6 +9,7 @@
 //
 
 import XCTest
+import CryptoKit
 
 final class LicenseTests: XCTestCase {
     private struct Fixture: Decodable { let publicKey: String; let pro: String; let ultimate: String; let admin: String }
@@ -92,6 +93,25 @@ final class LicenseTests: XCTestCase {
 
     func testRevocationListMustBeSigned() {
         XCTAssertNil(LicenseKey.revokedIDs(list: #"{"ids":["abc"]}"#, signature: Data(repeating: 0, count: 64).base64EncodedString(), publicKey: pub))
+    }
+
+    func testASignedListCarriesItsTimeAndOldCopiesAreRefused() throws {
+        let priv = Curve25519.Signing.PrivateKey()
+        let list = #"{"ids":["abc"],"at":1800000000000}"#
+        let sig = try priv.signature(for: Data(list.utf8)).base64EncodedString()
+        let got = try XCTUnwrap(LicenseKey.revokedList(list: list, signature: sig, publicKey: priv.publicKey.rawRepresentation))
+        XCTAssertEqual(got.ids, ["abc"])
+        let at = try XCTUnwrap(got.at)
+        XCTAssertEqual(at.timeIntervalSince1970, 1_800_000_000, accuracy: 0.5)
+        let now = at.addingTimeInterval(3600)
+        XCTAssertTrue(LicenseKey.acceptsRevokedList(at: at, lastAccepted: nil, now: now))
+        XCTAssertTrue(LicenseKey.acceptsRevokedList(at: at, lastAccepted: at, now: now), "the same list again is fine")
+        XCTAssertFalse(LicenseKey.acceptsRevokedList(at: at, lastAccepted: at.addingTimeInterval(60), now: now), "older than the last list used")
+        XCTAssertFalse(LicenseKey.acceptsRevokedList(at: at, lastAccepted: nil, now: at.addingTimeInterval(5 * 86400)), "a replayed old answer")
+        XCTAssertFalse(LicenseKey.acceptsRevokedList(at: at, lastAccepted: nil, now: at.addingTimeInterval(-5 * 86400)), "from far in the future")
+        XCTAssertFalse(LicenseKey.acceptsRevokedList(at: nil, lastAccepted: nil, now: now), "an unsigned time is not trusted")
+        let tampered = list.replacingOccurrences(of: "abc", with: "zzz")
+        XCTAssertNil(LicenseKey.revokedList(list: tampered, signature: sig, publicKey: priv.publicKey.rawRepresentation))
     }
 
     func testMasked() throws {
