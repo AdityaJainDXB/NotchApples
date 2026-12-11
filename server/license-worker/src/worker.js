@@ -844,8 +844,7 @@ const pick = (o, ...paths) => { for (const p of paths) { let v = o; for (const k
 async function whopWebhook(env, request) {
   if (!env.WHOP_WEBHOOK_SECRET) throw new HTTPError(503, 'Whop is not set up.');
   if (Number(request.headers.get('content-length') || 0) > 262144) throw new HTTPError(413, 'Too large');
-  const raw = await request.text();
-  if (raw.length > 262144) throw new HTTPError(413, 'Too large');
+  const raw = await readBounded(request, 262144);
   if (!(await whopVerify(env.WHOP_WEBHOOK_SECRET, request.headers, raw))) throw new HTTPError(401, 'Bad signature');
   let ev; try { ev = JSON.parse(raw); } catch { throw new HTTPError(400, 'Bad JSON'); }
   const d = ev && ev.data ? ev.data : {};
@@ -1464,7 +1463,8 @@ async function securityStatus(env, body) {
 }
 
 /// The device's own label ("Aditya's MacBook Pro"): plain text, 40 characters, no control characters. Never required.
-export const deviceName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40) : '');
+// Control, zero-width and direction-changing characters are dropped: the name is shown in the admin panel and put in an email.
+export const deviceName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, '').trim().slice(0, 40) : '');
 
 async function revokedList(env) {
   const list = JSON.stringify({ ids: await revokedIds(env), at: Date.now() });
@@ -1583,7 +1583,7 @@ async function admin(env, path, body) {
   if (path === '/admin/glitches') return await Insights.glitches(env);
   if (path === '/admin/feedback') return await Insights.feedbackList(env);
   if (path === '/admin/stats') {
-    let cursor, total = 0, pro = 0, ult = 0, susp = 0, active = 0;
+    let cursor, total = 0, pro = 0, ult = 0, adm = 0, susp = 0, active = 0;
     const revoked = await revokedIds(env);
     // Keys made per day for the last 30 days (UTC), and where every key came from, for the panel's charts.
     const day = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -1593,14 +1593,14 @@ async function admin(env, path, body) {
       const page = await env.KV.list({ prefix: 'key:', cursor, limit: 1000 });
       for (const k of page.keys) {
         const m = k.metadata || keyMeta((await getJSON(env, k.name)) || {});
-        total++; m.t === 2 ? ult++ : pro++;
+        total++; m.t === 3 ? adm++ : m.t === 2 ? ult++ : pro++;   // an admin key is not a Pro key
         bySource[m.s || 'unknown'] = (bySource[m.s || 'unknown'] || 0) + 1;
         const d = m.c && byDay[day(m.c)]; if (d) d[m.t === 2 ? 'ultimate' : 'pro']++;
         if (m.r || revoked.includes(k.name.slice(4))) susp++; else if (m.d > 0) active++;
       }
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor);
-    return { total, pro, ultimate: ult, suspended: susp, inUse: active, deviceLimit: Number(env.DEVICE_LIMIT || 3),
+    return { total, pro, ultimate: ult, admin: adm, suspended: susp, inUse: active, deviceLimit: Number(env.DEVICE_LIMIT || 3),
       byDay: Object.entries(byDay).map(([date, v]) => ({ date, ...v })), bySource };
   }
   if (path === '/admin/suspend' || path === '/admin/unsuspend') {
@@ -2253,9 +2253,26 @@ const ADMIN_HEADERS = {
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' };
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...CORS, ...headers } });
 
+/** Reads a request body as text but stops (and refuses) once it passes `max` characters, even when the sender gave no content-length. */
+async function readBounded(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length; text += decoder.decode(value, { stream: true });
+    if (text.length > max || bytes > max * 4) { await reader.cancel().catch(() => {}); throw new HTTPError(413, 'Too large'); }
+  }
+  text += decoder.decode();
+  if (text.length > max) throw new HTTPError(413, 'Too large');
+  return text;
+}
+
 /** Only the admin tokens work; 10 wrong tries from an address lock it out for an hour. */
 async function adminGate(env, request) {
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const addr = request.headers.get('cf-connecting-ip') || 'unknown';
+  const ip = addr.includes(':') ? addr.split(':').slice(0, 4).join(':') : addr;   // an IPv6 /64 counts as one address
   const fails = Number(await env.KV.get(`adminfail:${ip}`)) || 0;
   if (fails >= 10) throw new HTTPError(429, 'Too many wrong tries. Wait an hour.');
   if (!(await isAdmin(env, request))) {
@@ -2308,8 +2325,7 @@ export default {
       if (path === '/whop-webhook') return await whopWebhook(env, request);        // signed by Whop, its own size limit and no JSON parsing before the signature
       const maxBody = path === '/support' ? 16384 : 4096;       // a support report can be longer than the other requests
       if (Number(request.headers.get('content-length') || 0) > maxBody) throw new HTTPError(413, 'Too large');
-      const text = await request.text();
-      if (text.length > maxBody) throw new HTTPError(413, 'Too large');
+      const text = await readBounded(request, maxBody);
       let body; try { body = JSON.parse(text || '{}'); } catch { throw new HTTPError(400, 'Bad JSON'); }
       if (path.startsWith('/admin/')) {
         await adminGate(env, request);

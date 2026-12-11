@@ -1298,6 +1298,23 @@ await test('Mail cap (W-04): later mails count inside the first 24-hour window a
   assert.ok(runs.every((r) => r.exp === runs[0].exp && r.v.until === runs[0].v.until), 'the window end stays where the first mail put it');
   assert.deepEqual(runs.map((r) => r.v.n), runs.map((_, i) => i + 1));
 });
+await test('Small server fixes (W-12, W-18, W-21): a body with no content-length is capped, device names lose direction marks, admin keys are not counted as Pro, the admin lock-out counts an IPv6 /64 once', async () => {
+  // A chunked body with no content-length that is longer than the limit is refused while it is read.
+  const big = new ReadableStream({ start(c) { for (let i = 0; i < 10; i++) c.enqueue(new TextEncoder().encode('x'.repeat(2000))); c.close(); } });
+  const r = await worker.fetch(new Request('https://w.test/recover', { method: 'POST', body: big, duplex: 'half' }), env);
+  assert.equal(r.status, 413, 'an oversized body without content-length is refused');
+  // Device names: zero-width and right-to-left overrides are dropped.
+  const { deviceName } = await import('../src/worker.js');
+  assert.equal(deviceName('Mac\u202Eevil\u200Bbook'), 'Macevilbook');
+  // The stats count an admin key as an admin key.
+  const A = { authorization: 'Bearer admin-test' };
+  const stats = await call('/admin/stats', {}, A);
+  assert.ok(stats.admin >= 1, 'admin keys have their own count'); assert.equal(stats.pro + stats.ultimate + stats.admin, stats.total);
+  // Ten wrong tries from one IPv6 address lock out its whole /64.
+  let last;
+  for (let i = 0; i < 11; i++) last = await call('/admin/stats', {}, { authorization: 'Bearer wrong', 'cf-connecting-ip': `2001:db8:1:2:${i}:0:0:${i + 1}` });
+  assert.equal(last.status, 429, 'different addresses in one /64 share the lock-out');
+});
 await test('Passkeys: add one from a device that uses the key; a new device then needs it; the checks refuse copies, wrong sites and unconfirmed answers', async () => {
   env.BIND_REQUIRE = '1';
   const rpId = 'adityajaindxb.github.io', origin = 'https://adityajaindxb.github.io';
