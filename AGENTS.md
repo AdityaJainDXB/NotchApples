@@ -57,6 +57,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 11 Dec 2026: audit M-08: settings backups, restores and account sync no longer carry the AI provider, the Ollama-cloud switch or the SearXNG address (they stay on each Mac), so an imported file cannot redirect AI or search traffic. Open: string-list change only, no test; these three settings are no longer backed up; Windows has no SearXNG setting to check.
 - 11 Dec 2026: audit M-10 (partial): files received in Messenger and Friends chats are now written with the macOS quarantine flag (FileQuarantine, 3 tests, 952 pass) before they are revealed in Finder. Open: typechecked; not tried with a real peer; nearby Messenger peers are still auto-accepted (LocalP2PManager), and PairDrop/Shelf received files were not checked.
 - 11 Dec 2026: audit L-14 (partial): unsuspending an admin key now obeys the cap of four live admin keys; test added, 79 worker tests pass. Open: worker NOT deployed; the count still reads eventually consistent KV list metadata so two simultaneous issues could exceed it; L-13 (once coupons on several open orders), L-08, L-11, L-12, L-15 not done.
 - 11 Dec 2026: audit L-10 (partial): a Pro key that was already upgraded cannot buy a second discounted Ultimate key (coin and card orders refuse it); test added, 79 worker tests pass. Open: worker NOT deployed; the old Pro key still works after an upgrade (a spare key) because revoking it is a product decision for the owner.

@@ -34,7 +34,7 @@ final class SettingsBackup: ObservableObject {
                                            "messenger.activeRoom", "shelf.items", "ui.lastTab", "settings.lastPane", "update.",
                                            "focus.completed", "focus.history", "hotkey.migrated", "account.",
                                            // Anything that decides where a stored secret is sent, or lets another device in, stays on this Mac.
-                                           "smartHome.url", "companion.", "updates.", "bambu.printers", "ai.custom.baseURL",
+                                           "smartHome.url", "companion.", "updates.", "bambu.printers", "ai.custom.baseURL", "ai.provider", "ai.allowOllamaCloud", "notchai.search.searxngURL",
                                            // Entitlement caches are worked out on each Mac, never copied between Macs.
                                            "license.", "entitle.", "humanizer.usage", "style.proAllowed", "updates.ultimateAllowed"]
     private var saveWork: DispatchWorkItem?
