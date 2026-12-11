@@ -492,7 +492,7 @@ function paying(o) {
   save('na.order', o);
   $('#forms').style.display = 'none'; $('#paying').style.display = 'block';
   const sym = o.symbol || 'LTC', amount = o.amount || o.ltc, cname = (COIN_NAMES[o.coin || 'ltc'] || 'Litecoin');
-  $('#payFor').textContent = `${o.tier === 'ultimate' ? (o.usd === 4 ? 'Upgrade to Ultimate' : 'Ultimate') : 'Pro'} · $${o.usd}` + (o.percent ? ` · ${o.percent}% off applied` : '') + (o.price ? ` (1 ${sym} = $${(+o.price).toFixed(2)})` : '');
+  $('#payFor').textContent = `${o.tier === 'ultimate' ? (o.upgrade ? 'Upgrade to Ultimate' : 'Ultimate') : 'Pro'} · $${o.usd}` + (o.percent ? ` · ${o.percent}% off applied` : '') + (o.price ? ` (1 ${sym} = $${(+o.price).toFixed(2)})` : '');
   $('#amt').textContent = amount + ' ' + sym; $('#addr').textContent = o.wallet; $('#addrLabel').textContent = `To this ${cname} address`;
   const note = COIN_NOTES[o.coin || 'ltc']; $('#coinNote').style.display = note ? 'block' : 'none'; $('#coinNote').textContent = note || '';
   $('#txid').placeholder = o.coin === 'eth' ? '0x… (66 characters), or an explorer link' : o.coin === 'sol' ? 'The long transaction signature, or an explorer link' : '64 characters, or an explorer link';
@@ -641,7 +641,7 @@ async function startOrder(btn, statusId, body) {
   body = { ...body, coin };
   if (!validEmail(body.email)) return status(statusId, 'Enter a valid email address. Your key is sent there.', 'err', false);
   busy(btn, true); status(statusId, 'Getting your exact amount…');
-  try { paying(await api('/order', body)); status(statusId, '') } catch (e) { status(statusId, e.message, 'err') } finally { busy(btn, false) }
+  try { const o = await api('/order', body); if (body.upgradeFrom) o.upgrade = true; paying(o); status(statusId, '') } catch (e) { status(statusId, e.message, 'err') } finally { busy(btn, false) }
 }
 let tip = 0;
 document.querySelectorAll('#tipChoice button').forEach(b => b.onclick = () => { document.querySelectorAll('#tipChoice button').forEach(x => x.classList.remove('on')); b.classList.add('on'); tip = +b.dataset.tip; paintQuote() });
