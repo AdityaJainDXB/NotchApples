@@ -67,7 +67,8 @@ final class SystemWatch: ObservableObject {
         var request = URLRequest(url: URL(string: "https://www.apple.com/library/test/success.html")!, timeoutInterval: 4)
         request.httpMethod = "HEAD"; request.cachePolicy = .reloadIgnoringLocalCacheData
         let start = Date()
-        let ok = ((try? await URLSession.shared.data(for: request).1 as? HTTPURLResponse)?.statusCode ?? 0) < 400
+        // A request that throws or has no answer means the link is down; it used to count as a success (0 < 400).
+        let ok = ((try? await URLSession.shared.data(for: request).1 as? HTTPURLResponse)?.statusCode).map { $0 < 400 } ?? false
         let ms = Date().timeIntervalSince(start) * 1000
         let old = link.state
         link.record(ok: ok, ms: ok ? ms : nil)

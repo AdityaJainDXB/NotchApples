@@ -101,6 +101,7 @@ final class RainWatcher: ObservableObject {
             let f = DateFormatter()
             f.dateFormat = "yyyy-MM-dd'T'HH:mm"
             f.timeZone = TimeZone(identifier: "GMT")
+            f.locale = Locale(identifier: "en_US_POSIX")       // a fixed format: the user's calendar or 12/24-hour setting must not change how it is read
             let slots = zip(r.minutely_15.time, r.minutely_15.precipitation).compactMap { t, p -> (Date, Double)? in
                 guard let d = f.date(from: t) else { return nil }
                 return (d, p ?? 0)
