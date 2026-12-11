@@ -874,13 +874,15 @@ async function whopWebhook(env, request) {
   if (await env.KV.get(`tx:whop:${payId}`)) return json({ ok: true, again: true });          // a retried delivery: one key per payment
   const orderId = crypto.randomUUID().replace(/-/g, '');
   await env.KV.put(`tx:whop:${payId}`, orderId);
+  let sent;
   try {
-    await deliver(env, orderId, { tier, email, provider: 'whop', created: Date.now() }, 'whop', payId);
+    sent = await deliver(env, orderId, { tier, email, provider: 'whop', created: Date.now() }, 'whop', payId);
   } catch (e) {
     await env.KV.delete(`tx:whop:${payId}`).catch(() => {});       // a failed delivery must not block Whop's retry
     throw e;
   }
-  return json({ ok: true, key: 'sent' });
+  // The key exists either way (the buyer can use "Lost my key?" once mail works); say honestly whether the email went out.
+  return json({ ok: true, key: sent?.emailed ? 'sent' : 'stored, email not sent' });
 }
 
 // ---- Humanizer top-ups: $1 buys 50,000 words, delivered as a one-use code ----
@@ -909,7 +911,12 @@ async function humanizerTopUp(env, d, payId) {
   if (!validEmail(email)) { await putJSON(env, `whop:nomail:${payId}`, { words, code, at: Date.now() }, 90 * 86400); return { ok: true, stored: 'no email' }; }
   const n = words.toLocaleString('en-US');
   const text = `Thanks for your Humanizer top-up.\n\nYour code: ${code}\n\nIt adds ${n} words to the Humanizer in Notch Apple. Open Tools → Humanizer, choose Redeem a code, and enter it. The words never run out with the month. The code works once.\n`;
-  await sendMail(env, email, `Your Humanizer top-up: ${n} words`, text);
+  const emailed = await sendMail(env, email, `Your Humanizer top-up: ${n} words`, text);
+  if (!emailed) {
+    // The email failed: keep the code where the owner can find it and send it by hand (it was only in the email before).
+    await putJSON(env, `whop:nomail:${payId}`, { words, code, at: Date.now(), emailFailed: true }, 90 * 86400);
+    return { ok: true, code: 'stored, email not sent' };
+  }
   return { ok: true, code: 'sent' };
 }
 

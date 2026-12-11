@@ -1460,6 +1460,15 @@ await test('Whop: a signed payment.succeeded issues one key and emails it; a wro
   const wcode2 = JSON.stringify(mails.find((x) => x.to === 'words2@example.com')).match(/WORD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
   r = await send({ type: 'refund.created', data: { id: 'ref_w2', payment_id: 'pay_w2' } }); assert.equal((await r.json()).refunded, true);
   red = await call('/humanizer/redeem', { code: wcode2, device: 'device-bbbb-2222' }); assert.equal(red.status, 410, 'a refunded top-up code stops working');
+  // W-02: when the email cannot be sent, the webhook says so and the top-up code is kept for the owner.
+  const log = env.MAIL_LOG; env.MAIL_LOG = undefined; delete env.MAIL_API_KEY;
+  r = await send(pay('pay_nomail1', 'plan_pro_test', 'nomail.buyer@example.com'));
+  assert.equal((await r.json()).key, 'stored, email not sent', 'a failed email is not reported as sent');
+  r = await send({ type: 'payment.succeeded', data: { id: 'pay_wnomail', status: 'paid', variant_id: 'plan_words_test', customer_email: 'nomail.words@example.com' } });
+  assert.equal((await r.json()).code, 'stored, email not sent');
+  const kept = JSON.parse(await env.KV.get('whop:nomail:pay_wnomail'));
+  assert.match(kept.code, /^WORD-/); assert.equal(kept.emailFailed, true);
+  env.MAIL_LOG = log;
   delete env.WHOP_WEBHOOK_SECRET;
   assert.equal((await worker.fetch(new Request('https://x.test/whop-webhook', { method: 'POST', body: '{}' }), env)).status, 503, 'not set up');
 });
