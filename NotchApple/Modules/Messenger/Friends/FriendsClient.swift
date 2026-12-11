@@ -536,6 +536,7 @@ final class FriendsClient: ObservableObject {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let url = dir.appendingPathComponent(safe)
         do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true); try data.write(to: url) } catch { return }
+        FileQuarantine.mark(url)                         // a file from another person keeps the "downloaded" check when it is opened
         staged[chat, default: []].append(dir)           // remembered so "Clear chat" can delete this copy too
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
