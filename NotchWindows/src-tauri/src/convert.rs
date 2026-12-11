@@ -205,11 +205,13 @@ try {
 
 const POWERPOINT: &str = r#"$ErrorActionPreference = 'Stop'
 $app = New-Object -ComObject PowerPoint.Application
+# PowerPoint has one instance: if it was already open with the user's decks, do not close it for them.
+$others = $app.Presentations.Count
 try {
   $deck = $app.Presentations.Open($env:NA_IN, -1, 0, 0)
   $deck.SaveAs($env:NA_OUT, [int]$env:NA_FMT)
   $deck.Close()
-} finally { $app.Quit() }"#;
+} finally { if ($others -eq 0) { $app.Quit() } }"#;
 
 const EXCEL: &str = r#"$ErrorActionPreference = 'Stop'
 $app = New-Object -ComObject Excel.Application

@@ -148,7 +148,7 @@ enum DocumentLogic {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             // Show the part of a long line around the first word found.
             var snippet = trimmed
-            if trimmed.count > snippetLength, let r = trimmed.lowercased().range(of: t[0]) {
+            if trimmed.count > snippetLength, let r = trimmed.range(of: t[0], options: [.caseInsensitive]) {
                 let at = trimmed.distance(from: trimmed.startIndex, to: r.lowerBound)
                 let from = max(0, min(at - snippetLength / 3, trimmed.count - snippetLength))
                 let start = trimmed.index(trimmed.startIndex, offsetBy: from)

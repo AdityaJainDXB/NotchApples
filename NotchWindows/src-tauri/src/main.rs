@@ -71,7 +71,7 @@ fn app_info(app: AppHandle) -> AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         data_dir: app.path().app_data_dir().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
         autostarted: std::env::args().any(|a| a == "--autostart"),
-        selftest: std::env::var_os("NOTCH_SELFTEST").is_some(),
+        selftest: cfg!(feature = "selftest") && std::env::var_os("NOTCH_SELFTEST").is_some(),
         platform: if cfg!(windows) { "windows" } else { "other" },
     }
 }
@@ -734,6 +734,11 @@ async fn selftest_capture(name: String) -> Result<(), String> {
 
 #[tauri::command]
 fn selftest_finish(app: AppHandle, report: String) {
+    // Only a self-test build (cargo --features selftest) writes the report and quits.
+    if !cfg!(feature = "selftest") {
+        let _ = report;
+        return;
+    }
     if let Some(dir) = std::env::var_os("NOTCH_SELFTEST_DIR") {
         let _ = std::fs::write(std::path::Path::new(&dir).join("report.json"), report);
     }

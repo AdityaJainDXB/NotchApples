@@ -2,7 +2,11 @@
 // Free works without any key. A signed key (NTCH-PRO-… or NTCH-ULTM-…) unlocks Pro or
 // Ultimate: its Ed25519 signature is checked offline with the public key below, the same
 // one the Mac app uses, so one key works on both. The old NOTCH-XXXX-XXXX access codes
-// still work and count as Pro. Only SHA-256 hashes of those codes ship here.
+// are no longer accepted (see ACCEPT_OLD_CODES); only SHA-256 hashes of them ship here.
+
+// The old codes are no longer honoured (audit L-01): their hashes are public, so anyone could unlock Pro by writing one into
+// localStorage or by working the codes out offline. Holders move to a signed key.
+const ACCEPT_OLD_CODES = false;
 
 const VALID = new Set([
   '8c71d5c4d8df7b252f3cc6543476019524361c9cc0619a4bac9ae97b030d14dc',
@@ -81,11 +85,11 @@ export async function hashOf(clean) {
 
 export async function validate(input) {
   const clean = sanitize(input);
-  if (clean.length !== 13 || !clean.startsWith('NOTCH')) return false;
+  if (!ACCEPT_OLD_CODES || clean.length !== 13 || !clean.startsWith('NOTCH')) return false;
   return VALID.has(await hashOf(clean));
 }
 
-const hasOldCode = () => { const h = localStorage.getItem(KEY); return !!h && VALID.has(h); };
+const hasOldCode = () => { const h = localStorage.getItem(KEY); return ACCEPT_OLD_CODES && !!h && VALID.has(h); };
 
 // ---- signed keys ----
 

@@ -166,6 +166,13 @@ pub fn launch(path: &str) -> Result<(), String> {
     {
         use std::os::windows::process::CommandExt;
         // "start" handles .lnk, .url and .exe the way double-clicking does.
+        // cmd expands %NAME% even inside quotes, so a file name like "a%PATH%b" would not open the file it names.
+        // Such a path goes to Explorer instead, which takes it as plain text and opens it the way double-clicking does.
+        if path.contains('%') {
+            let mut cmd = std::process::Command::new("explorer.exe");
+            cmd.arg(path);
+            return cmd.spawn().map(|_| ()).map_err(|e| e.to_string());
+        }
         let mut cmd = std::process::Command::new("cmd.exe");
         cmd.raw_arg(format!("/C start \"\" \"{}\"", path.replace('"', "")));
         crate::plugins::hide_window(&mut cmd);

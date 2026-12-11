@@ -86,6 +86,8 @@ test('file names are made safe', () => {
   assert.equal(R.cleanName('a/b/photo.png'), 'photo.png');
   assert.equal(R.cleanName('C:\\Users\\me\\evil.exe'), 'evil.exe', 'a Windows path too');
   assert.equal(R.cleanName('folder/'), 'folder');
+  assert.equal(R.cleanName('invoice\u202Egpj.exe'), 'invoicegpj.exe', 'a right-to-left override is dropped, so the real extension shows');
+  assert.equal(R.cleanName('\u200E\u2066a.txt\u2069'), 'a.txt');
   assert.equal(R.cleanName('..'), null);
   assert.equal(R.cleanName('.'), null);
   assert.equal(R.cleanName('a/..'), null);

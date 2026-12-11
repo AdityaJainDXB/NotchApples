@@ -288,7 +288,10 @@ final class CompanionServer: ObservableObject {
                                 playing: music?.isPlaying ?? false, title: music?.title, artist: music?.artist,
                                 timer: timer.timerRunning ? FocusTimer.format(timer.remaining) : nil,
                                 notchOpen: AppDelegate.current?.notch?.isOpen ?? false, tier: Entitlements.shared.tier.name)
-        if shareClipboard, let text = NSPasteboard.general.string(forType: .string), !text.isEmpty { s.clipboard = String(text.prefix(1000)) }
+        // Never send what a password manager marked as secret (the clipboard history skips the same types).
+        let board = NSPasteboard.general
+        let secret = board.types?.contains { ClipboardHistory.privateTypes.contains($0.rawValue) } ?? false
+        if shareClipboard, !secret, let text = board.string(forType: .string), !text.isEmpty { s.clipboard = String(text.prefix(1000)) }
         if shareNotes { s.notes = NotesStore.shared.notes.prefix(8).map { String($0.text.split(separator: "\n", omittingEmptySubsequences: true).first?.prefix(120) ?? "Empty note") } }
         if shareTodos { s.todos = TodoStore.shared.items.filter { !$0.done }.prefix(12).map { Companion.TodoLine(text: String($0.text.prefix(120)), done: false) } }
         var alerts: [String] = []

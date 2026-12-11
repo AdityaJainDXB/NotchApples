@@ -101,6 +101,14 @@ final class NotchAIDocumentLogicTests: XCTestCase {
         XCTAssertTrue(L.matchingNames("zebra", in: list).isEmpty)
     }
 
+    func testSearchInsideALongTurkishLineDoesNotCrash() {
+        // "İ" grows when lowercased, so an index taken from the lowercased copy used to point past the end of the line.
+        let line = String(repeating: "İSTANBUL İL ", count: 20) + "MÜDÜRLÜĞÜ hedef"
+        let hits = L.hits(in: line, query: "hedef")
+        XCTAssertEqual(hits.count, 1)
+        XCTAssertTrue(hits[0].snippet.contains("hedef"))
+    }
+
     func testSearchInsideGivesLineNumbersAndSnippets() {
         let text = "Intro\nThe total budget is 40.\nNothing here\nBudget notes: total again\n"
         let hits = L.hits(in: text, query: "total budget")

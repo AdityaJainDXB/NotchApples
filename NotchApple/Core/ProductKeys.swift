@@ -26,12 +26,13 @@ enum ProductKeys {
     static let minimumLitoshi: Int64 = 500_000
 
     enum KeyError: LocalizedError {
-        case notFound, used, invalid, payment, offline(String)
+        case notFound, used, invalid, payment, retired, offline(String)
         var errorDescription: String? {
             switch self {
             case .notFound: "That product key doesn't exist. Check it and try again."
             case .used: "That product key has already been used on another Mac."
             case .invalid: "That product key isn't valid."
+            case .retired: "Website product keys no longer unlock Notch Apple. Email notchapples.support@gmail.com with your key and transaction ID and we will send you a signed key."
             case .payment: "The Litecoin payment for that key couldn't be confirmed."
             case .offline(let why): "Couldn't check the key (\(why)). Connect to the internet and try again."
             }

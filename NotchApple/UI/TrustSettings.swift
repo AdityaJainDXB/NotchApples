@@ -393,14 +393,7 @@ final class NotesCloudSync: ObservableObject {
         try? FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)
         var pulled = false
         for name in ["notes.json", "todos.json"] {
-            let l = local.appendingPathComponent(name), c = cloud.appendingPathComponent(name)
-            let lm = (try? l.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            let cm = (try? c.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            if cm > lm.addingTimeInterval(2), let data = try? Data(contentsOf: c) {
-                try? data.write(to: l, options: .atomic); pulled = true
-            } else if lm > cm.addingTimeInterval(2), let data = try? Data(contentsOf: l) {
-                try? data.write(to: c, options: .atomic)
-            }
+            if NotesSyncLogic.sync(local: local.appendingPathComponent(name), cloud: cloud.appendingPathComponent(name)) == .pulled { pulled = true }
         }
         if pulled { NotesStore.shared.reloadFromDisk(); TodoStore.shared.reloadFromDisk() }
     }

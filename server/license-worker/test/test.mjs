@@ -160,6 +160,9 @@ await test('Pro → Ultimate upgrade charges $4 and the old Pro key still verifi
   assert.ok(await verifyKey(env, proKey));
   const old = JSON.parse(store.get('key:' + parseKey(proKey).keyId));
   assert.equal(old.upgradedTo, parseKey(c.key).keyId);
+  // L-10: the same Pro key cannot buy a second discounted Ultimate key.
+  const again = await call('/order', { tier: 'ultimate', email: 'Buyer@Example.com', upgradeFrom: proKey });
+  assert.equal(again.status, 400); assert.match(again.error, /already been upgraded/);
 });
 
 await test('Upgrade needs a real Pro key', async () => {
@@ -204,6 +207,16 @@ await test('Lost my key: by email sends every key bought with it; by transaction
   const wrong = await call('/recover', { email: 'thief@example.com', txid: txid(1) });
   assert.equal(wrong.ok, true);
   assert.equal(mails.length, 0);
+  // W-07: a transaction ID of another coin (stored as tx:btc:<id>) still finds the key; an ID that matches nothing falls back to the address.
+  const btcTx = 'b'.repeat(64), orderId = (await env.KV.get(`tx:${txid(1)}`));
+  await env.KV.put(`tx:btc:${btcTx}`, orderId); await env.KV.delete(`tx:${txid(1)}`);
+  mails.length = 0;
+  await call('/recover', { email: 'buyer@example.com', txid: btcTx });
+  assert.equal(mails.length, 1, 'a Bitcoin transaction ID finds the key');
+  mails.length = 0;
+  await call('/recover', { email: 'buyer@example.com', txid: 'c'.repeat(64) });
+  assert.equal(mails.length, 1, 'an unknown ID falls back to the keys bought with the address');
+  await env.KV.put(`tx:${txid(1)}`, orderId); await env.KV.delete(`tx:btc:${btcTx}`);
 });
 
 const dev = (n) => n.toString(16).padStart(64, 'a');
@@ -303,6 +316,10 @@ await test('Private game: an Ultimate license key opens the game with no extra c
   const ok = await call('/game/ultimate', { key: ult, device: dev });
   assert.equal(ok.status, 200); assert.equal(ok.ok, true);
   assert.equal((await call('/game/ultimate', { key: pro, device: dev })).status, 403);
+  // L-09: a key opens the game on a limited number of devices (twice the licence limit), the same device again is free.
+  for (let i = 1; i < 6; i++) assert.equal((await call('/game/ultimate', { key: ult, device: `ultimate-extra-device-${i}x` })).status, 200);
+  assert.equal((await call('/game/ultimate', { key: ult, device: dev })).status, 200, 'a device already counted still works');
+  assert.equal((await call('/game/ultimate', { key: ult, device: 'ultimate-extra-device-7x' })).status, 409, 'a seventh device is refused');
 });
 
 await test('Promo codes made in the panel: create, redeem once, see them used, delete unused', async () => {
@@ -374,6 +391,19 @@ await test('Admin: a key can be emailed with a personal intro (for a student, sa
   assert.ok(plain.emailed && mails[mails.length - 1].text.startsWith('Thanks for supporting Notch Apple!'), 'no intro: the usual mail');
   const long = await call('/admin/issue', { tier: 'pro', email: 'y@example.com', intro: 'z'.repeat(3000) }, A);
   assert.ok(long.emailed && mails[mails.length - 1].text.indexOf('Thanks for supporting') <= 905, 'a very long intro is cut');
+});
+
+await test('Suspended key stays off even if the shared revoked list loses its id (L-07)', async () => {
+  const A = { authorization: 'Bearer admin-test' };
+  const b = await call('/admin/issue', { tier: 'pro', note: 'l07' }, A);
+  const id = b.keyId, key = b.key;
+  await call('/admin/suspend', { keyId: id, reason: 'test' }, A);
+  // Two admin actions at once can overwrite the one shared list; simulate the lost id.
+  const ids = JSON.parse(await env.KV.get('revoked')).filter((x) => x !== id);
+  await env.KV.put('revoked', JSON.stringify(ids));
+  assert.ok(!ids.includes(id));
+  assert.equal((await call('/activate', { key, device: 'd'.repeat(64) })).reason, 'revoked', 'activate still refuses');
+  assert.equal((await call('/activate', { key, device: 'd'.repeat(64) })).ok, false);
 });
 
 await test('Admin panel: batch issue, list, suspend, unsuspend, notes, devices, lockout', async () => {
@@ -667,6 +697,12 @@ await test('Admin keys: only the admin route makes one, at most four live at a t
   // An admin key can use the AI past the Pro and Ultimate limits.
   const tok = (await call('/entitle', { key: re.key, device: devn(700) })).token;
   for (let i = 0; i < 5; i++) { const r = await aiCall(tok, chatBody); assert.equal(r.status, 200); assert.ok(Number(r.remaining) > 1000000, 'the allowance is unlimited'); }
+  // L-14: bringing a suspended admin key back counts against the cap of four.
+  const H = { authorization: 'Bearer admin-test' };
+  await call('/admin/suspend', { keyId: parseKey(c.key).keyId, reason: 'test' }, H);
+  const f = await admin('six, in the freed slot');
+  assert.ok(f.key, 'a suspended key frees its slot');
+  assert.equal((await call('/admin/unsuspend', { keyId: parseKey(c.key).keyId }, H)).status, 409, 'unsuspending a fifth live admin key is refused');
   // Keep e's key for the Swift fixture below.
   globalThis.__adminFixture = e.key;
 });
@@ -1251,6 +1287,34 @@ await test('Mail cap: one address cannot be flooded with mail from us', async ()
   assert.ok(got <= 2, 'a mail nobody asked for: at most 2 a day to one address, got ' + got);
   env.COLD_PER_DAY = '99';
 });
+await test('Mail cap (W-04): later mails count inside the first 24-hour window and do not push its end back', async () => {
+  const seen = new Map(), put = KV.put.bind(KV);
+  KV.put = async (k, v, o) => { if (k.startsWith('mailcap:')) seen.set(k, [...(seen.get(k) || []), { v: JSON.parse(v), exp: o?.expiration }]); return put(k, v, o); };
+  try {
+    for (let i = 0; i < 3; i++) await call('/support', { kind: 'question', title: 'Window test ' + i, text: 'a question long enough to be accepted', email: 'window@example.com' }, { 'cf-connecting-ip': '8.8.8.' + i });
+  } finally { KV.put = put; }
+  const runs = [...seen.values()].find((r) => r.length >= 2);
+  assert.ok(runs, 'the address was counted more than once');
+  assert.ok(runs.every((r) => r.exp === runs[0].exp && r.v.until === runs[0].v.until), 'the window end stays where the first mail put it');
+  assert.deepEqual(runs.map((r) => r.v.n), runs.map((_, i) => i + 1));
+});
+await test('Small server fixes (W-12, W-18, W-21): a body with no content-length is capped, device names lose direction marks, admin keys are not counted as Pro, the admin lock-out counts an IPv6 /64 once', async () => {
+  // A chunked body with no content-length that is longer than the limit is refused while it is read.
+  const big = new ReadableStream({ start(c) { for (let i = 0; i < 10; i++) c.enqueue(new TextEncoder().encode('x'.repeat(2000))); c.close(); } });
+  const r = await worker.fetch(new Request('https://w.test/recover', { method: 'POST', body: big, duplex: 'half' }), env);
+  assert.equal(r.status, 413, 'an oversized body without content-length is refused');
+  // Device names: zero-width and right-to-left overrides are dropped.
+  const { deviceName } = await import('../src/worker.js');
+  assert.equal(deviceName('Mac\u202Eevil\u200Bbook'), 'Macevilbook');
+  // The stats count an admin key as an admin key.
+  const A = { authorization: 'Bearer admin-test' };
+  const stats = await call('/admin/stats', {}, A);
+  assert.ok(stats.admin >= 1, 'admin keys have their own count'); assert.equal(stats.pro + stats.ultimate + stats.admin, stats.total);
+  // Ten wrong tries from one IPv6 address lock out its whole /64.
+  let last;
+  for (let i = 0; i < 11; i++) last = await call('/admin/stats', {}, { authorization: 'Bearer wrong', 'cf-connecting-ip': `2001:db8:1:2:${i}:0:0:${i + 1}` });
+  assert.equal(last.status, 429, 'different addresses in one /64 share the lock-out');
+});
 await test('Passkeys: add one from a device that uses the key; a new device then needs it; the checks refuse copies, wrong sites and unconfirmed answers', async () => {
   env.BIND_REQUIRE = '1';
   const rpId = 'adityajaindxb.github.io', origin = 'https://adityajaindxb.github.io';
@@ -1434,6 +1498,15 @@ await test('Whop: a signed payment.succeeded issues one key and emails it; a wro
   const wcode2 = JSON.stringify(mails.find((x) => x.to === 'words2@example.com')).match(/WORD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
   r = await send({ type: 'refund.created', data: { id: 'ref_w2', payment_id: 'pay_w2' } }); assert.equal((await r.json()).refunded, true);
   red = await call('/humanizer/redeem', { code: wcode2, device: 'device-bbbb-2222' }); assert.equal(red.status, 410, 'a refunded top-up code stops working');
+  // W-02: when the email cannot be sent, the webhook says so and the top-up code is kept for the owner.
+  const log = env.MAIL_LOG; env.MAIL_LOG = undefined; delete env.MAIL_API_KEY;
+  r = await send(pay('pay_nomail1', 'plan_pro_test', 'nomail.buyer@example.com'));
+  assert.equal((await r.json()).key, 'stored, email not sent', 'a failed email is not reported as sent');
+  r = await send({ type: 'payment.succeeded', data: { id: 'pay_wnomail', status: 'paid', variant_id: 'plan_words_test', customer_email: 'nomail.words@example.com' } });
+  assert.equal((await r.json()).code, 'stored, email not sent');
+  const kept = JSON.parse(await env.KV.get('whop:nomail:pay_wnomail'));
+  assert.match(kept.code, /^WORD-/); assert.equal(kept.emailFailed, true);
+  env.MAIL_LOG = log;
   delete env.WHOP_WEBHOOK_SECRET;
   assert.equal((await worker.fetch(new Request('https://x.test/whop-webhook', { method: 'POST', body: '{}' }), env)).status, 503, 'not set up');
 });

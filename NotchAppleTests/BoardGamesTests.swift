@@ -280,6 +280,7 @@ final class RoomFileTests: XCTestCase {
         XCTAssertEqual(RoomFiles.cleanName("../../etc/passwd"), "passwd")
         XCTAssertEqual(RoomFiles.cleanName("a/b/photo.png"), "photo.png")
         XCTAssertNil(RoomFiles.cleanName(".."))
+        XCTAssertEqual(RoomFiles.cleanName("invoice\u{202E}gpj.exe"), "invoicegpj.exe", "a right-to-left override is dropped")
         XCTAssertNil(RoomFiles.cleanName(""))
         XCTAssertNil(RoomFiles.cleanName(nil))
         XCTAssertEqual(RoomFiles.cleanName(String(repeating: "n", count: 300))?.count, 100)

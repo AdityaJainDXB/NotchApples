@@ -10,6 +10,8 @@
 //     a camera is on, with a one-click mic mute. Also a dot beside the notch.
 //   • iPhone: its battery if the Mac can see it over Bluetooth, and a button
 //     to ring it through Find My.
+//   • Drives: external disks, SD cards and opened disk images with their free
+//     space and an Eject button (shown only while one is mounted).
 //
 
 import AppKit
@@ -264,11 +266,79 @@ final class PrivacyMonitor: ObservableObject {
     }
 }
 
+// MARK: - Drives
+
+/// External drives, SD cards and opened disk images, with an Eject button (DrivesLogic picks which to show).
+/// It listens for mounts only while the Devices tab is on screen.
+@MainActor
+final class DrivesModel: ObservableObject {
+    static let shared = DrivesModel()
+
+    @Published private(set) var drives: [DriveInfo] = []
+    @Published private(set) var ejecting: Set<String> = []
+    @Published var problem: String?
+    private var observers: [NSObjectProtocol] = []
+
+    func start() {
+        guard observers.isEmpty else { return }
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.refresh() }
+            })
+        }
+        refresh()
+    }
+
+    func stop() {
+        observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        observers = []
+    }
+
+    func refresh() {
+        Task.detached {
+            let list = DrivesLogic.visible(Self.mounted())
+            await MainActor.run { self.drives = list }
+        }
+    }
+
+    func eject(_ drive: DriveInfo) {
+        guard !ejecting.contains(drive.id) else { return }
+        ejecting.insert(drive.id)
+        problem = nil
+        FileManager.default.unmountVolume(at: URL(fileURLWithPath: drive.path, isDirectory: true), options: [.allPartitionsAndEjectDisk]) { error in
+            let failure = error.map { DrivesLogic.ejectFailedMessage(name: drive.name) + " (" + $0.localizedDescription + ")" }
+            Task { @MainActor in
+                self.ejecting.remove(drive.id)
+                if let failure {
+                    self.problem = failure
+                } else {
+                    LiveActivityCenter.shared.flash(LiveActivity(symbol: "eject.fill", label: "Safe to remove", tint: .systemGreen), seconds: 4)
+                }
+                self.refresh()
+            }
+        }
+    }
+
+    nonisolated private static func mounted() -> [DriveInfo] {
+        let keys: [URLResourceKey] = [.volumeNameKey, .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
+                                      .volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsLocalKey]
+        let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []
+        return urls.compactMap { url in
+            guard let v = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return DriveInfo(path: url.path, name: v.volumeLocalizedName ?? v.volumeName ?? url.lastPathComponent,
+                             totalBytes: Int64(v.volumeTotalCapacity ?? 0), freeBytes: Int64(v.volumeAvailableCapacity ?? 0),
+                             isEjectable: v.volumeIsEjectable ?? false, isRemovable: v.volumeIsRemovable ?? false, isLocal: v.volumeIsLocal ?? false)
+        }
+    }
+}
+
 // MARK: - View
 
 struct DevicesView: View {
     @StateObject private var battery = DeviceBatteryModel.shared
     @StateObject private var privacy = PrivacyMonitor.shared
+    @StateObject private var drives = DrivesModel.shared
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -290,6 +360,7 @@ struct DevicesView: View {
                             ForEach(accessories) { row($0) }
                         }
                     }
+                    if !drives.drives.isEmpty { drivesSection }
                 }
             }
 
@@ -331,10 +402,47 @@ struct DevicesView: View {
             privacy.showingDetails = true
             privacy.setRunning(true)
             privacy.poll()
+            drives.start()
         }
         .onDisappear {
             privacy.showingDetails = false
             if !SettingsManager.shared.privacyIndicator { privacy.setRunning(false) }
+            drives.stop()
+            drives.problem = nil
+        }
+    }
+
+    private var drivesSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Drives").sectionTitle()
+                Spacer()
+                if drives.drives.count > 1 {
+                    Button("Eject all") { drives.drives.forEach { drives.eject($0) } }
+                        .buttonStyle(PurpleButtonStyle(prominent: false))
+                        .help("Eject every drive listed here")
+                }
+            }
+            ForEach(drives.drives) { d in
+                HStack(spacing: 10) {
+                    Image(systemName: "externaldrive.fill").font(.system(size: 16)).foregroundStyle(Theme.accentBright).frame(width: 26)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(d.name).font(.system(size: 12, weight: .medium)).foregroundStyle(.white).lineLimit(1)
+                        ProgressView(value: d.usedFraction).tint(d.usedFraction > 0.9 ? .red : Theme.accentBright)
+                        Text("\(ByteCountFormatter.string(fromByteCount: d.freeBytes, countStyle: .file)) free of \(ByteCountFormatter.string(fromByteCount: d.totalBytes, countStyle: .file))")
+                            .font(.system(size: 10)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                    }
+                    if drives.ejecting.contains(d.id) {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        IconButton(systemImage: "eject.fill", help: "Eject \(d.name)") { drives.eject(d) }
+                            .accessibilityLabel("Eject \(d.name)")
+                    }
+                }
+            }
+            if let problem = drives.problem {
+                Text(problem).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

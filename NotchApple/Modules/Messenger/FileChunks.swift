@@ -19,9 +19,11 @@ enum RoomFiles {
         stride(from: 0, to: data.count, by: chunkSize).map { data.subdata(in: $0..<min($0 + chunkSize, data.count)) }
     }
 
+    private static let bidi: Set<UInt32> = Set([0x061C, 0x200E, 0x200F]).union(0x202A...0x202E).union(0x2066...0x2069)
     /// A file name that is safe to show and to save: no folders, no control characters, at most 100 characters.
     static func cleanName(_ raw: String?) -> String? {
-        let last = ((raw ?? "") as NSString).lastPathComponent.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }
+        // Control characters and the invisible direction marks and overrides (U+202E would show "exe.txt" for "txt.exe") are dropped.
+        let last = ((raw ?? "") as NSString).lastPathComponent.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) && !bidi.contains($0.value) }
         let name = String(String.UnicodeScalarView(last)).trimmingCharacters(in: .whitespaces)
         return name.isEmpty || name == "." || name == ".." ? nil : String(name.prefix(100))
     }

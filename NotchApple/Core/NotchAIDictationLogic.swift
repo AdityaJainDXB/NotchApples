@@ -110,7 +110,7 @@ enum ScreenDraftLogic {
     /// The text to put in the box: code fences, wrapping quotes and a leading "Here is…:" line are removed.
     static func clean(_ reply: String) -> String {
         var t = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-        if t.hasPrefix("```"), let end = t.range(of: "```", options: .backwards), end.lowerBound > t.startIndex {
+        if t.hasPrefix("```"), let end = t.range(of: "```", options: .backwards), t.distance(from: t.startIndex, to: end.lowerBound) >= 3 {
             var inner = String(t[t.index(t.startIndex, offsetBy: 3)..<end.lowerBound])
             if let nl = inner.firstIndex(of: "\n"), !inner[..<nl].contains(" ") { inner = String(inner[inner.index(after: nl)...]) }   // the language tag
             t = inner.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -173,6 +173,13 @@ const keyMeta = (r) => ({ t: r.tier, s: r.source, c: r.created, d: (r.devices ||
   n: String(r.note || '').slice(0, 60), e: r.emailHash ? 1 : 0 });
 const emailHash = (env, email) => sha256((env.EMAIL_PEPPER || '') + '|' + email.trim().toLowerCase());
 async function revokedIds(env) { return (await getJSON(env, 'revoked')) || []; }
+// A key is off if it is on the shared list OR its own record says so. The list is one KV value that two simultaneous admin
+// actions can overwrite, so a suspended key must never depend on the list alone.
+async function isRevoked(env, id) {
+  if ((await revokedIds(env)).includes(id)) return true;
+  const rec = await getJSON(env, `key:${id}`);
+  return !!(rec && rec.revoked);
+}
 
 /** Mints a key and records it (plus the buyer's email hash for recovery). */
 /** How many admin keys are live (not revoked, not suspended). `exclude` leaves one key out of the count. */
@@ -396,9 +403,18 @@ async function mailAllowed(env, to, cold) {
   if (!env.KV || to === SUPPORT_TO(env)) return true;
   const eh = await emailHash(env, to);
   const slots = [[`mailcap:${eh}`, MAIL_PER_DAY], ...(cold ? [[`mailcold:${eh}`, COLD_PER_DAY(env)]] : [])];
-  const counts = await Promise.all(slots.map(async ([id]) => Number(await env.KV.get(id)) || 0));
-  if (slots.some(([, cap], i) => counts[i] >= cap)) { console.error('Mail capped for an address' + (cold ? ' (cold)' : '')); return false; }
-  await Promise.all(slots.map(([id], i) => env.KV.put(id, String(counts[i] + 1), { expirationTtl: 86400 })));
+  // The window starts at the first mail and ends 24 hours later: later mails count inside it but do not push the end back
+  // (they used to, so one mail every 23 hours locked an address out for good). Old entries are a bare number.
+  const now = Math.floor(Date.now() / 1000);
+  const read = async (id) => {
+    const raw = await env.KV.get(id);
+    if (!raw) return { n: 0, until: now + 86400 };
+    try { const j = JSON.parse(raw); if (j && typeof j === 'object') return { n: Number(j.n) || 0, until: Number(j.until) || now + 86400 }; } catch { /* a bare number */ }
+    return { n: Number(raw) || 0, until: now + 86400 };
+  };
+  const state = await Promise.all(slots.map(([id]) => read(id)));
+  if (slots.some(([, cap], i) => state[i].n >= cap)) { console.error('Mail capped for an address' + (cold ? ' (cold)' : '')); return false; }
+  await Promise.all(slots.map(([id], i) => env.KV.put(id, JSON.stringify({ n: state[i].n + 1, until: state[i].until }), { expiration: Math.max(state[i].until, now + 60) })));
   return true;
 }
 
@@ -626,7 +642,8 @@ async function order(env, body) {
     if (tier !== TIER.ultimate) throw new HTTPError(400, 'Only Pro can be upgraded, to Ultimate.');
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
-    if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if ((await getJSON(env, `key:${k.keyId}`))?.upgradedTo) throw new HTTPError(400, 'That Pro key has already been upgraded.');
     usd = p.upgrade; upgradeFrom = k.keyId;
   }
   // A 20% comeback coupon (from the last reminder email), valid for the address it was sent to.
@@ -752,7 +769,8 @@ async function cardOrder(env, request, body) {
     if (tier !== TIER.ultimate) throw new HTTPError(400, 'Only Pro can be upgraded, to Ultimate.');
     const k = await verifyKey(env, body.upgradeFrom);
     if (!k || k.tier !== TIER.pro) throw new HTTPError(400, "That isn't a valid Pro key.");
-    if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if (await isRevoked(env, k.keyId)) throw new HTTPError(400, 'That Pro key has been revoked.');
+    if ((await getJSON(env, `key:${k.keyId}`))?.upgradedTo) throw new HTTPError(400, 'That Pro key has already been upgraded.');
     base = p.upgrade; upgradeFrom = k.keyId;
   }
   let coupon = null, percent = 0;
@@ -826,8 +844,7 @@ const pick = (o, ...paths) => { for (const p of paths) { let v = o; for (const k
 async function whopWebhook(env, request) {
   if (!env.WHOP_WEBHOOK_SECRET) throw new HTTPError(503, 'Whop is not set up.');
   if (Number(request.headers.get('content-length') || 0) > 262144) throw new HTTPError(413, 'Too large');
-  const raw = await request.text();
-  if (raw.length > 262144) throw new HTTPError(413, 'Too large');
+  const raw = await readBounded(request, 262144);
   if (!(await whopVerify(env.WHOP_WEBHOOK_SECRET, request.headers, raw))) throw new HTTPError(401, 'Bad signature');
   let ev; try { ev = JSON.parse(raw); } catch { throw new HTTPError(400, 'Bad JSON'); }
   const d = ev && ev.data ? ev.data : {};
@@ -865,13 +882,15 @@ async function whopWebhook(env, request) {
   if (await env.KV.get(`tx:whop:${payId}`)) return json({ ok: true, again: true });          // a retried delivery: one key per payment
   const orderId = crypto.randomUUID().replace(/-/g, '');
   await env.KV.put(`tx:whop:${payId}`, orderId);
+  let sent;
   try {
-    await deliver(env, orderId, { tier, email, provider: 'whop', created: Date.now() }, 'whop', payId);
+    sent = await deliver(env, orderId, { tier, email, provider: 'whop', created: Date.now() }, 'whop', payId);
   } catch (e) {
     await env.KV.delete(`tx:whop:${payId}`).catch(() => {});       // a failed delivery must not block Whop's retry
     throw e;
   }
-  return json({ ok: true, key: 'sent' });
+  // The key exists either way (the buyer can use "Lost my key?" once mail works); say honestly whether the email went out.
+  return json({ ok: true, key: sent?.emailed ? 'sent' : 'stored, email not sent' });
 }
 
 // ---- Humanizer top-ups: $1 buys 50,000 words, delivered as a one-use code ----
@@ -900,7 +919,12 @@ async function humanizerTopUp(env, d, payId) {
   if (!validEmail(email)) { await putJSON(env, `whop:nomail:${payId}`, { words, code, at: Date.now() }, 90 * 86400); return { ok: true, stored: 'no email' }; }
   const n = words.toLocaleString('en-US');
   const text = `Thanks for your Humanizer top-up.\n\nYour code: ${code}\n\nIt adds ${n} words to the Humanizer in Notch Apple. Open Tools → Humanizer, choose Redeem a code, and enter it. The words never run out with the month. The code works once.\n`;
-  await sendMail(env, email, `Your Humanizer top-up: ${n} words`, text);
+  const emailed = await sendMail(env, email, `Your Humanizer top-up: ${n} words`, text);
+  if (!emailed) {
+    // The email failed: keep the code where the owner can find it and send it by hand (it was only in the email before).
+    await putJSON(env, `whop:nomail:${payId}`, { words, code, at: Date.now(), emailFailed: true }, 90 * 86400);
+    return { ok: true, code: 'stored, email not sent' };
+  }
   return { ok: true, code: 'sent' };
 }
 
@@ -951,13 +975,19 @@ async function recover(env, body) {
   const generic = { ok: true, message: "If that email bought a key, it's on its way. Check your spam folder too." };
   let found = [];
   if (body.txid) {
-    const txid = String(body.txid).toLowerCase().match(/[0-9a-f]{64}/)?.[0];
-    const id = txid && (await env.KV.get(`tx:${txid}`));
-    const o = id && (await getJSON(env, `order:${id}`));
-    if (o?.emailHash === eh) found = [{ tier: o.tier, key: o.key }];
-  } else {
-    found = (await getJSON(env, `email:${eh}`)) || [];
+    // Litecoin ids are stored as tx:<id>; Bitcoin, Ethereum and Solana ones as tx:btc:, tx:eth: and tx:sol: (Solana ids are case-sensitive).
+    const raw = String(body.txid).trim();
+    const hex = raw.toLowerCase().match(/[0-9a-f]{64}/)?.[0];
+    const sol = raw.match(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/)?.[0];
+    const names = [...(hex ? [`tx:${hex}`, `tx:btc:${hex}`, `tx:eth:0x${hex}`] : []), ...(sol ? [`tx:sol:${sol}`] : [])];
+    for (const name of names) {
+      const id = await env.KV.get(name);
+      const o = id && (await getJSON(env, `order:${id}`));
+      if (o?.emailHash === eh) { found = [{ tier: o.tier, key: o.key }]; break; }
+    }
   }
+  // Nothing matched the transaction (or none was given): the keys bought with this address, which only go to this address.
+  if (!found.length) found = (await getJSON(env, `email:${eh}`)) || [];
   const revoked = await revokedIds(env);
   found = found.filter((k) => !revoked.includes(parseKey(k.key)?.keyId));
   if (found.length) await sendMail(env, body.email.trim(), 'Your Notch Apple key', keyMail(found));
@@ -968,7 +998,7 @@ async function activate(env, body, add) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) return { ok: false, reason: 'revoked' };
+  if (await isRevoked(env, k.keyId)) return { ok: false, reason: 'revoked' };
   const rec = (await getJSON(env, `key:${k.keyId}`)) || { tier: k.tier, source: 'unknown', devices: [] };
   const has = rec.devices.includes(body.device);
   if (!add) {
@@ -1082,7 +1112,7 @@ async function passkeyBegin(env, body, now = Date.now()) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'This key was revoked.');
+  if (await isRevoked(env, k.keyId)) throw new HTTPError(403, 'This key was revoked.');
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec) throw new HTTPError(400, "That key isn't valid.");
   const registered = rec.devices.includes(body.device), have = (rec.passkeys || []).length;
@@ -1173,7 +1203,7 @@ async function passkeyActivate(env, body, now = Date.now()) {
   const { id, t } = await pkTicket(env, body, now);
   const k = await verifyKey(env, body.key);
   if (!k || t.k !== k.keyId || t.device !== body.device || t.purpose !== 'verify' || t.status !== 'approved') throw new HTTPError(400, 'That passkey confirmation is not valid. Start again.');
-  if ((await revokedIds(env)).includes(k.keyId)) return { ok: false, reason: 'revoked' };
+  if (await isRevoked(env, k.keyId)) return { ok: false, reason: 'revoked' };
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec) throw new HTTPError(400, "That key isn't valid.");
   await env.KV.delete(`pk:${id}`);                                  // one use
@@ -1233,7 +1263,7 @@ async function otpPrepare(env, body) {
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
   if (!validEmail(body.email)) throw new HTTPError(400, 'Enter a valid email address.');
-  const revoked = (await revokedIds(env)).includes(k.keyId);
+  const revoked = await isRevoked(env, k.keyId);
   const rec = (await getJSON(env, `key:${k.keyId}`)) || { tier: k.tier, source: 'unknown', devices: [] };
   // A key that is already in use but has no email yet can be given one only from a device that already uses it. A device hash can't be
   // made from the leaked key alone, so a thief cannot claim an old key before its real owner adds an email.
@@ -1381,7 +1411,7 @@ async function keyOwner(env, body) {
   const k = await verifyKey(env, body.key);
   if (!k) throw new HTTPError(400, "That key isn't valid.");
   if (typeof body.device !== 'string' || !/^[0-9a-f]{64}$/.test(body.device)) throw new HTTPError(400, 'Missing device.');
-  if ((await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'This key was revoked.');
+  if (await isRevoked(env, k.keyId)) throw new HTTPError(403, 'This key was revoked.');
   const rec = await getJSON(env, `key:${k.keyId}`);
   if (!rec || !rec.devices.includes(body.device)) throw new HTTPError(403, 'Open this from a device that already uses the key.');
   return { k, rec };
@@ -1433,7 +1463,8 @@ async function securityStatus(env, body) {
 }
 
 /// The device's own label ("Aditya's MacBook Pro"): plain text, 40 characters, no control characters. Never required.
-export const deviceName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40) : '');
+// Control, zero-width and direction-changing characters are dropped: the name is shown in the admin panel and put in an email.
+export const deviceName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, '').trim().slice(0, 40) : '');
 
 async function revokedList(env) {
   const list = JSON.stringify({ ids: await revokedIds(env), at: Date.now() });
@@ -1552,7 +1583,7 @@ async function admin(env, path, body) {
   if (path === '/admin/glitches') return await Insights.glitches(env);
   if (path === '/admin/feedback') return await Insights.feedbackList(env);
   if (path === '/admin/stats') {
-    let cursor, total = 0, pro = 0, ult = 0, susp = 0, active = 0;
+    let cursor, total = 0, pro = 0, ult = 0, adm = 0, susp = 0, active = 0;
     const revoked = await revokedIds(env);
     // Keys made per day for the last 30 days (UTC), and where every key came from, for the panel's charts.
     const day = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -1562,14 +1593,14 @@ async function admin(env, path, body) {
       const page = await env.KV.list({ prefix: 'key:', cursor, limit: 1000 });
       for (const k of page.keys) {
         const m = k.metadata || keyMeta((await getJSON(env, k.name)) || {});
-        total++; m.t === 2 ? ult++ : pro++;
+        total++; m.t === 3 ? adm++ : m.t === 2 ? ult++ : pro++;   // an admin key is not a Pro key
         bySource[m.s || 'unknown'] = (bySource[m.s || 'unknown'] || 0) + 1;
         const d = m.c && byDay[day(m.c)]; if (d) d[m.t === 2 ? 'ultimate' : 'pro']++;
         if (m.r || revoked.includes(k.name.slice(4))) susp++; else if (m.d > 0) active++;
       }
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor);
-    return { total, pro, ultimate: ult, suspended: susp, inUse: active, deviceLimit: Number(env.DEVICE_LIMIT || 3),
+    return { total, pro, ultimate: ult, admin: adm, suspended: susp, inUse: active, deviceLimit: Number(env.DEVICE_LIMIT || 3),
       byDay: Object.entries(byDay).map(([date, v]) => ({ date, ...v })), bySource };
   }
   if (path === '/admin/suspend' || path === '/admin/unsuspend') {
@@ -1581,6 +1612,8 @@ async function admin(env, path, body) {
       if (rec) { rec.revoked = { at: Date.now(), reason: String(body.reason || '').slice(0, 200) }; await putJSON(env, `key:${id}`, rec); }
       return { suspended: id };
     }
+    // Bringing a suspended admin key back counts as making one: the cap of four applies here too.
+    if (rec?.tier === ADMIN_TIER && (await activeAdminKeys(env, id)) >= MAX_ADMIN_KEYS) throw adminFull();
     if (ids.includes(id)) { ids = ids.filter((x) => x !== id); await putJSON(env, 'revoked', ids); }
     if (rec?.revoked) { delete rec.revoked; await putJSON(env, `key:${id}`, rec); }
     return { unsuspended: id };
@@ -1784,7 +1817,7 @@ async function assetGet(env, request, id) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   const p = await verifyToken(env, 'ent1', token);
   if (!p) throw new HTTPError(401, 'This content needs a valid licence. Open the app and try again.');
-  if ((await revokedIds(env)).includes(p.k)) throw new HTTPError(403, 'This licence has been revoked.');
+  if (await isRevoked(env, p.k)) throw new HTTPError(403, 'This licence has been revoked.');
   const { value, metadata } = await env.KV.getWithMetadata(`asset:${id}`, 'arrayBuffer');
   if (!value) throw new HTTPError(404, 'Not found');
   if (p.t < (metadata?.tier || 1)) throw new HTTPError(403, `This content is part of ${TIER_NAME[metadata?.tier || 1]}.`);
@@ -1843,9 +1876,19 @@ async function gameUltimate(env, body) {
   const k = await verifyKey(env, String(body.key || ''));
   if (!k || (k.tier !== TIER.ultimate && k.tier !== ADMIN_TIER)) throw new HTTPError(403, 'Ultimate is needed to play this game.');
   const rec = await getJSON(env, `key:${k.keyId}`);
-  if (!rec || rec.revoked || (await revokedIds(env)).includes(k.keyId)) throw new HTTPError(403, 'That key has been turned off.');
+  if (!rec || rec.revoked || (await isRevoked(env, k.keyId))) throw new HTTPError(403, 'That key has been turned off.');
   const device = String(body.device || '');
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(device)) throw new HTTPError(400, 'Missing device id.');
+  // The game keeps its own random device id (not the licence's), so count those per key: a leaked Ultimate key string can no
+  // longer pull the private game onto any number of machines. Twice the licence's device limit leaves room for reinstalls.
+  // An admin key has no limit.
+  if (k.tier !== ADMIN_TIER) {
+    const dh = (await sha256(`dev|${device}`)).slice(0, 24), seen = rec.gameDevices || [];
+    if (!seen.includes(dh)) {
+      if (seen.length >= Number(env.GAME_DEVICE_LIMIT || Number(env.DEVICE_LIMIT || 3) * 2)) throw new HTTPError(409, `This key has already opened the game on ${seen.length} devices. Email support to reset it.`);
+      await putJSON(env, `key:${k.keyId}`, { ...rec, gameDevices: [...seen, dh] });
+    }
+  }
   let file = (await env.KV.get('gamefile:flight-economy', 'text')) || FLIGHT_ECONOMY;
   if (!file) throw new HTTPError(503, 'The game is not available yet. Try again later.');
   // An admin key also gets the cheat panel (J). It is part of the file only for that key, so its version differs and a device that
@@ -1948,7 +1991,7 @@ async function aiChat(env, request) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   const p = await verifyToken(env, 'ent1', token);
   if (!p) throw new HTTPError(401, 'Notch Apple AI needs a valid Pro or Ultimate key. Open the app and try again.');
-  if ((await revokedIds(env)).includes(p.k)) throw new HTTPError(403, 'This licence has been revoked.');
+  if (await isRevoked(env, p.k)) throw new HTTPError(403, 'This licence has been revoked.');
   const text = await request.text();
   if (text.length > 3 * 1024 * 1024) throw new HTTPError(413, 'Too large.');
   let body; try { body = JSON.parse(text); } catch { throw new HTTPError(400, 'Bad JSON'); }
@@ -2210,9 +2253,26 @@ const ADMIN_HEADERS = {
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' };
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...CORS, ...headers } });
 
+/** Reads a request body as text but stops (and refuses) once it passes `max` characters, even when the sender gave no content-length. */
+async function readBounded(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length; text += decoder.decode(value, { stream: true });
+    if (text.length > max || bytes > max * 4) { await reader.cancel().catch(() => {}); throw new HTTPError(413, 'Too large'); }
+  }
+  text += decoder.decode();
+  if (text.length > max) throw new HTTPError(413, 'Too large');
+  return text;
+}
+
 /** Only the admin tokens work; 10 wrong tries from an address lock it out for an hour. */
 async function adminGate(env, request) {
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const addr = request.headers.get('cf-connecting-ip') || 'unknown';
+  const ip = addr.includes(':') ? addr.split(':').slice(0, 4).join(':') : addr;   // an IPv6 /64 counts as one address
   const fails = Number(await env.KV.get(`adminfail:${ip}`)) || 0;
   if (fails >= 10) throw new HTTPError(429, 'Too many wrong tries. Wait an hour.');
   if (!(await isAdmin(env, request))) {
@@ -2265,8 +2325,7 @@ export default {
       if (path === '/whop-webhook') return await whopWebhook(env, request);        // signed by Whop, its own size limit and no JSON parsing before the signature
       const maxBody = path === '/support' ? 16384 : 4096;       // a support report can be longer than the other requests
       if (Number(request.headers.get('content-length') || 0) > maxBody) throw new HTTPError(413, 'Too large');
-      const text = await request.text();
-      if (text.length > maxBody) throw new HTTPError(413, 'Too large');
+      const text = await readBounded(request, maxBody);
       let body; try { body = JSON.parse(text || '{}'); } catch { throw new HTTPError(400, 'Bad JSON'); }
       if (path.startsWith('/admin/')) {
         await adminGate(env, request);

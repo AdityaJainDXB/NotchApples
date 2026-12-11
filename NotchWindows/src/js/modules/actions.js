@@ -16,7 +16,7 @@ export function render(root) {
   const mine = () => load('actions.items', []);
   async function run(a) {
     try {
-      if (a.kind === 'url') { if (a.target.startsWith('ms-')) await invoke('open_url', { url: a.target.startsWith('ms-settings:') ? a.target : a.target }).catch(() => invoke('run_command', { command: `start "" "${a.target}"` })); else await openUrl(a.target); }
+      if (a.kind === 'url') { if (a.target.startsWith('ms-')) await invoke('open_url', { url: a.target }).catch(() => invoke('run_command', { command: `start "" "${a.target}"` })); else await openUrl(a.target); }
       else if (a.kind === 'open') await invoke('open_path', { path: a.target });
       else { await collapse(); const out = await invoke('run_command', { command: a.target }); if (out.trim() && !a.quiet) toast(out.trim().slice(0, 200)); }
     } catch (e) { toast(e.message, { error: true }); }

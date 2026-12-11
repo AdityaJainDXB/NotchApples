@@ -28,7 +28,8 @@ export function cleanName(raw) {
   let s = typeof raw === 'string' ? raw : '';
   s = s.replace(/[\\/]+$/, '');
   s = s.slice(Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\')) + 1);
-  s = s.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim();
+  // Control characters and the invisible left-to-right / right-to-left marks and overrides (U+202E would show "exe.txt" for "txt.exe").
+  s = s.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
   if (!s || s === '.' || s === '..') return null;
   return graphemes(s).slice(0, 100).join('');
 }

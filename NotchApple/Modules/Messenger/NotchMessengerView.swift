@@ -318,6 +318,7 @@ private struct MessengerBubble: View {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try data.write(to: fileURL)
         } catch { return }
+        FileQuarantine.mark(fileURL)   // a file from another person keeps the "downloaded" check when it is opened
         NSWorkspace.shared.activateFileViewerSelecting([fileURL])
     }
 

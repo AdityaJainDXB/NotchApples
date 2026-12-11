@@ -25,6 +25,21 @@ export class InsightsError extends Error {
 }
 const bad = (m) => new InsightsError(400, m);
 
+/// A cap on KV writes that anyone on the internet can cause. Telemetry, glitch reports and feedback need no key, and every one writes to KV,
+/// whose free plan allows 1,000 writes a day for the whole worker: a flood of made-up ids used to use that up and stop checkout and key
+/// delivery until midnight UTC. This count lives in memory in each worker instance (so it is a brake, not an exact global limit); a
+/// shared limit needs a Durable Object or Analytics Engine, which is a configuration change for the owner (audit W-01).
+const SPENT = new Map();
+export const DAILY_BUDGET = { ping: 120, glitch: 30, feedback: 30 };
+function overBudget(name, now) {
+  const today = dayKey(now);
+  for (const k of SPENT.keys()) if (!k.endsWith(today)) SPENT.delete(k);
+  const k = `${name}:${today}`, n = (SPENT.get(k) || 0) + 1;
+  SPENT.set(k, n);
+  return n > DAILY_BUDGET[name];
+}
+export const resetBudgetForTests = () => SPENT.clear();
+
 /// One install said hello. Writes at most once per 6 hours per install, plus one tiny "active today" marker per day.
 export async function ping(env, body, now = Date.now()) {
   const id = String(body.id || '').toLowerCase();
@@ -38,6 +53,7 @@ export async function ping(env, body, now = Date.now()) {
   const m = cur.metadata || null;
   if (m && now - m.last < 6 * 3_600_000 && m.v === v && m.os === os && m.tier === tier) return { ok: true };
   const days = (m?.days || 0) + (m && dayKey(m.last) === dayKey(now) ? 0 : 1);
+  if (overBudget('ping', now)) return { ok: true };                 // over today's budget: drop it, the install pings again later
   await env.KV.put(key, '1', { metadata: { first: m?.first || now, last: now, v, os, osv, tier, days }, expirationTtl: 400 * 86400 });
   await env.KV.put(`dau:${dayKey(now)}:${id}`, '1', { expirationTtl: 45 * 86400 });
   return { ok: true };
@@ -62,6 +78,7 @@ export async function glitch(env, body, now = Date.now()) {
   if (!VERSION.test(v) || !OSES.has(os)) throw bad('Bad version or system.');
   const text = cleanText(body.text, 600);
   if (text.length < 3) throw bad('Say a little more about what went wrong.');
+  if (overBudget('glitch', now)) throw new InsightsError(429, 'Too many reports today. Try again tomorrow.');
   await limited(env, 'glrl', id, 600);
   await env.KV.put(`gl:${pad(now)}:${rand()}`, text, { metadata: { id: id.slice(0, 8), v, os, kind: cleanText(body.kind, 16) || 'glitch' }, expirationTtl: 90 * 86400 });
   return { ok: true };
@@ -75,6 +92,7 @@ export async function feedback(env, body, now = Date.now()) {
   const kind = KINDS.has(body.kind) ? body.kind : 'idea';
   const text = cleanText(body.text, 1000);
   if (text.length < 3) throw bad('Write a few words first.');
+  if (overBudget('feedback', now)) throw new InsightsError(429, 'Too much feedback today. Try again tomorrow.');
   await limited(env, 'fbrl', id, 3600);
   await env.KV.put(`fb:${pad(now)}:${rand()}`, JSON.stringify({ kind, text, v, os, id: id.slice(0, 8), at: now }), { expirationTtl: 365 * 86400 });
   return { ok: true };

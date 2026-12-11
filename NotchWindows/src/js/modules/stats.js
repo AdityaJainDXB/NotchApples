@@ -33,6 +33,8 @@ export function render(root) {
     if (!canUse('topProcesses')) { top.replaceChildren(proNote('topProcesses')); return; }
     const list = await invoke('top_processes', { limit: 9 }).catch(() => []);
     const close = async (name) => {
+      // The name goes into a command line: only plain process names (letters, digits, space, . _ - and brackets) are passed on.
+      if (!/^[\w .()-]{1,100}$/.test(name)) { toast(`Can’t close ${name} from here.`, { error: true }); return; }
       if (!(await confirm(`Close ${name}?`, { ok: 'Close', danger: true, detail: 'Every window of it is asked to close, like clicking ✕. If it has unsaved work it will ask you first.' }))) return;
       try { await invoke('run_command', { command: `taskkill /IM "${name}.exe"` }); toast(`Asked ${name} to close`); } catch (e) { toast(`${name} didn’t close: ${e.message}`, { error: true }); }
     };

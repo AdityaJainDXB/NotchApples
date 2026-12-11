@@ -64,7 +64,13 @@ final class Entitlements: ObservableObject {
 
     /// When the revoked list was last fetched successfully. A key not verified for 3 days pauses until it is.
     private var lastVerified: Date? {
-        get { (defaults.object(forKey: "license.verifiedAt") as? Double).map { Date(timeIntervalSince1970: $0) } }
+        get {
+            guard let seconds = defaults.object(forKey: "license.verifiedAt") as? Double else { return nil }
+            let date = Date(timeIntervalSince1970: seconds)
+            // A date in the future can't be a real check (it was written by hand to stop the 72-hour lapse): count it as long ago, so
+            // the key lapses until the next successful online check sets it properly.
+            return date > Date().addingTimeInterval(86_400) ? .distantPast : date
+        }
         set { defaults.set(newValue?.timeIntervalSince1970, forKey: "license.verifiedAt") }
     }
 
@@ -286,7 +292,12 @@ final class Entitlements: ObservableObject {
         guard force || Date().timeIntervalSince1970 - last > 600, let server = await LicenseServer.url(),
               let r = await LicenseServer.get(server, "revoked"),
               let list = r["list"] as? String, let sig = r["sig"] as? String,
-              let ids = LicenseKey.revokedIDs(list: list, signature: sig) else { return }
+              let signed = LicenseKey.revokedList(list: list, signature: sig) else { return }
+        // A replayed old answer is ignored: it could otherwise take a suspended key off the list or restart the offline clock.
+        let lastAt = (defaults.object(forKey: "license.revokedListAt") as? Double).map { Date(timeIntervalSince1970: $0) }
+        guard LicenseKey.acceptsRevokedList(at: signed.at, lastAccepted: lastAt), let listAt = signed.at else { return }
+        let ids = signed.ids
+        defaults.set(listAt.timeIntervalSince1970, forKey: "license.revokedListAt")
         defaults.set(ids, forKey: "license.revoked")
         defaults.set(Date().timeIntervalSince1970, forKey: "license.revokedCheckedAt")
         lastVerified = Date()
@@ -349,12 +360,12 @@ enum LicenseServer {
     static func url() async -> URL? {
         let d = UserDefaults.standard
         if let cached = d.string(forKey: "license.server"), Date().timeIntervalSince1970 - d.double(forKey: "license.serverAt") < 7 * 86_400 {
-            return URL(string: cached)
+            if cached.hasPrefix("https://") { return URL(string: cached) }     // a cached address that isn't https was written by hand
         }
         guard let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: directory, timeoutInterval: 10)),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let s = json["licenseServer"] as? String, s.hasPrefix("https://"), let url = URL(string: s) else {
-            return d.string(forKey: "license.server").flatMap(URL.init(string:))
+            return d.string(forKey: "license.server").flatMap { $0.hasPrefix("https://") ? URL(string: $0) : nil }
         }
         d.set(s, forKey: "license.server")
         d.set(Date().timeIntervalSince1970, forKey: "license.serverAt")

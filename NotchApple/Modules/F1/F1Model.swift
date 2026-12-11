@@ -78,7 +78,15 @@ final class F1Model: ObservableObject {
     @Published private(set) var error: String?
     /// True while showing the live running order (positions only, no gaps yet).
     @Published private(set) var orderOnly = false
-    @Published var viewing = false { didSet { if viewing { refreshAll() } ; schedulePolling() } }
+    @Published private(set) var viewing = false { didSet { if viewing { refreshAll() } ; schedulePolling() } }
+    /// Who is looking at live timing: the notch's F1 tab and the Big view window. Timing stays live while either one is, so closing
+    /// the notch never freezes an open Big view (and closing the Big view never stops the tab).
+    private var viewers = Set<String>()
+    func setViewer(_ who: String, _ on: Bool) {
+        if on { viewers.insert(who) } else { viewers.remove(who) }
+        let now = !viewers.isEmpty
+        if now != viewing { viewing = now }
+    }
 
     @AppStorage("f1.follow") var followedDriver = "" { didSet { schedulePolling(); LiveActivityCenter.shared.recompute() } }
     /// Favourite team (as F1 names it, e.g. "Ferrari"): its best-placed car shows when no driver is followed.

@@ -59,7 +59,11 @@ final class WebP2PManager: ObservableObject {
         didSet { memberCount = members.count }
     }
     @Published private(set) var memberCount = 0
-    @Published private(set) var messages: [MessengerMessage] = []
+    /// Newest messages kept in memory. Received files (up to 2 MB each) sit inside them, so an old room can't grow without limit.
+    private static let maxMessages = 400
+    @Published private(set) var messages: [MessengerMessage] = [] {
+        didSet { if messages.count > Self.maxMessages { messages.removeFirst(messages.count - Self.maxMessages) } }
+    }
     /// The tic-tac-toe game in this room, if any (rules in TicTacToeLogic.swift), and the handles of the people in it.
     @Published private(set) var game: TicTacToeGame?
     @Published private(set) var gameNames: [String: String] = [:]

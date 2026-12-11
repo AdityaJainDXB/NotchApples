@@ -67,7 +67,7 @@ Notch Apple lives in the black cutout at the top of your MacBook screen (a small
 
 ## Download
 
-Pick your computer. Both buttons start the download straight away. The Mac link always opens the latest stable release; the Windows link always downloads the newest Windows installer.
+Pick your computer. The Mac button opens the latest stable release, where you pick the `.dmg`; the Windows button downloads the newest Windows installer straight away.
 
 <table align="center">
   <tr>
@@ -76,14 +76,14 @@ Pick your computer. Both buttons start the download straight away. The Mac link 
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.7</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.87</b></a>
     </td>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · 2.2.4 BETA</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
     </td>
   </tr>
   <tr>
-    <td align="center">macOS 14 or newer<br>about 33 MB</td>
+    <td align="center">macOS 14 or newer<br>about 35 MB</td>
     <td align="center">Windows 10 or 11 (64-bit)<br>Beta: please report problems</td>
   </tr>
   <tr>
@@ -108,9 +108,9 @@ Pick your computer. Both buttons start the download straight away. The Mac link 
 <summary><b>Something not working on Windows?</b></summary>
 
 - **I can't see it.** Look at the very top centre of your screen. Or find the Notch Apple icon near the clock (click the **^** arrow if it's hidden), right-click it and choose **Open notch**. If you pressed `Ctrl + Alt + O`, the notch is hidden: press it again.
-- **It doesn't start with Windows.** Not yet. Open it from the Start menu when you want it.
+- **It doesn't start with Windows.** Turn on **Settings → General → Start with Windows**, or open it from the Start menu.
 - **My antivirus removed the file.** Restore it from the antivirus quarantine, or [build it yourself](docs/BUILDING.md#build-from-source).
-- **Updating.** Download again and run the new installer. It replaces the old version.
+- **Updating.** The app updates itself when a new version is out. You can also download the installer again and run it: it replaces the old version.
 - **Remove your key from this PC.** **Settings → Access → Remove the key from this PC** frees the device slot.
 - **Uninstall.** **Settings → Apps → Installed apps → Notch Apple → Uninstall.**
 - **Need an `.msi` instead** (for a work-managed PC)? Get [`NotchApple-Windows.msi`](https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows.msi).
@@ -150,6 +150,30 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.88 · Windows 2.2.88 BETA · 11 December 2026 · Audit fixes
+
+- Changed: old access codes and old website product keys no longer unlock the app. Anyone who still has one can email notchapples.support@gmail.com with the key and transaction ID to get a signed key
+- Added: a Drives card on the Devices tab lists your drives and ejects them; an optional Recent screenshots row on the Shelf (off until you turn it on in the Shelf)
+- Fixed: the remote-view eye and the red Controlled hand were missing after launch for Ultimate users
+- Fixed: the iCloud notes and to-do sync no longer copies the same files back and forth every minute
+- Fixed: F1 live timing keeps going when the notch closes or you change tab while the Big view is open
+- Fixed: the Calculator no longer freezes on factor() or a quadratic with a very large number; searching documents in NotchAI no longer crashes on a line with a Turkish İ; a typo in a custom AI address shows an error instead of crashing; a draft reply made only of backticks no longer crashes
+- Fixed: Apple Intelligence no longer repeats its whole answer when it rewrites the start of a reply
+- Fixed: a failed update now puts your previous app back, and an update that can't move the old app aside leaves it alone instead of nesting the new one inside it
+- Fixed: the iPhone companion no longer sends text your password manager marked secret; images copied to the clipboard history no longer stall the notch; an unreadable Friends vault is set aside instead of being overwritten
+- Fixed: Messenger and Friends files you receive keep macOS's “downloaded” check, and file names can no longer hide their real extension; a room keeps only its newest 400 messages in memory
+- Changed: settings backups, restores and sync no longer carry the AI provider, the custom AI address, the Ollama cloud switch, the SearXNG address or the Humanizer word count
+- Changed: plugins run one at a time, are stopped hard if they hang, only open http and https links, and ask before running a run= command; notchapple:// confirmation dialogs now default to Cancel
+- Changed: the privacy text, permission descriptions and terms now list every service the app talks to; all sales are final (no refunds except where the law requires one)
+- Fixed: the lyrics fallback asks Music or Spotify for the position one request at a time; a replayed old list of turned-off keys is ignored
+- Windows: Fixed: Rock Paper Scissors no longer hangs when a match goes past 11 games, and each pick now uses its own salt
+- Windows: Fixed: a room member can no longer inject HTML into other players' notch through Scribble scores or Capture the Flag settings; Markdown links can no longer add HTML attributes
+- Windows: Fixed: received file names can no longer hide their real extension with a direction override
+- Windows: Fixed: an app whose path contains a % opens correctly, and the Close button on Top processes only accepts plain process names
+- Windows: Fixed: converting a PowerPoint no longer closes a PowerPoint you already had open; the updater refuses a download over 400 MB
+- Windows: Changed: the self-test mode that unlocked every tab only exists in test builds
+- Windows: Changed: old access codes no longer unlock the app; email notchapples.support@gmail.com with your key and transaction ID to get a signed key
+
 ### Mac 2.2.87 · Windows 2.2.87 BETA · 6 December 2026 · Friends key and Windows fixes
 
 - Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key
@@ -162,14 +186,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Fixed: opening the notch no longer turns the whole menu bar nearly black; the dimming is now light, so the menu bar stays readable over your wallpaper (issue #142)
 - Windows: a new Lost my key? link under the key field (on a locked tab and in Settings, Access) opens key recovery
 - Windows: the Music Wall's sound capture is now released when the PC's audio device changes or fails
-
-### Mac 2.2.85 · 28 November 2026 · Security and reliability fixes
-
-- Fixed: the notchapple://record, screenshot and snippet links now ask before they act, so a web page can no longer start a recording, take a screenshot or paste a snippet by itself
-- Fixed: the notchapple://focus link from a Shortcuts Focus automation (focus?on=1&profile=Work) now works; it was hidden behind the focus timer link of the same name
-- Fixed: a damaged Friends key in storage no longer closes the app; a fresh key is made instead
-- Fixed: adding a second passkey to a key now needs one of its existing passkeys to confirm it (the app opens the browser twice)
-- Fixed: a Humanizer top-up bought in a different quantity no longer takes the payment total as the number of units; a code redeemed twice at the same moment is no longer added twice (licence server; needs a worker deploy)
 
 ## Plugins
 
@@ -233,15 +249,15 @@ The full feature-by-feature plan is in [docs/TIERS.md](docs/TIERS.md).
 - **Activate** in **Settings → License** (paste the key) or with the **Activate in Notch Apple** link. The key is checked on your Mac against a public key built into the app, so it works offline. It works on up to 3 of your Macs; **Deactivate this Mac** frees a slot.
 - **Upgrade** from Pro to Ultimate for the $10 difference. Your Pro key keeps working until you activate the new one.
 - **Lost your key?** Use **Lost my key?** on the pricing page; it's emailed to the address you bought with.
-- **Keys from before tiers** (`NOTCH-XXXX-XXXX-XXXX` and access codes) keep working as Pro.
-- Refunds are case by case; see the [terms](https://adityajaindxb.github.io/NotchApples/terms.html).
+- **Keys from before tiers** (`NOTCH-XXXX-XXXX-XXXX` and access codes) are no longer accepted by the app. Email notchapples.support@gmail.com with your key and transaction ID to get a signed Pro key.
+- All sales are final (no refunds, except where the law requires one); see the [terms](https://adityajaindxb.github.io/NotchApples/terms.html).
 - Questions about a purchase: **notchapples.support@gmail.com**.
 - How the paid features are protected, and what a modified copy can and can't do: [docs/PROTECTING_PAID_FEATURES.md](docs/PROTECTING_PAID_FEATURES.md).
 - The license server's source is published too: [server/license-worker](server/license-worker). Its signing key and admin codes are never in the repository.
 
 ## Privacy
 
-Everything runs on your Mac. **Settings → Privacy** shows it live. The only network requests are the AI provider you chose (with your own key, and only when you ask; with Ollama or Apple Intelligence nothing leaves your Mac), update checks (which you can turn off), and the public data feeds for the features you open (weather, scores, F1, flights).
+Everything runs on your Mac. **Settings → Privacy** shows it live. The network requests are the AI provider you chose (with your own key, and only when you ask; with Ollama or Apple Intelligence nothing leaves your Mac), update checks (which you can turn off), the licence server if you use a key (checking it, hosted AI and Friends), lookups for features you use (translation, lyrics, Todoist, Bambu cloud), and the public data feeds for the features you open (weather, scores, F1, flights).
 
 The full list of requests and what each one sends: [docs/REFERENCE.md](docs/REFERENCE.md#privacy).
 

@@ -37,6 +37,8 @@ final class LyricsModel: ObservableObject {
         timer?.invalidate(); timer = nil
     }
 
+    private var askingForPosition = false
+
     private func tick() {
         guard let now = NowPlayingMonitor.shared.current, !now.title.isEmpty else { return }
         let key = "\(now.artist)|\(now.title)"
@@ -48,10 +50,15 @@ final class LyricsModel: ObservableObject {
             if idx != currentIndex { withAnimation(.easeOut(duration: 0.25)) { currentIndex = idx } }
             return
         }
+        // One question at a time: if Music or Spotify is slow (or an Automation prompt is open), do not stack up more calls
+        // that each block a worker thread.
+        guard !askingForPosition else { return }
+        askingForPosition = true
         let source = now.source
         Task.detached {
             let position = Self.position(source: source)
             await MainActor.run {
+                self.askingForPosition = false
                 guard let position else { return }
                 let idx = self.lines.lastIndex { $0.time <= position + 0.3 }
                 if idx != self.currentIndex { withAnimation(.easeOut(duration: 0.25)) { self.currentIndex = idx } }

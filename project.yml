@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.2.87"
+    MARKETING_VERSION: "2.2.88"
     CURRENT_PROJECT_VERSION: "261"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
@@ -141,7 +141,11 @@ targets:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - NotchAppleTests
+      # SettingsSearchTests needs Module.matching (SettingsView.swift) and SettingsManager, which pull in most of the UI,
+      # so it cannot build in this target yet: see audit bug B-004.
+      - path: NotchAppleTests
+        excludes:
+          - SettingsSearchTests.swift
       - NotchApple/Modules/Claude/MathText.swift
       - NotchApple/Modules/Claude/AIModes.swift
       - NotchApple/Modules/Claude/AIProviders.swift
@@ -234,6 +238,24 @@ targets:
       - NotchApple/Core/EmojiData.swift
       - NotchApple/Core/DoItGeometry.swift
       - NotchApple/Core/DoItPolicy.swift
+      - NotchApple/Core/AITellChecker.swift
+      - NotchApple/Core/AppContextLogic.swift
+      - NotchApple/Core/HumanizerLogic.swift
+      - NotchApple/Core/LockCodeLogic.swift
+      - NotchApple/Core/StatusPulseLogic.swift
+      - NotchApple/Core/TeleprompterLogic.swift
+      - NotchApple/Core/TokenTrailLogic.swift
+      - NotchApple/Core/DrivesLogic.swift
+      - NotchApple/Core/RecentScreenshotsLogic.swift
+      - NotchApple/Core/NotesSyncLogic.swift
+      - NotchApple/Core/FileQuarantine.swift
+      - NotchApple/Core/UpdateSwapLogic.swift
+      - NotchApple/Core/StreamDeltaLogic.swift
+      - NotchApple/Modules/Games/ThreeCardLogic.swift
+      - NotchApple/Modules/Messenger/BoardGames.swift
+      - NotchApple/Modules/Messenger/FileChunks.swift
+      - NotchApple/Modules/NowPlaying/VoxelWallLogic.swift
+      - scripts/xctest-ai-stubs.swift
       - CompanionKit
     settings:
       base:

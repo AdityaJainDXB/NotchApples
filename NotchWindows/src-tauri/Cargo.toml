@@ -1,6 +1,6 @@
 [package]
 name = "notch-apple"
-version = "2.2.87"
+version = "2.2.88"
 description = "Notch Apple for Windows — a productivity hub pinned to the top of your screen"
 authors = ["AdityaJainDXB"]
 license-file = "../LICENSE"
@@ -77,6 +77,11 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell_PropertiesSystem",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[features]
+# The CI self-test (NOTCH_SELFTEST) unlocks every tab as Ultimate so each one can be screenshotted.
+# It only exists in builds made with --features selftest; a release build ignores the variable.
+selftest = []
 
 [profile.release]
 opt-level = "s"

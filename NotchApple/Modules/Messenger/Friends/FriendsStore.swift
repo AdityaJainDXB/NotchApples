@@ -38,8 +38,16 @@ final class FriendsStore {
     }
 
     func load() -> FriendsVault {
-        guard let data = try? Data(contentsOf: fileURL), let box = try? AES.GCM.SealedBox(combined: data),
-              let plain = try? AES.GCM.open(box, using: vaultKey()), let vault = try? JSONDecoder().decode(FriendsVault.self, from: plain) else { return FriendsVault() }
+        guard let data = try? Data(contentsOf: fileURL) else { return FriendsVault() }          // no vault yet: a fresh start
+        guard let box = try? AES.GCM.SealedBox(combined: data),
+              let plain = try? AES.GCM.open(box, using: vaultKey()), let vault = try? JSONDecoder().decode(FriendsVault.self, from: plain) else {
+            // A vault that exists but cannot be read (its key went missing, or the file is damaged) must not be overwritten by the
+            // empty one that is returned next: set it aside, so the friends and history come back if the key does.
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            let aside = fileURL.deletingLastPathComponent().appendingPathComponent("vault.unreadable-\(stamp).bin")
+            try? FileManager.default.moveItem(at: fileURL, to: aside)
+            return FriendsVault()
+        }
         return vault
     }
 

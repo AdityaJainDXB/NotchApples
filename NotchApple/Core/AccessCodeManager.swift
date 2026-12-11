@@ -15,6 +15,14 @@ import Foundation
 import CryptoKit
 
 enum AccessCodeManager {
+    /// The 50 old access codes are no longer honoured (audit L-01): their hashes are public, so anyone could unlock Pro with a
+    /// hash written into secrets.json or into their own account record, or by working the codes out offline. A code that was
+    /// already saved stops counting too. Holders move to a signed key (NTCH-PRO- / NTCH-ULTM-), which the server checks.
+    static let acceptsOldCodes = false
+    /// The same for website product keys (NOTCH-XXXX-XXXX-XXXX): once redeemed, the activation was only a flag in secrets.json that a
+    /// user could write by hand (codeHash equal to productKeyHash), so it proved nothing. A signed key replaces it.
+    static let acceptsProductKeys = false
+
     /// SHA-256 of "NOTCH" + the 8 code characters (no dashes, upper case).
     private static let validHashes: Set<String> = [
         "8c71d5c4d8df7b252f3cc6543476019524361c9cc0619a4bac9ae97b030d14dc",
@@ -85,7 +93,7 @@ enum AccessCodeManager {
     static func validateCode(_ input: String) -> Bool {
         let clean = sanitize(input)
         guard clean.count == 13, clean.hasPrefix("NOTCH") else { return false }
-        return validHashes.contains(hash(of: clean))
+        return acceptsOldCodes && validHashes.contains(hash(of: clean))
     }
 
     /// Formats what the user has typed as NOTCH-XXXX-XXXX(-XXXX) while they type.
@@ -104,8 +112,9 @@ enum AccessCodeManager {
     // MARK: Activation state
 
     static func isAppActivated() -> Bool {
-        KeychainHelper.get(.activated) == "true"
-            && KeychainHelper.get(.activatedCodeHash).map { validHashes.contains($0) || $0 == KeychainHelper.get(.productKeyHash) } == true
+        (acceptsOldCodes || acceptsProductKeys)
+            && KeychainHelper.get(.activated) == "true"
+            && KeychainHelper.get(.activatedCodeHash).map { (acceptsOldCodes && validHashes.contains($0)) || (acceptsProductKeys && $0 == KeychainHelper.get(.productKeyHash)) } == true
     }
 
     /// Saves the activation for a product key that ProductKeys has checked and redeemed online.
@@ -132,7 +141,7 @@ enum AccessCodeManager {
     /// Activates from a saved code hash (restored from your Notch Apple account). Only hashes of real codes work.
     @discardableResult
     static func activate(hash: String, mask: String) -> Bool {
-        guard validHashes.contains(hash) || hash == KeychainHelper.get(.productKeyHash) else { return false }
+        guard (acceptsOldCodes && validHashes.contains(hash)) || (acceptsProductKeys && hash == KeychainHelper.get(.productKeyHash)) else { return false }
         return KeychainHelper.set(hash, for: .activatedCodeHash)
             && KeychainHelper.set(mask, for: .activatedCodeMask)
             && KeychainHelper.set("true", for: .activated)
@@ -180,6 +189,7 @@ final class LicenseState: ObservableObject {
     /// Checks a website product key online, redeems it for this Mac and unlocks Pro.
     func activate(productKey code: String) async throws {
         let clean = AccessCodeManager.sanitize(code)
+        guard AccessCodeManager.acceptsProductKeys else { throw ProductKeys.KeyError.retired }
         let hash = try await ProductKeys.redeem(clean)
         guard AccessCodeManager.activate(productKeyHash: hash, sanitized: clean) else { throw ProductKeys.KeyError.invalid }
         isActivated = true

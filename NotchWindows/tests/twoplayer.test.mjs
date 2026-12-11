@@ -252,6 +252,22 @@ test('Rock Paper Scissors: commit then reveal, a changed pick is refused, first 
   assert.deepEqual(s.rps.score, [2, 0]);
 });
 
+test('Rock Paper Scissors: a match of many ties keeps going past game 11 (audit B-001)', () => {
+  const h = 'a'.repeat(64);
+  assert.ok(P.parse({ g: 'rps', op: 'commit', gid: 'g', r: 0, n: 11, h }), 'game 12 of a long match is understood');
+  assert.ok(P.parse({ g: 'rps', op: 'reveal', gid: 'g', r: 0, n: 11, a: 1, s: 'x' }));
+  assert.equal(P.parse({ g: 'rps', op: 'commit', gid: 'g', r: 0, n: 1001, h }), null, 'still bounded');
+  let s = started('rps');
+  for (let game = 0; game < 14; game++) {                         // every game ties, so nobody ever reaches two wins
+    s = send(s, P.commitMsg(s, 1, 'sa' + game), a);
+    s = send(s, P.commitMsg(s, 1, 'sb' + game), b);
+    s = send(s, P.revealMsg(s, 1, 'sa' + game), a);
+    s = send(s, P.revealMsg(s, 1, 'sb' + game), b);
+    assert.equal(s.rps.n, game + 1, `game ${game + 1} was scored`);
+  }
+  assert.equal(s.status, 'playing');
+});
+
 test('Rock Paper Scissors: every pairing is scored right', () => {
   // rock(0) < paper(1) < scissors(2) < rock
   const results = { '0,1': 1, '1,2': 1, '2,0': 1, '1,0': 0, '2,1': 0, '0,2': 0 };
@@ -563,6 +579,16 @@ test('controllers: a pick is locked once made, and the opponent never sees it be
   const last = p.A.session.rps.last, ia = p.A.session.p1 === a ? 0 : 1;
   assert.equal(last[ia], 1);
   assert.equal(last[1 - ia], 0);
+});
+
+test('controllers: every Rock Paper Scissors pick gets a new salt, so an earlier reveal never shows a later pick (W-02)', () => {
+  const p = pair();
+  startGame(p, 'rps');
+  const seen = [], push = p.queue.push.bind(p.queue);
+  p.queue.push = (item) => { if (item.from === a && item.m.op === 'commit') seen.push(item.m.h); return push(item); };
+  for (let game = 0; game < 3; game++) { p.A.pick(1); p.B.pick(1); p.deliver(); }   // three draws: the same pick every time
+  assert.equal(seen.length, 3);
+  assert.equal(new Set(seen).size, 3, 'the same pick must not produce the same commit twice');
 });
 
 test('controllers: a full Battleship game plays itself with automatic answers and a clean reveal', () => {

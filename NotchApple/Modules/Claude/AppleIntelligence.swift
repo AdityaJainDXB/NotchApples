@@ -58,9 +58,9 @@ enum AppleIntelligence {
                         var options = GenerationOptions()
                         if let t = AIClient.temperature { options.temperature = min(t, 2) }
                         for try await snapshot in session.streamResponse(to: prompt, options: options) {
-                            let full = snapshot.content
-                            if full.hasPrefix(sent) { continuation.yield(String(full.dropFirst(sent.count))) } else { continuation.yield(full) }
-                            sent = full
+                            // Only the new tail is yielded (the chat appends each piece), so a rewritten snapshot never repeats the reply.
+                            let piece = StreamDeltaLogic.piece(sent: sent, full: snapshot.content)
+                            if !piece.isEmpty { continuation.yield(piece); sent += piece }
                         }
                         if sent.isEmpty { throw AIError.empty }
                         continuation.finish()

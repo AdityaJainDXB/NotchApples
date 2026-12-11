@@ -28,6 +28,8 @@ enum FeatureHub {
         let settings = SettingsManager.shared
         ThermalWatcher.shared.start()
         center.providers = [
+            // First, so nothing outranks it: the eye or red hand shown while a paired iPhone watches or controls this Mac.
+            { RemoteViewHub.shared.liveActivity },
             { ScreenRecorder.shared.liveActivity },
             { VoiceNotesModel.shared.liveActivity },
             { settings.meetingAlert && Entitlements.shared.canUse(.meetingAlert) ? MeetingWatcher.shared.liveActivity : nil },
@@ -203,7 +205,7 @@ enum FeatureHub {
                 AppDelegate.showNotch(tab: .claude)
                 // A link can come from any web page, and a question spends your AI allowance and can read the clipboard (/summarize).
                 if let q = query["q"], !q.isEmpty,
-                   URLHandler.confirm("Send this to your AI provider?", detail: "A link or app asked Notch Apple to send: \(q.prefix(300))") { ClaudeChatModel.shared.send(q) }
+                   URLHandler.confirm("Send this to your AI provider?", detail: "A link or app asked Notch Apple to send: \(q.prefix(1500))") { ClaudeChatModel.shared.send(q) }
             case "palette": CommandPalette.toggle()
             case "grab": TextGrab.shared.grab {}
             case "mic":
@@ -240,10 +242,11 @@ final class URLHandler: NSObject {
         let alert = NSAlert()
         alert.messageText = question
         alert.informativeText = detail
-        alert.addButton(withTitle: "Allow")
+        // Cancel is the first button, so it is the one Return picks: a page can't get an action through by a stray key press.
         alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Allow")
         NSApp.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertFirstButtonReturn
+        return alert.runModal() == .alertSecondButtonReturn
     }
     @objc func handle(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let string = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue, let url = URL(string: string) else { return }

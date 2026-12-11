@@ -25,11 +25,23 @@ hdiutil detach -quiet "$M"
 [ "${PREMIUM:-0}" -gt 0 ] || { echo "This DMG has no Ultimate modules (the private repository AdityaJainDXB/NotchApples-Premium was not fetched), so Convert, Smart Home and the others would be missing. Fix scripts/fetch-premium.sh access and rebuild."; exit 1; }
 [ -n "$KEY" ] || { echo "This DMG has no Firebase config, so account sign-in would be off. Put NotchApple/Resources/GoogleService-Info.plist back (it is git-ignored; git pull can delete it) and rebuild."; exit 1; }
 [ "$V" = "$VERSION" ] && [[ "$ARCHS" == *x86_64* && "$ARCHS" == *arm64* ]] || { echo "Bad DMG: $V $ARCHS"; exit 1; }
+# The README's Mac download button names the version (the Windows one links to the newest Windows build, so it names none).
+sed -i '' -E "s/(Download for Mac<br>\(\.dmg\) · )[0-9]+\.[0-9]+\.[0-9]+/\1$VERSION/" README.md
+grep -q "(.dmg) · $VERSION</b>" README.md || { echo "README.md: the Mac download button does not show $VERSION"; exit 1; }
+# Sign the DMG for the in-app updater (docs/UPDATE_SIGNING.md). A release without a .sig would install for anyone who can
+# publish an asset, so this stops before anything is pushed or published when the key is missing or the signature does not verify.
+if [ -z "${UPDATE_SIGNING_KEY:-}" ] && [ -f private/update-signing-key.b64 ]; then UPDATE_SIGNING_KEY=$(cat private/update-signing-key.b64); fi
+[ -n "${UPDATE_SIGNING_KEY:-}" ] || { echo "No update signing key: set UPDATE_SIGNING_KEY or put private/update-signing-key.b64 in place (see docs/UPDATE_SIGNING.md). Not publishing an unsigned release."; exit 1; }
+export UPDATE_SIGNING_KEY
+swift scripts/sign-update.swift sign "$DMG" "$VERSION" >/dev/null || { echo "Signing $DMG failed."; exit 1; }
+swift scripts/sign-update.swift verify "$DMG" "$VERSION" >/dev/null || { echo "The signature on $DMG does not verify."; exit 1; }
+unset UPDATE_SIGNING_KEY
+[ -f "$DMG.sig" ] || { echo "No $DMG.sig after signing."; exit 1; }
 git add -A -- . ':!Casks'
 # Nothing to commit is fine (the work may already be committed); the script used to stop here.
 git diff --cached --quiet || git commit -q -m "$MSG"
 git push -q origin main
-gh release create "v$VERSION" "$DMG" --latest --title "Notch Apple $VERSION · $TITLE" --notes-file "$NOTES"
+gh release create "v$VERSION" "$DMG" "$DMG.sig" --latest --title "Notch Apple $VERSION · $TITLE" --notes-file "$NOTES"
 # Redeploy the website now, so its latest.json (what the Mac app's update check reads) offers this version straight away.
 # The Windows entry in it picks the newest Windows build that exists, so the Mac update never waits for the Windows one.
 gh workflow run pages.yml --ref main || echo "WARNING: could not start the website deploy; run: gh workflow run pages.yml --ref main"

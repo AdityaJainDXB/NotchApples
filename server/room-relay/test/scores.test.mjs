@@ -140,5 +140,11 @@ await test('one address is rate limited, and nothing stored holds an address or 
   assert.ok(!dump.includes('7.7.7.7') && !dump.includes('6.6.6.6') && !dump.includes('device-'));
 });
 
+await test('a score body without content-length that is too long is refused while it is read (W-18)', async () => {
+  const big = new ReadableStream({ start(c) { for (let i = 0; i < 4; i++) c.enqueue(new TextEncoder().encode('x'.repeat(600))); c.close(); } });
+  const res = await S.routeScores(new Request('https://relay.test/s/score', { method: 'POST', headers: { 'cf-connecting-ip': '7.7.7.7' }, body: big, duplex: 'half' }), env);
+  assert.equal(res.status, 413);
+});
+
 Date.now = realNow;
 console.log(`\n${passed} leaderboard tests passed`);

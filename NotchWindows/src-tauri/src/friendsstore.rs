@@ -77,7 +77,7 @@ pub fn friends_files_clear(app: AppHandle) -> Result<(), String> {
 /// spaces, and not a device name such as CON. Nothing here is ever run or opened: the page only shows the file in Explorer.
 pub fn safe_name(raw: &str) -> String {
     let last = raw.rsplit(|c| c == '/' || c == '\\').find(|p| !p.is_empty()).unwrap_or("");
-    let mut s: String = last.chars().filter(|c| !c.is_control() && !"<>:\"|?*".contains(*c)).collect();
+    let mut s: String = last.chars().filter(|c| !c.is_control() && !"<>:\"|?*".contains(*c) && !matches!(*c, '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')).collect();
     s = s.trim().trim_end_matches(['.', ' ']).to_string();
     let stem = s.split('.').next().unwrap_or("").to_ascii_uppercase();
     let reserved = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL") || ((stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit());
