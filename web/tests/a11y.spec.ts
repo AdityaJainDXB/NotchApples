@@ -6,10 +6,19 @@ async function load(page: Page) {
   await page.goto('/index.html');
 }
 
-const pauseTour = (page: Page) => page.locator('#demoPause').click();
+// The auto tour opens the demo notch 1.6 s after load, so on a slow machine it can open before the test pauses it. Pausing does
+// not close it, so also close it (Escape stops the tour too) and wait until the panel is really hidden (closing is a transition):
+// every test then starts from a closed notch.
+const pauseTour = async (page: Page) => {
+  await page.locator('#demoPause').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#notch')).not.toHaveClass(/open/);
+  await page.waitForFunction(() => !document.querySelector('#notchPanel')!.checkVisibility({ visibilityProperty: true }));
+};
 
 test('closed states are out of the keyboard order', async ({ page }) => {
   await load(page);
+  await pauseTour(page);
   for (const sel of ['#toTop', '#lb', '#pmenu', '#mobileMenu', '#notchPanel']) {
     const r = await page.evaluate((s) => {
       const c = document.querySelector(s)!;
