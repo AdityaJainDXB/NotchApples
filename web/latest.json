@@ -1,18 +1,18 @@
 {
-  "version": "2.2.87",
-  "title": "Notch Apple 2.2.87 · Friends key and Windows fixes",
-  "notes": "## Notch Apple 2.2.87\n\n- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key\n",
-  "published": "2026-12-06T11:24:05Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.87/NotchApple-2.2.87.dmg",
-  "dmgSize": 37147993,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.87",
+  "version": "2.2.89",
+  "title": "Notch Apple 2.2.89 · Notch Apple 2.2.89: follow-up fixes",
+  "notes": "## Notch Apple 2.2.89\n\n- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours\n- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line\n- Fixed: when an update cannot be installed, the notification saying so now actually appears\n- Changed: notchapple://grab and notchapple://markup now ask before they read the screen; note and to-do links keep at most 500 characters\n- Changed: the iPhone companion server accepts at most 32 connections at once\n",
+  "published": "2026-12-11T16:29:49Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.89/NotchApple-2.2.89.dmg",
+  "dmgSize": 37282398,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.89",
   "stars": 4,
   "windows": {
-    "version": "2.2.87",
-    "notes": "## Notch Apple for Windows 2.2.87 (BETA)\n\n- Fixed: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)\n",
-    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.87/Notch.apple_2.2.87_x64-setup.exe",
-    "sha256": "3c0c98af651a17a8574c93070d81469fd98707151c953f8250bed5f1679d08ab",
-    "size": 11278996,
-    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.87"
+    "version": "2.2.89",
+    "notes": "",
+    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.89/Notch.apple_2.2.89_x64-setup.exe",
+    "sha256": "086419eb2fd2951706d28dfec1c3fd08f5ff22df00625de50b6f73da3a46b0ec",
+    "size": 11279465,
+    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.89"
   }
 }

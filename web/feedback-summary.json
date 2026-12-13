@@ -1,1 +1,30 @@
-{ "updated": "", "responses": 0, "themes": [] }
+{
+  "updated": "2026-12-13",
+  "responses": 5,
+  "themes": [
+    {
+      "title": "Do It is unreliable",
+      "kind": "problem",
+      "count": 2,
+      "note": "It can be finicky, skip a question instead of answering it, or fail to finish the task."
+    },
+    {
+      "title": "Uses a lot of memory and CPU",
+      "kind": "problem",
+      "count": 1,
+      "note": "Asks for the app to feel more native and use less memory and processor."
+    },
+    {
+      "title": "A smaller opened notch",
+      "kind": "idea",
+      "count": 1,
+      "note": "Would like the open notch to be smaller, more like a Dynamic Island."
+    },
+    {
+      "title": "People like the app",
+      "kind": "praise",
+      "count": 2,
+      "note": "Short notes saying it is a nice app."
+    }
+  ]
+}

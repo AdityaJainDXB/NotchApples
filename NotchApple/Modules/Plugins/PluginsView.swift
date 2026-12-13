@@ -169,11 +169,9 @@ final class PluginHost: ObservableObject {
         }
         pipe.fileHandleForReading.readabilityHandler = nil
         // The exit can be seen before the last bytes were read: take what is still in the pipe without waiting for it to close.
-        let fd = pipe.fileHandleForReading.fileDescriptor
-        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
-        var buf = [UInt8](repeating: 0, count: 8192)
-        while true { let n = read(fd, &buf, buf.count); if n <= 0 { break }; output.append(Data(buf[0..<n])) }
-        return (p.terminationStatus == 0, String(decoding: output.data.prefix(20_000), as: UTF8.self))
+        PluginPipe.drain(fd: pipe.fileHandleForReading.fileDescriptor, limit: 40_000) { output.append($0) }
+        // Even SIGKILL can't end a process stuck in the system, and asking a running one for its status crashes the app.
+        return (!p.isRunning && p.terminationStatus == 0, String(decoding: output.data.prefix(20_000), as: UTF8.self))
     }
 
     /// Collects a plugin's output as it arrives, from the reading thread.

@@ -4,6 +4,11 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.90 · 13 December 2026 · Plugin fixes
+
+- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing
+- Fixed: a plugin that cannot be stopped no longer closes the app
+
 ### Mac 2.2.89 · Windows 2.2.89 BETA · 11 December 2026 · Follow-up fixes
 
 - Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours

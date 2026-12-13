@@ -103,4 +103,19 @@ final class PluginPinningTests: XCTestCase {
             XCTAssertTrue(PluginPinning.fileMatches(content, sha256: entry["sha256"]), "\(file) doesn't match the signed hash")
         }
     }
+
+    func testDrainStopsAtTheLimitWhenTheWriterNeverStops() {
+        // A full pipe that is still open, like a background child's: the drain must take no more than the limit and return.
+        var ends: [Int32] = [0, 0]
+        XCTAssertEqual(pipe(&ends), 0)
+        defer { close(ends[0]); close(ends[1]) }
+        let bytes = [UInt8](repeating: 97, count: 30_000)
+        XCTAssertEqual(write(ends[1], bytes, bytes.count), bytes.count)
+        var taken = 0
+        PluginPipe.drain(fd: ends[0], limit: 8_000) { taken += $0.count }
+        XCTAssertTrue(taken >= 8_000 && taken < 16_384, "took \(taken)")
+        var rest = 0
+        PluginPipe.drain(fd: ends[0], limit: 100_000) { rest += $0.count }
+        XCTAssertEqual(taken + rest, bytes.count, "an empty pipe that stays open ends the drain")
+    }
 }

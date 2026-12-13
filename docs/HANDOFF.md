@@ -2,6 +2,17 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 13 December 2026 weekly routine (2.2.90)
+
+2.2.88 and 2.2.89 ARE released (Mac and Windows); older text below that calls 2.2.88 "not released" is out of date. 2.2.90 is Mac only (Windows stays 2.2.89): two plugin fixes. Open:
+
+- **Owner:** run `cd server/license-worker && npx wrangler deploy` (and deploy `server/room-relay`) for the changes made since 2.2.87; the routine never deploys.
+- **#141 (key emails):** still the mail provider setup; nothing in the app can fix it.
+- **#146 (Do It closes the browser):** likely, not proven: Do It's `pressKey` (private repo, `DoItAgent.swift`) sends any shortcut, including cmd+q and cmd+w, with no confirmation unless "confirm every step" is on. Blocking them edits a protected module, so it needs the owner's approval. Also see #153.
+- **MEDIUM, not fixed:** the worker's free promo claim stays "used" if key issue then fails (`worker.js` near line 967); `.github/workflows/license-guard.yml` "Tell the owner" never runs (`hashFiles` cannot read /tmp), and a new-branch push would fail its diff; the Windows updater reads a chunked download whole before its 400 MB check (`net.rs`).
+- **LOW:** admin promo list shows a `claiming:` value as a key id; mapped IPv4 addresses are grouped whole; `issue-key-email.sh` sends the admin token to whatever https address `web/api.json` names and shows it in `ps`; Recent screenshots is stopped for all views when one closes.
+- Dependabot alerts are disabled on the repository. PR #139 (old docs) is still open. The win-v2.2.89 release has no notes text.
+
 ## 2.2.89: follow-up fixes (11 December 2026, Mac and Windows)
 
 - A second audit of 2.2.88 found a bug in my own fix: the revoked-list replay check used the Mac's clock, so a Mac more than two days off would lose its key after 72 hours. Fixed, with the plugin output drain, the update notification, the worker fixes (IPv6 /64, Lost my key skips suspended keys, /promo claim read-back, game devices in their own record), grab and markup link confirms and a companion connection cap.

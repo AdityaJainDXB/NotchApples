@@ -62,3 +62,20 @@ enum PluginPinning {
     /// Where the signature for an index sits: the same address with ".sig" on the end.
     static func signatureURL(for index: URL) -> URL? { URL(string: index.absoluteString + ".sig") }
 }
+
+/// Reading a finished plugin's pipe. Here (not in the view) so the tests compile it.
+enum PluginPipe {
+    /// Takes what is already in the pipe without waiting for it to close, and stops after `limit` bytes: a background child
+    /// that keeps writing (`yes &`) would otherwise keep this loop, and one processor core, busy forever.
+    static func drain(fd: Int32, limit: Int, append: (Data) -> Void) {
+        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
+        var buf = [UInt8](repeating: 0, count: 8192)
+        var total = 0
+        while total < limit {
+            let n = read(fd, &buf, buf.count)
+            if n <= 0 { break }
+            total += n
+            append(Data(buf[0..<n]))
+        }
+    }
+}

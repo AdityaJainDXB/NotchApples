@@ -20,6 +20,10 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.90", date: "13 December 2026", headline: "Plugin fixes", items: [
+            "- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing",
+            "- Fixed: a plugin that cannot be stopped no longer closes the app"
+        ]),
         ReleaseNote(version: "2.2.89", date: "11 December 2026", headline: "Follow-up fixes", items: [
             "- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours",
             "- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line",

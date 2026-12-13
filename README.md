@@ -76,7 +76,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.89</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.90</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -150,6 +150,11 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.90 · 13 December 2026 · Plugin fixes
+
+- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing
+- Fixed: a plugin that cannot be stopped no longer closes the app
+
 ### Mac 2.2.89 · Windows 2.2.89 BETA · 11 December 2026 · Follow-up fixes
 
 - Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours
@@ -184,10 +189,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Windows: Changed: the self-test mode that unlocked every tab only exists in test builds
 - Windows: Changed: old access codes no longer unlock the app; email notchapples.support@gmail.com with your key and transaction ID to get a signed key
 
-### Mac 2.2.87 · Windows 2.2.87 BETA · 6 December 2026 · Friends key and Windows fixes
-
-- Fixed: a damaged Friends key no longer gets a different random key on every use, which silently broke signing and decrypting; it now uses one stable key
-- Windows: scripts, plugins and the Store app list no longer stall when a command prints a lot of text (the output is now read while it runs)
 
 ## Plugins
 

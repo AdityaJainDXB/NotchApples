@@ -123,6 +123,11 @@
   "a": "Moving other apps' windows is only possible through macOS Accessibility. Notch Apple uses it only to read and set window positions."
  },
  {
+   "q": "Can I make the opened notch smaller?",
+   "k": "size smaller bigger wider taller open panel dynamic island resize pinch width height",
+   "a": "With Pro or Ultimate, yes: Settings, then Notch, then Size. Drag the width and height sliders (the notch opens so you can see it live) or pinch on the open notch. It goes down to 620 by 360; the standard size is 740 by 420."
+ },
+ {
   "q": "How do I make it smaller or turn modules off?",
   "k": "smaller lighter modules disable turn off tabs hide feature clutter",
   "a": "Turn off modules you don't need in Settings, then Modules. Older, smaller builds are also listed in the project README."
