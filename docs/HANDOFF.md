@@ -4,7 +4,7 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 
 ## 13 December 2026 weekly routine (2.2.90)
 
-2.2.88 and 2.2.89 ARE released (Mac and Windows); older text below that calls 2.2.88 "not released" is out of date. 2.2.90 is Mac only (Windows stays 2.2.89): two plugin fixes. Open:
+2.2.88 and 2.2.89 ARE released (Mac and Windows); older text below that calls 2.2.88 "not released" is out of date. 2.2.90 is released, Mac only (Windows stays 2.2.89): two plugin fixes. It is not installed on the owner's Mac. Open:
 
 - **Owner:** run `cd server/license-worker && npx wrangler deploy` (and deploy `server/room-relay`) for the changes made since 2.2.87; the routine never deploys.
 - **#141 (key emails):** still the mail provider setup; nothing in the app can fix it.

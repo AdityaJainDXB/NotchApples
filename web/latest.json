@@ -1,11 +1,11 @@
 {
-  "version": "2.2.89",
-  "title": "Notch Apple 2.2.89 · Notch Apple 2.2.89: follow-up fixes",
-  "notes": "## Notch Apple 2.2.89\n\n- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours\n- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line\n- Fixed: when an update cannot be installed, the notification saying so now actually appears\n- Changed: notchapple://grab and notchapple://markup now ask before they read the screen; note and to-do links keep at most 500 characters\n- Changed: the iPhone companion server accepts at most 32 connections at once\n",
-  "published": "2026-12-11T16:29:49Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.89/NotchApple-2.2.89.dmg",
-  "dmgSize": 37282398,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.89",
+  "version": "2.2.90",
+  "title": "Notch Apple 2.2.90 · Plugin fixes",
+  "notes": "## Notch Apple 2.2.90\n\n- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing\n- Fixed: a plugin that cannot be stopped no longer closes the app\n",
+  "published": "2026-12-13T08:49:32Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.90/NotchApple-2.2.90.dmg",
+  "dmgSize": 37283285,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.90",
   "stars": 4,
   "windows": {
     "version": "2.2.89",
