@@ -9,7 +9,7 @@
   "stars": 4,
   "windows": {
     "version": "2.2.89",
-    "notes": "",
+    "notes": "## Notch Apple for Windows 2.2.89 (BETA)\n\n- Fixed: copying a very large image from the clipboard history is refused instead of using all memory\n- Changed: the same server-side fixes as the Mac apply (turned-off keys, free promo codes, IPv6 lock-outs)\n",
     "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.89/Notch.apple_2.2.89_x64-setup.exe",
     "sha256": "086419eb2fd2951706d28dfec1c3fd08f5ff22df00625de50b6f73da3a46b0ec",
     "size": 11279465,
