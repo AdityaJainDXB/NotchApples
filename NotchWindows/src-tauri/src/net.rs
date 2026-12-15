@@ -157,9 +157,14 @@ pub async fn download(url: &str, path: &std::path::Path) -> Result<u64, String> 
     if res.content_length().is_some_and(|n| n > DOWNLOAD_MAX) {
         return Err("That download is far larger than a Notch Apple installer, so it was not taken.".into());
     }
-    let bytes = res.bytes().await.map_err(describe)?;
-    if bytes.len() as u64 > DOWNLOAD_MAX {
-        return Err("That download is far larger than a Notch Apple installer, so it was not taken.".into());
+    // Read piece by piece so a chunked answer with no length stops at the cap instead of filling memory.
+    let mut res = res;
+    let mut bytes: Vec<u8> = Vec::new();
+    while let Some(chunk) = res.chunk().await.map_err(describe)? {
+        if bytes.len() as u64 + chunk.len() as u64 > DOWNLOAD_MAX {
+            return Err("That download is far larger than a Notch Apple installer, so it was not taken.".into());
+        }
+        bytes.extend_from_slice(&chunk);
     }
     std::fs::write(path, &bytes).map_err(|e| e.to_string())?;
     Ok(bytes.len() as u64)
