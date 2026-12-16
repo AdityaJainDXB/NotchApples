@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please do not open a public issue for a security problem. Email **notchapples.support@gmail.com** with:
+Please do not open a public issue for a security problem. Either use GitHub's private form ([report a vulnerability](https://github.com/AdityaJainDXB/NotchApples/security/advisories/new)) or email **notchapples.support@gmail.com**. Include:
 
 - what you found and where (app version, macOS or Windows version, the file or screen involved),
 - the steps to reproduce it,
@@ -26,7 +26,7 @@ Only the newest release is supported. Mac and Windows share one version number; 
 
 ## What the repository already does
 
-- Secret scanning and push protection are enabled on GitHub.
+- Secret scanning, push protection, Dependabot alerts and security updates, and private vulnerability reporting are enabled on GitHub.
 - Update downloads are signed; see `docs/PROTECTING_PAID_FEATURES.md` and `docs/HANDOFF.md` for the current state of signature enforcement.
 - `.github/dependabot.yml` keeps GitHub Actions, npm, Cargo and Swift package versions current.
 - Secrets, signing keys and Firebase client config are kept out of git (see `.gitignore`).
