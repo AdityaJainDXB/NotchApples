@@ -21,28 +21,28 @@ tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sysinfo = "0.33"
-walkdir = "2"
+sysinfo = "0.40"
+walkdir = "3"
 any_ascii = "0.3"
-base64 = "0.22"
-xcap = "0.9"
+base64 = "0.23"
+xcap = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 arboard = { version = "3", default-features = false, features = ["image-data"] }
 # Every web request goes through Rust, so no site can block the app with CORS.
 # native-tls uses Windows' own SChannel: nothing extra to build.
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "charset", "http2", "system-proxy", "gzip", "json"] }
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["time"] }
 # PairDrop: serverless file sharing and chat on the local network (tested on its own and against the Mac app).
 pairdrop-core = { path = "pairdrop-core" }
 # The Bambu Lab tab: MQTT over TLS to the printer on the LAN. the printer signs its own certificate, so the connection pins the one it showed the first time (see bambu.rs).
-rumqttc = { version = "0.24", default-features = false, features = ["use-rustls"] }
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-future = "0.3"
+windows-future = "0.101"
 # Notification peek reads Windows' own notification list (read-only). Bundled SQLite: nothing extra to install.
-rusqlite = { version = "0.32", features = ["bundled"] }
-windows = { version = "0.62", features = [
+rusqlite = { version = "0.44", features = ["bundled"] }
+windows = { version = "0.101", features = [
     "Data_Pdf",
     "Foundation",
     "Graphics_Imaging",
