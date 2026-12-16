@@ -2,6 +2,10 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 16 December 2026: ECC harness audit fixes
+
+Ran the ECC harness audit (`ecc@ecc` 2.2.3, `harness-audit.js repo`): 25/39 before. Added, uncommitted: `SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/dependabot.yml` (version updates for Actions, npm, Cargo and Swift packages), `.claude/settings.json` (registers the existing `guard-bash.sh` hook for everyone), `.claude/memory.md`, `evals/README.md` (an index of the existing test suites, not new tests) and secret patterns in `.gitignore`. Open for the owner: Dependabot security alerts are still disabled in the repository settings (`dependabot.yml` does not turn them on); `SECURITY.md` tells people to email the support address, so check GitHub's private vulnerability reporting if you want that route too; there are still no NotchAI eval fixtures.
+
 ## 16 December 2026: link to EdgeSlide
 
 The README now links to the owner's other app, EdgeSlide (https://adityajaindxb.github.io/EdgeSlide/), in the nav row and in a short "Get another software" section. EdgeSlide is a separate product with its own Whop business, licence worker and signing key; nothing is shared with Notch Apple. Open: the link is README-only; adding it to `web/` needs a deploy and the site gate, so it was left for the owner to decide.

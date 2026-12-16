@@ -67,3 +67,15 @@ ruvector.db
 
 # Local brag videos and their working files (large; never committed)
 BRAG NOV26/
+
+# Secrets and signing material: never committed (checked by the ECC harness audit)
+.env
+.env.*
+!.env.example
+.dev.vars
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+serviceAccount*.json

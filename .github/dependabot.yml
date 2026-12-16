@@ -1,0 +1,61 @@
+# Version updates only. Dependabot security alerts are a separate repository setting (Settings > Code security).
+# Updates are grouped weekly so the owner gets one pull request per ecosystem, not one per package.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /server/license-worker
+    schedule:
+      interval: weekly
+    groups:
+      license-worker:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /server/room-relay
+    schedule:
+      interval: weekly
+    groups:
+      room-relay:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /NotchWindows/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      windows-app:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /NotchWindows/src-tauri/pairdrop-core
+    schedule:
+      interval: weekly
+    groups:
+      pairdrop-core:
+        patterns: ["*"]
+
+  - package-ecosystem: swift
+    directory: /Packages/NotchKit
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: swift
+    directory: /Packages/FoldCore
+    schedule:
+      interval: weekly
