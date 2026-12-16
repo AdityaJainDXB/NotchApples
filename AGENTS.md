@@ -6,6 +6,7 @@ Before doing anything in this repo, `git fetch` and read these on the latest `ma
 
 - `docs/HANDOFF.md`: the main handoff (what is released, what is waiting, what the owner asked for).
 - `docs/NOTCHAI_ROADMAP.md`, the section "Handoff: what remains": the NotchAI handoff and backlog.
+- `.claude/memory.md`: durable notes on what is easy to get wrong here; `evals/README.md`: where every test suite lives and how to run it.
 
 Treat their open items as work to do or to report on, and update both before you finish.
 
@@ -57,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 16 Dec 2026: ECC harness audit fixes (25/39 to 39/39): added SECURITY.md, PR template, dependabot.yml, .claude/settings.json (guard-bash hook for all sessions), .claude/memory.md, evals/README.md (an index of existing tests) and secret patterns in .gitignore; no app code changed, so no version bump or release. Open: Dependabot security alerts and GitHub private vulnerability reporting are repository settings, not turned on; no NotchAI eval fixtures yet.
 - 16 Dec 2026: README: added a "Get another software" link (nav row and a short section) to the new EdgeSlide site, https://adityajaindxb.github.io/EdgeSlide/. Open: web/ not touched, so no site deploy; the link is not on the website itself yet.
 - 13 Dec 2026: released Mac 2.2.90 (.dmg, .sig, .ipa; Windows stays 2.2.89), pruned v2.2.71 and win-v2.2.76, website refreshed. Open: 2.2.90 not installed on the owner's Mac; worker and relay deploy; the MEDIUM items in docs/HANDOFF.md.
 - 13 Dec 2026: weekly routine, 2.2.90: a plugin's leftover output writer no longer spins a core and an unstoppable plugin no longer crashes the app (test added, 962 Mac tests pass); FAQ entry for the notch size; feedback digest (#155, #153, #154); site test fix from PR 152 merged. Open: worker and relay NOT deployed; promo claim can stick after a failed key issue, license-guard never opens its issue, Windows updater does not cap chunked downloads (all MEDIUM); Do It can send cmd+q or cmd+w (likely cause of #146, needs the owner's approval to change).
