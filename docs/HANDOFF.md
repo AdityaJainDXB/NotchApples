@@ -2,6 +2,10 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 16 December 2026: link to EdgeSlide
+
+The README now links to the owner's other app, EdgeSlide (https://adityajaindxb.github.io/EdgeSlide/), in the nav row and in a short "Get another software" section. EdgeSlide is a separate product with its own Whop business, licence worker and signing key; nothing is shared with Notch Apple. Open: the link is README-only; adding it to `web/` needs a deploy and the site gate, so it was left for the owner to decide.
+
 ## 13 December 2026 weekly routine (2.2.90)
 
 2.2.88 and 2.2.89 ARE released (Mac and Windows); older text below that calls 2.2.88 "not released" is out of date. 2.2.90 is released, Mac only (Windows stays 2.2.89): two plugin fixes. It is not installed on the owner's Mac. Open:
