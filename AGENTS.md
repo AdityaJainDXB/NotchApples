@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 16 Dec 2026: SECURITY.md now offers GitHub's private vulnerability report form as well as the support email; Dependabot alerts, security updates and private vulnerability reporting were switched on in the repository settings. Open: nothing from the ECC audit; no NotchAI eval fixtures yet.
 - 16 Dec 2026: ECC harness audit fixes (25/39 to 39/39): added SECURITY.md, PR template, dependabot.yml, .claude/settings.json (guard-bash hook for all sessions), .claude/memory.md, evals/README.md (an index of existing tests) and secret patterns in .gitignore; no app code changed, so no version bump or release. Open: Dependabot security alerts and GitHub private vulnerability reporting are repository settings, not turned on; no NotchAI eval fixtures yet.
 - 16 Dec 2026: README: added a "Get another software" link (nav row and a short section) to the new EdgeSlide site, https://adityajaindxb.github.io/EdgeSlide/. Open: web/ not touched, so no site deploy; the link is not on the website itself yet.
 - 13 Dec 2026: released Mac 2.2.90 (.dmg, .sig, .ipa; Windows stays 2.2.89), pruned v2.2.71 and win-v2.2.76, website refreshed. Open: 2.2.90 not installed on the owner's Mac; worker and relay deploy; the MEDIUM items in docs/HANDOFF.md.
