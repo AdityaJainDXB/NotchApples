@@ -28,6 +28,7 @@ Free to start, source-available, with free AI or fully local AI on your Mac. Plu
   &nbsp;·&nbsp; <a href="#whats-new"><b>✨ What's new</b></a>
   &nbsp;·&nbsp; <a href="#pro-and-ultimate"><b>🔑 Pro and Ultimate</b></a>
   &nbsp;·&nbsp; <a href="#donate-"><b>💜 Donate</b></a>
+  &nbsp;·&nbsp; <a href="https://adityajaindxb.github.io/EdgeSlide/"><b>🧩 Get another software</b></a>
 </p>
 
 <p align="center">
@@ -290,6 +291,10 @@ Notch Apple is free and made by four high school developers. Donating is **compl
 (The Ethereum address also receives USDC on Ethereum, and the Solana address USDC on Solana, if you prefer a stable coin.)
 
 Every bit helps and is hugely appreciated. Want more too? [Pro is $5 and Ultimate $15](https://adityajaindxb.github.io/NotchApples/pro.html), each paid once. Donated already? Ask for a free Ultimate key.
+
+## Get another software 🧩
+
+**[EdgeSlide](https://adityajaindxb.github.io/EdgeSlide/)** is another Mac app from the same maker: hold a key and slide along the edge of your trackpad to change the volume, brightness, the app you're in, or scrub a video, and build your own trackpad gestures. Free, with a $5 one-time Pro.
 
 ## License
 
