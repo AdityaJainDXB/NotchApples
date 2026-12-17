@@ -1,6 +1,19 @@
-# Handoff (updated 11 December 2026)
+# Handoff (updated 17 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 17 December 2026: 2.2.91 (Mac and Windows)
+
+2.2.91 is released on both platforms (PR #164, plus the private repository's PR #2). It closes #153, #154 and #155, and takes in Dependabot #158 to #161 and the Claude Code workflows (#163). Sections below about open PRs and missing releases are history.
+
+- **#154:** Claude transcripts are read incrementally (`ClaudeTranscript` in `ClaudeUsageLogic.swift`, used by the private `ClaudeUsageView.swift`). First scan of 1.9 GB: peak memory 514 MB to 35 MB.
+- **#146, #135, #142:** closed at the owner's request with a note to reopen. Their fixes are in #164, #137 (2.2.82) and 2.2.86; no reporter has confirmed them, and #135 was never reproduced.
+- **Also merged:** Dependabot #165 (cookie) and #166 (rustls), lock file only, after the release.
+- **#141:** still the mail provider setup (owner).
+- **Not tried on real hardware or live services:** Do It with an AI model; the memory saved by releasing a closed browser page; media controls, Bambu printer and UI Automation after the Windows library updates.
+- **Actions updates (#160)** were merged after the release, so the next release is their first run.
+- **Owner:** `cd server/license-worker && npx wrangler deploy` (now includes the promo claim fix) and deploy `server/room-relay`; install 2.2.91.
+- `teleprompter-2` has nothing that is not on main, and `teleprompter`'s files match main. Both branches are still there.
 
 ## 16 December 2026: ECC harness audit fixes
 
