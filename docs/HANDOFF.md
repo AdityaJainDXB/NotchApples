@@ -12,6 +12,8 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 - **#141:** still the mail provider setup (owner).
 - **Not tried on real hardware or live services:** Do It with an AI model; the memory saved by releasing a closed browser page; media controls, Bambu printer and UI Automation after the Windows library updates.
 - **Actions updates (#160)** were merged after the release, so the next release is their first run.
+- **Dependabot alerts (4, on `rustls-webpki` 0.102.8):** pinned by `rumqttc` 0.25.1, the newest there is. It uses that copy only for an error type (`tls.rs`); TLS checking goes through 0.103.15. Nothing to update until `rumqttc` moves; dismissing the alerts is the owner's call.
+- **Dependabot #167** (which replaced #160) is merged; no PRs were open on 17 December.
 - **Owner:** `cd server/license-worker && npx wrangler deploy` (now includes the promo claim fix) and deploy `server/room-relay`; install 2.2.91.
 - `teleprompter-2` has nothing that is not on main, and `teleprompter`'s files match main. Both branches are still there.
 

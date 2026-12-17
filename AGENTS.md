@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: handoff records the four rustls-webpki alerts (pinned by rumqttc 0.25.1, used only for an error type) and that no PRs are open. Open: #141, the worker and relay deploys, installing 2.2.91.
 - 17 Dec 2026: merged Dependabot #167, which replaced #160 (the two Claude workflows now use checkout 7; the other Actions updates were already in). Open: the Mac build, Windows build and weekly workflows have not run with the new versions.
 - 17 Dec 2026: the website now refreshes after a Mac release dispatched from main (it was skipped for 2.2.91), and the Claude review no longer runs, and fails, on Dependabot or fork pull requests. Open: neither change has been seen running yet.
 - 17 Dec 2026: released 2.2.91 on Mac and Windows (win-v2.2.91 marked pre-release), pruned v2.2.72 and win-v2.2.79, merged main back; handoff says #146, #135 and #142 are closed. Open: 2.2.91 not installed on the owner's Mac; worker and relay deploy; #141.
