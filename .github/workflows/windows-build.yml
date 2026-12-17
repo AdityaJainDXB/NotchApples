@@ -26,7 +26,7 @@ jobs:
         working-directory: NotchWindows/src-tauri
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The Ultimate modules are in a private repository, fetched with a read-only deploy key. An official build fails
       # rather than ship without them.
@@ -53,7 +53,7 @@ jobs:
         run: ./scripts/run-pairdrop-core-tests.sh
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
+        uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
           workspaces: NotchWindows/src-tauri
           # Tagged releases only read the cache. Saving a new ~600 MB copy on every release filled the 10 GB limit.
@@ -78,7 +78,7 @@ jobs:
         run: ls -R target/release/bundle || true
 
       - name: Upload installers
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: notch-apple-windows
           path: |
@@ -97,7 +97,7 @@ jobs:
 
       - name: Attach to the versioned release
         if: startsWith(github.ref, 'refs/tags/win-v')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           # Never become the repo's "latest" release: the Mac app looks for a
           # release with a .dmg, and a Windows one has none for it to install.
@@ -113,7 +113,7 @@ jobs:
       # this workflow. Assets with the same name are replaced each time.
       - name: Update the one-click "windows-latest" download
         if: startsWith(github.ref, 'refs/tags/win-v')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: windows-latest
           make_latest: false
