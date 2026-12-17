@@ -90,3 +90,37 @@ test('element lines are compact and the trim keeps menus, focus and the front wi
   assert.equal(P.trimElements(many).length, P.MAX_ELEMENTS);
   assert.ok(P.trimElements(many, 200, 300).length < 20, 'the character budget also caps the list');
 });
+
+test('a ticked radio button is a change, not "did NOT change"', () => {
+  const before = new Array(128 * 128).fill(100);
+  const after = [...before];
+  for (const i of [500, 501, 628, 629]) after[i] = 200;          // one small control
+  assert.ok(!P.screenChanged(before, after), 'far below the whole-screen threshold');
+  assert.equal(P.screenChange(before, after), 'slight');
+  assert.equal(P.screenChange(before, [...before]), 'none');
+  assert.equal(P.screenChange(before, before.map((v, i) => (i < 400 ? 200 : v))), 'clear');
+  const speck = [...before]; speck[0] = 200;
+  assert.equal(P.screenChange(before, speck), 'none', 'a single cell is noise');
+  assert.ok(P.isProgress('slight', 'click_element'));
+  assert.ok(!P.isProgress('slight', 'scroll'));
+  assert.ok(!P.isProgress('none', 'click'));
+  assert.match(P.outcomeNote('slight'), /zoom in to check/);
+});
+
+test('ticking and unticking the same box is noticed as a loop', () => {
+  const tick = { key: 'click#4 ', changed: true, slight: true };
+  assert.equal(P.hintLevel([tick]), 0);
+  assert.equal(P.hintLevel([tick, tick, tick]), 2);
+  const arrow = { key: 'key down', changed: true, slight: true };
+  assert.equal(P.hintLevel([arrow, arrow, arrow]), 0, 'arrowing through a list is not a loop');
+});
+
+test('closing or quitting is recognised, ordinary keys and menus are not', () => {
+  for (const key of ['ctrl+w', 'Ctrl+Shift+W', 'alt+f4', 'ctrl+f4', 'ctrl+q']) assert.ok(P.closesOrQuits({ action: 'key', key }), key);
+  for (const key of ['w', 'q', 'ctrl+c', 'return', 'alt+left', 'shift+w', 'f4']) assert.ok(!P.closesOrQuits({ action: 'key', key }), key);
+  assert.ok(P.closesOrQuits({ action: 'menu', path: ['File', 'Close window'] }));
+  assert.ok(P.closesOrQuits({ action: 'menu', path: ['File', 'Exit'] }));
+  assert.ok(P.closesOrQuits({ action: 'click_element', label: 'Close' }));
+  assert.ok(!P.closesOrQuits({ action: 'menu', path: ['File', 'Save…'] }));
+  assert.ok(!P.closesOrQuits({ action: 'click_element', label: 'Closed captions' }));
+});

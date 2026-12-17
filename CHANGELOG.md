@@ -4,6 +4,15 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.91 · Windows 2.2.91 BETA · 17 December 2026 · Lighter on memory, steadier Do It
+
+- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)
+- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour
+- Fixed: Do It now notices a ticked box or radio button and keeps the answers you give it, two causes of skipped questions (#153)
+- Changed: Do It asks before it closes a window or a tab or quits an app (#146)
+- Windows: Fixed: an update download that does not state its size now stops at 400 MB
+- Windows: Changed: the app is built on newer versions of its libraries (system readings, file search, media controls, file sharing, printer connection)
+
 ### Mac 2.2.90 · 13 December 2026 · Plugin fixes
 
 - Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing

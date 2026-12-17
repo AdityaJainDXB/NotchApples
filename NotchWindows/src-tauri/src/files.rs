@@ -92,7 +92,7 @@ pub fn search(query: &str, limit: usize) -> Vec<Hit> {
                     is_dir,
                     size: if is_dir { 0 } else { entry.metadata().map(|m| m.len()).unwrap_or(0) },
                     kind: if is_dir { "folder".into() } else { "file".into() },
-                    modified: modified(&entry.metadata().ok()),
+                    modified: modified(entry.metadata().ok().and_then(|m| m.modified().ok())),
                 },
             ));
 
@@ -107,10 +107,8 @@ pub fn search(query: &str, limit: usize) -> Vec<Hit> {
     scored.into_iter().take(limit).map(|(_, hit)| hit).collect()
 }
 
-pub fn modified(meta: &Option<std::fs::Metadata>) -> u64 {
-    meta.as_ref()
-        .and_then(|m| m.modified().ok())
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+pub fn modified(time: Option<std::time::SystemTime>) -> u64 {
+    time.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map(|d| d.as_secs())
         .unwrap_or(0)
 }
@@ -141,7 +139,7 @@ pub fn info(path: &str) -> Hit {
         is_dir,
         size: meta.as_ref().map(|m| m.len()).unwrap_or(0),
         kind: if is_dir { "folder".into() } else { "file".into() },
-        modified: modified(&meta),
+        modified: modified(meta.as_ref().and_then(|m| m.modified().ok())),
     }
 }
 

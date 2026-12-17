@@ -145,7 +145,7 @@ const DOWNLOAD_MAX: u64 = 400 * 1024 * 1024;
 /// Downloads `url` to `path`, returning the number of bytes written.
 pub async fn download(url: &str, path: &std::path::Path) -> Result<u64, String> {
     let url = allowed(url)?;
-    let res = client()
+    let mut res = client()
         .get(url)
         .timeout(Duration::from_secs(600))
         .send()
@@ -154,12 +154,17 @@ pub async fn download(url: &str, path: &std::path::Path) -> Result<u64, String> 
     if !res.status().is_success() {
         return Err(format!("Download failed ({}).", res.status().as_u16()));
     }
+    const TOO_BIG: &str = "That download is far larger than a Notch Apple installer, so it was not taken.";
     if res.content_length().is_some_and(|n| n > DOWNLOAD_MAX) {
-        return Err("That download is far larger than a Notch Apple installer, so it was not taken.".into());
+        return Err(TOO_BIG.into());
     }
-    let bytes = res.bytes().await.map_err(describe)?;
-    if bytes.len() as u64 > DOWNLOAD_MAX {
-        return Err("That download is far larger than a Notch Apple installer, so it was not taken.".into());
+    // Counted as it arrives: a chunked reply states no length, and reading it whole first would ignore the limit.
+    let mut bytes = Vec::new();
+    while let Some(chunk) = res.chunk().await.map_err(describe)? {
+        if (bytes.len() + chunk.len()) as u64 > DOWNLOAD_MAX {
+            return Err(TOO_BIG.into());
+        }
+        bytes.extend_from_slice(&chunk);
     }
     std::fs::write(path, &bytes).map_err(|e| e.to_string())?;
     Ok(bytes.len() as u64)

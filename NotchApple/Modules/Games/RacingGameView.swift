@@ -48,7 +48,7 @@ enum RacingGameControl {
         view.evaluateJavaScript("window.NotchRaceGame && window.NotchRaceGame.suspend && window.NotchRaceGame.suspend()")
         releaseTask?.cancel()
         releaseTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(3600))
+            try? await Task.sleep(for: .seconds(600))   // ten minutes to come back to a race; then its memory is freed (#154)
             guard !Task.isCancelled, web == nil else { return }
             kept?.loadHTMLString("", baseURL: nil)
             kept = nil

@@ -17,6 +17,8 @@ struct DoItStepOutcome: Equatable {
     var key: String
     /// Did the screenshot change visibly after the action?
     var changed: Bool
+    /// Only a very small part of it changed (see `DoItPolicy.ScreenChange.slight`).
+    var slight = false
 }
 
 /// One interactive element from the OS accessibility tree, ready for the prompt.
@@ -77,6 +79,62 @@ enum DoItPolicy {
 
     static func screenChanged(_ a: [UInt8], _ b: [UInt8]) -> Bool {
         changedFraction(a, b) > changeFraction
+    }
+
+    /// The signature grid is `signatureSide` x `signatureSide`: fine enough that one radio button covers a few cells.
+    static let signatureSide = 128
+    /// Fewer moved cells than this is treated as nothing at all.
+    static let slightCells = 2
+
+    /// How much the screen changed after a step. A ticked box, a chosen radio button or a few typed characters move far
+    /// fewer than `changeFraction` of the cells. Calling that "no change" made the agent think its answer had not
+    /// registered, so it tried something else and skipped the question.
+    enum ScreenChange: Equatable { case none, slight, clear }
+
+    static func screenChange(_ a: [UInt8], _ b: [UInt8]) -> ScreenChange {
+        let fraction = changedFraction(a, b)
+        if fraction > changeFraction { return .clear }
+        return fraction * Double(a.count) >= Double(slightCells) - 0.5 ? .slight : .none
+    }
+
+    /// Whether a step counts as progress. A small change only counts for actions that set something on screen.
+    static func isProgress(_ change: ScreenChange, action: String) -> Bool {
+        switch change {
+        case .clear: return true
+        case .none: return false
+        case .slight: return ["click", "double_click", "click_element", "set_value", "select", "type", "key", "draw", "drag"].contains(action)
+        }
+    }
+
+    /// What the "steps done so far" list says after a step.
+    static func outcomeNote(_ change: ScreenChange) -> String {
+        switch change {
+        case .clear: return "the screen changed"
+        case .slight: return "only a very small part of the screen changed (a tick, a selected option, typed text or just a cursor looks like this): zoom in to check before repeating it or moving on"
+        case .none: return "the screen did NOT change"
+        }
+    }
+
+    // MARK: Steps that throw work away
+
+    /// True for a step that would quit an app, close a window or tab, or end the session. Those wait for the user's OK even
+    /// when "confirm every step" is off: one wrong cmd+w or cmd+q loses a half-finished page (issue #146).
+    static func closesOrQuits(action: String, key: String = "", path: [String] = []) -> Bool {
+        switch action {
+        case "key":
+            let parts = key.lowercased().split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let name = parts.last else { return false }
+            let modifiers = parts.dropLast()
+            guard modifiers.contains(where: { ["cmd", "command", "meta"].contains($0) }) else { return false }
+            if name == "q" || name == "w" { return true }
+            return (name == "escape" || name == "esc") && modifiers.contains(where: { ["option", "alt", "opt"].contains($0) })
+        case "menu":
+            let item = (path.last ?? "").lowercased().replacingOccurrences(of: "…", with: "").trimmingCharacters(in: .whitespaces)
+            return ["quit", "force quit", "close", "exit", "log out", "sign out", "shut down", "restart"]
+                .contains { item == $0 || item.hasPrefix($0 + " ") }
+        default:
+            return false
+        }
     }
 
     // MARK: Settling (instead of a fixed wait)
@@ -141,7 +199,10 @@ enum DoItPolicy {
     static func hintLevel(_ outcomes: [DoItStepOutcome]) -> Int {
         let repeats = repeatRun(outcomes)
         let flat = noChangeRun(outcomes)
-        let effectiveRepeats = outcomes.last?.changed == false ? repeats : 0
+        // Clicking the same spot again and again with barely a change is a loop too (a box being ticked and unticked).
+        let last = outcomes.last
+        let barelyClicking = last?.slight == true && (last?.key.hasPrefix("click") == true || last?.key.hasPrefix("double_click") == true)
+        let effectiveRepeats = last?.changed == false || barelyClicking ? repeats : 0
         if flat >= 8 || effectiveRepeats >= repeatLimit + 3 { return 3 }
         if flat >= 5 || effectiveRepeats >= repeatLimit { return 2 }
         if flat >= 2 || effectiveRepeats >= 2 { return 1 }

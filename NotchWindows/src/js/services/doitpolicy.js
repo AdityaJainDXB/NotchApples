@@ -44,6 +44,47 @@ export function changedFraction(a, b) {
 
 export const screenChanged = (a, b) => changedFraction(a, b) > CHANGE_FRACTION;
 
+// How much the screen changed after a step: 'none', 'slight' or 'clear'. A ticked box, a chosen radio button or a few typed
+// characters move far fewer than CHANGE_FRACTION of the cells; calling that "no change" made the agent think its answer had
+// not registered, so it tried something else and skipped the question.
+export const SLIGHT_CELLS = 2;
+
+export function screenChange(a, b) {
+  const fraction = changedFraction(a, b);
+  if (fraction > CHANGE_FRACTION) return 'clear';
+  return fraction * a.length >= SLIGHT_CELLS - 0.5 ? 'slight' : 'none';
+}
+
+const SETTING_ACTIONS = ['click', 'double_click', 'click_element', 'set_value', 'select', 'type', 'key', 'draw', 'drag'];
+
+/// Whether a step counts as progress. A small change only counts for actions that set something on screen.
+export const isProgress = (change, action) => change === 'clear' || (change === 'slight' && SETTING_ACTIONS.includes(action));
+
+export const outcomeNote = (change) => ({
+  clear: 'the screen changed',
+  slight: 'only a very small part of the screen changed (a tick, a selected option, typed text or just a cursor looks like this): zoom in to check before repeating it or moving on',
+  none: 'the screen did NOT change',
+}[change]);
+
+// ---- steps that throw work away ---------------------------------------------------------------------------------
+
+/// True for a step that would quit an app, close a window or tab, or end the session. Those wait for the user's OK even
+/// when "confirm every step" is off: one wrong ctrl+w or alt+f4 loses a half-finished page (issue #146).
+export function closesOrQuits({ action, key = '', path = [], label = '' } = {}) {
+  if (action === 'key') {
+    const parts = String(key).toLowerCase().split('+').map((p) => p.trim()).filter(Boolean);
+    const name = parts.pop();
+    const ctrl = parts.some((m) => m === 'ctrl' || m === 'control');
+    const alt = parts.some((m) => m === 'alt' || m === 'option');
+    if (name === 'f4') return ctrl || alt;
+    return ctrl && (name === 'w' || name === 'q');
+  }
+  const word = action === 'menu' ? path[path.length - 1] : action === 'click_element' ? label : '';
+  const item = String(word || '').toLowerCase().replace(/…/g, '').trim();
+  return ['quit', 'force quit', 'close', 'exit', 'log out', 'sign out', 'shut down', 'restart']
+    .some((w) => item === w || item.startsWith(`${w} `));
+}
+
 // ---- settling (instead of a fixed wait) ----------------------------------------------------------------------------
 
 /// After an action the engine polls the screen signature every SETTLE_POLL_MS until it stops changing for
@@ -96,7 +137,10 @@ export function noChangeRun(outcomes) {
 export function hintLevel(outcomes) {
   const repeats = repeatRun(outcomes);
   const flat = noChangeRun(outcomes);
-  const effectiveRepeats = outcomes.length && !outcomes[outcomes.length - 1].changed ? repeats : 0;
+  // Clicking the same spot again and again with barely a change is a loop too (a box being ticked and unticked).
+  const last = outcomes[outcomes.length - 1];
+  const barelyClicking = !!last?.slight && /^(double_)?click/.test(last.key);
+  const effectiveRepeats = last && (!last.changed || barelyClicking) ? repeats : 0;
   if (flat >= 8 || effectiveRepeats >= REPEAT_LIMIT + 3) return 3;
   if (flat >= 5 || effectiveRepeats >= REPEAT_LIMIT) return 2;
   if (flat >= 2 || effectiveRepeats >= 2) return 1;

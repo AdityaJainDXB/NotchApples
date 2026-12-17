@@ -34,8 +34,8 @@ pub struct Monitor {
 impl Monitor {
     pub fn new() -> Self {
         Self {
-            system: System::new_all(),
-            networks: Networks::new_with_refreshed_list(),
+            system: System::new_all().expect("sysinfo supports this platform"),
+            networks: Networks::new_with_refreshed_list().expect("sysinfo supports this platform"),
             last_net: None,
         }
     }
@@ -56,25 +56,26 @@ impl Monitor {
                 .first()
                 .map(|c| c.brand().trim().to_string())
                 .unwrap_or_default(),
-            uptime_seconds: System::uptime(),
+            uptime_seconds: System::uptime().unwrap_or_default(),
             host_name: System::host_name().unwrap_or_default(),
             ..Default::default()
         };
 
         // Network: total bytes across real interfaces, turned into a per-second rate.
         let (mut down, mut up) = (0u64, 0u64);
-        let mut busiest = ("", 0u64);
+        let mut busiest = (String::new(), 0u64);
         for (name, data) in self.networks.iter() {
+            let name = name.to_string_lossy();
             if name.starts_with("lo") || name.contains("Loopback") {
                 continue;
             }
             down += data.total_received();
             up += data.total_transmitted();
             if data.total_received() > busiest.1 {
-                busiest = (name, data.total_received());
+                busiest = (name.into_owned(), data.total_received());
             }
         }
-        s.net_interface = busiest.0.to_string();
+        s.net_interface = busiest.0;
         let now = Instant::now();
         if let Some((last_down, last_up, at)) = self.last_net {
             let seconds = now.duration_since(at).as_secs_f64();
@@ -86,7 +87,8 @@ impl Monitor {
         self.last_net = Some((down, up, now));
 
         // Disk: the volume the OS is installed on.
-        let disks = Disks::new_with_refreshed_list();
+        let disks = Disks::new_with_refreshed_list().ok();
+        let disks = disks.as_ref().map(|d| &d[..]).unwrap_or_default();
         let root = if cfg!(windows) { "C:\\" } else { "/" };
         if let Some(d) = disks
             .iter()

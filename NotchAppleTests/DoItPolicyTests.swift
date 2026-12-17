@@ -98,4 +98,45 @@ final class DoItPolicyTests: XCTestCase {
         XCTAssertEqual(DoItPolicy.trimElements(many).count, DoItPolicy.maxElements)
         XCTAssertLessThan(DoItPolicy.trimElements(many, maxCount: 200, maxChars: 300).count, 20, "the character budget also caps the list")
     }
+
+    func testATickedRadioButtonIsAChangeNotNoChange() {
+        let before = [UInt8](repeating: 100, count: 128 * 128)
+        var after = before
+        for i in [500, 501, 628, 629] { after[i] = 200 }          // one small control
+        XCTAssertFalse(DoItPolicy.screenChanged(before, after), "far below the whole-screen threshold")
+        XCTAssertEqual(DoItPolicy.screenChange(before, after), .slight)
+        XCTAssertEqual(DoItPolicy.screenChange(before, before), .none)
+        var big = before
+        for i in 0..<400 { big[i] = 200 }
+        XCTAssertEqual(DoItPolicy.screenChange(before, big), .clear)
+        var speck = before
+        speck[0] = 200
+        XCTAssertEqual(DoItPolicy.screenChange(before, speck), .none, "a single cell is noise")
+        XCTAssertTrue(DoItPolicy.isProgress(.slight, action: "click_element"))
+        XCTAssertFalse(DoItPolicy.isProgress(.slight, action: "scroll"))
+        XCTAssertFalse(DoItPolicy.isProgress(.none, action: "click"))
+        XCTAssertTrue(DoItPolicy.outcomeNote(.slight).contains("zoom in to check"))
+    }
+
+    func testTickingAndUntickingTheSameBoxIsNoticedAsALoop() {
+        let tick = DoItStepOutcome(key: "click#4 ", changed: true, slight: true)
+        XCTAssertEqual(DoItPolicy.hintLevel([tick]), 0)
+        XCTAssertEqual(DoItPolicy.hintLevel([tick, tick, tick]), 2)
+        let arrow = DoItStepOutcome(key: "key down", changed: true, slight: true)
+        XCTAssertEqual(DoItPolicy.hintLevel([arrow, arrow, arrow]), 0, "arrowing through a list is not a loop")
+    }
+
+    func testClosingOrQuittingIsRecognised() {
+        for key in ["cmd+w", "cmd+q", "Cmd+Shift+W", "command+option+w", "cmd+option+escape", "ctrl+cmd+q"] {
+            XCTAssertTrue(DoItPolicy.closesOrQuits(action: "key", key: key), key)
+        }
+        for key in ["w", "q", "cmd+c", "return", "ctrl+w", "shift+w", "cmd+escape"] {
+            XCTAssertFalse(DoItPolicy.closesOrQuits(action: "key", key: key), key)
+        }
+        XCTAssertTrue(DoItPolicy.closesOrQuits(action: "menu", path: ["File", "Close Window"]))
+        XCTAssertTrue(DoItPolicy.closesOrQuits(action: "menu", path: ["Google Chrome", "Quit Google Chrome"]))
+        XCTAssertTrue(DoItPolicy.closesOrQuits(action: "menu", path: ["Apple", "Restart…"]))
+        XCTAssertFalse(DoItPolicy.closesOrQuits(action: "menu", path: ["File", "Save…"]))
+        XCTAssertFalse(DoItPolicy.closesOrQuits(action: "click"))
+    }
 }

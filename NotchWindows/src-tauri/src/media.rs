@@ -144,8 +144,8 @@ mod imp {
         let info = session.GetPlaybackInfo()?;
         let controls = info.Controls()?;
         let playing = info.PlaybackStatus()? == Status::Playing;
-        let title = props.Title()?.to_string();
-        let artist = props.Artist()?.to_string();
+        let title = props.Title()?.to_string_lossy();
+        let artist = props.Artist()?.to_string_lossy();
 
         // The art only changes with the track, so it's read once per track.
         let key = format!("{title}\u{1}{artist}");
@@ -155,14 +155,14 @@ mod imp {
         }
 
         let timeline = session.GetTimelineProperties()?;
-        let duration = (timeline.EndTime()?.Duration - timeline.StartTime()?.Duration) as f64 / TICKS;
-        let mut position = timeline.Position()?.Duration as f64 / TICKS;
+        let duration = (timeline.EndTime()?.duration - timeline.StartTime()?.duration) as f64 / TICKS;
+        let mut position = timeline.Position()?.duration as f64 / TICKS;
         // The position is only updated now and then; move it on by the time since.
         if playing {
             if let Ok(updated) = timeline.LastUpdatedTime() {
                 let now = now_ticks();
-                if updated.UniversalTime > 0 && now > updated.UniversalTime {
-                    position += (now - updated.UniversalTime) as f64 / TICKS;
+                if updated.universal_time > 0 && now > updated.universal_time {
+                    position += (now - updated.universal_time) as f64 / TICKS;
                 }
             }
         }
@@ -173,8 +173,8 @@ mod imp {
         Ok(Media {
             title,
             artist,
-            album: props.AlbumTitle()?.to_string(),
-            app: session.SourceAppUserModelId()?.to_string(),
+            album: props.AlbumTitle()?.to_string_lossy(),
+            app: session.SourceAppUserModelId()?.to_string_lossy(),
             playing,
             position: position.max(0.0).round(),
             duration: duration.max(0.0).round(),
@@ -194,7 +194,7 @@ mod imp {
         reader.LoadAsync(size)?.join()?;
         let mut bytes = vec![0u8; size as usize];
         reader.ReadBytes(&mut bytes)?;
-        let kind = stream.ContentType().map(|c| c.to_string()).unwrap_or_default();
+        let kind = stream.ContentType().map(|c| c.to_string_lossy()).unwrap_or_default();
         let mime = if kind.starts_with("image/") { kind } else { "image/png".into() };
         Ok(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
     }

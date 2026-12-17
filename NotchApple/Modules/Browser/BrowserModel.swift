@@ -3,8 +3,9 @@
 //  Notch Apple
 //
 //  A small web browser for the notch, built on WebKit (the same engine as
-//  Safari). One web view lives here so the page you were on is still there
-//  when you close and reopen the notch.
+//  Safari). The web view lives here so the page you were on is still there
+//  when you close and reopen the notch. After a quarter of an hour closed it
+//  is released, and rebuilt with its history when the tab is opened again.
 //
 
 import AppKit
@@ -55,7 +56,9 @@ final class BrowserModel: NSObject, ObservableObject {
     static let shared = BrowserModel()
     private static let lastURLKey = "browser.lastURL"
 
-    let webView: WKWebView
+    /// Made when first needed, and released again after the tab has been closed for a while.
+    var webView: WKWebView { view ?? makeWebView() }
+    private var view: WKWebView?
 
     @Published var addressText = ""
     /// True while the address field is being edited, so page changes don't overwrite what's typed.
@@ -71,12 +74,17 @@ final class BrowserModel: NSObject, ObservableObject {
     private var observations: [NSKeyValueObservation] = []
     private var restored = false
 
-    override init() {
+    /// A page left in a closed notch is let go after this long, so it stops holding memory (issue #154).
+    private static let parkAfter: Duration = .seconds(15 * 60)
+    private var parkTask: Task<Void, Never>?
+    /// The released page and its history, to bring back when the tab is opened again.
+    private var parked: Any?
+
+    private func makeWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.preferences.isElementFullscreenEnabled = true
-        webView = WKWebView(frame: .zero, configuration: configuration)
-        super.init()
+        let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
@@ -90,6 +98,8 @@ final class BrowserModel: NSObject, ObservableObject {
             webView.observe(\.title) { [weak self] v, _ in MainActor.assumeIsolated { self?.title = v.title ?? "" } },
             webView.observe(\.url) { [weak self] v, _ in MainActor.assumeIsolated { self?.urlChanged(v.url) } },
         ]
+        view = webView
+        return webView
     }
 
     // MARK: Addresses
@@ -124,8 +134,43 @@ final class BrowserModel: NSObject, ObservableObject {
         webView.load(URLRequest(url: url))
     }
 
+    // MARK: Giving memory back while closed
+
+    func shown() {
+        parkTask?.cancel(); parkTask = nil
+        guard let state = parked else { return }
+        parked = nil
+        webView.interactionState = state
+    }
+
+    /// The tab went away. Unload the page later, unless it is playing or using the camera or microphone.
+    func hidden() {
+        parkTask?.cancel()
+        parkTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.parkAfter)
+                guard !Task.isCancelled, let self else { return }
+                let playing = await self.webView.requestMediaPlaybackState() == .playing
+                let capturing = self.webView.cameraCaptureState != .none || self.webView.microphoneCaptureState != .none
+                guard !Task.isCancelled else { return }
+                if playing || capturing { continue }
+                self.park()
+                return
+            }
+        }
+    }
+
+    private func park() {
+        guard hasPage, parked == nil, let view, view.window == nil else { return }     // never while it is on screen
+        parked = view.interactionState
+        observations = []
+        self.view = nil          // releasing the view ends its web content process
+        isLoading = false
+    }
+
     func goHome() {
-        webView.stopLoading()
+        parked = nil
+        view?.stopLoading()
         hasPage = false
         errorMessage = nil
         addressText = ""

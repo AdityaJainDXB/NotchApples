@@ -6,7 +6,7 @@ Durable notes for any agent in this repo. `CLAUDE.md` holds the standing rules (
 
 - **Two repositories.** The Ultimate modules live in the private repo `AdityaJainDXB/NotchApples-Premium`. `scripts/fetch-premium.sh` copies them in for official builds, and their folders are in `.gitignore`. Never commit them; a missing module in a fresh checkout is expected.
 - **Firebase config is not in git.** `NotchApple/Resources/GoogleService-Info.plist` is restored by `scripts/ensure_firebase_config.sh`. Do not add it to a commit.
-- **No Xcode on the owner's Mac.** Mac logic tests run through `scripts/run-app-tests.sh` (an XCTest stand-in); real XCTest runs in CI, which is the source of truth. The app target itself is not built locally.
+- **Xcode 27.1, cargo and node are installed on this Mac (17 December 2026).** `scripts/typecheck-mac.sh` type-checks the app and `scripts/run-app-tests.sh` runs the logic tests; `mac-build.yml` runs those logic tests before it publishes, and `packages-check.yml` builds the app with xcodebuild. The Windows-only Rust (`media.rs`, `doit_win.rs`) is not compiled here: dispatch `windows-ci.yml` on your branch.
 - **Windows code is not compiled on the Mac.** `NotchWindows/src-tauri` Rust is only checked in CI or on a Windows PC.
 - **Node here fails 12 Windows test files** (ESM import of CommonJS), on a clean `HEAD` too, so `scripts/run-windows-smoke.sh` fails locally for a known reason.
 - **Several sessions work in parallel** (see `.claude/worktrees/`). `git fetch` before starting and expect `main` to move.
