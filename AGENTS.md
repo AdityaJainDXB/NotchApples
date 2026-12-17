@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: merged the web dependency updates (PR #159: @playwright/test, @types/node); site tests 204 pass, 13 skipped, 3 flaky. Open: none.
 - 17 Dec 2026: merged the pairdrop-core dependency updates (PR #158) and ported engine.rs to rand 0.10 and the new mdns-sd address types; 24 tests pass, Bonjour discovery included. Open: not tried between two real devices.
 - 17 Dec 2026: memory and processor use (#154): Claude transcripts are now read on from where they were left, in 1 MB pieces, instead of whole files every five minutes (first scan of 1.9 GB here: peak memory 514 MB to 35 MB, 18 s to 10 s; a repeat scan 0.02 s); Token Trail drains memory per line; a closed Racing view is freed after 10 minutes, a closed browser page after 15; 967 Mac tests pass and the app type-checks. Open: the reader's user is in the private repo; the browser saving is not measured and the app was not run.
 - 17 Dec 2026: Do It reliability, public half (#153, #146): a ticked box or radio button now counts as a change (128x128 signature; 32x32 reported it as "did NOT change", so the agent skipped questions), and closing a window or tab or quitting is detected so the app can ask first; 965 Mac tests and 11 Do It JS tests pass. Open: the app half is in the private repo; not tried with a live AI model.
