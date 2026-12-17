@@ -322,6 +322,17 @@ await test('Private game: an Ultimate license key opens the game with no extra c
   assert.equal((await call('/game/ultimate', { key: ult, device: 'ultimate-extra-device-7x' })).status, 409, 'a seventh device is refused');
 });
 
+await test('A promo code survives a key that could not be issued', async () => {
+  const H = { authorization: 'Bearer admin-test' };
+  const made = await call('/admin/promo-create', { count: 1 }, H);
+  const put = KV.put;
+  KV.put = async function (k, v, o) { if (k.startsWith('key:')) throw new Error('KV write failed'); return put.call(this, k, v, o); };
+  let failed;
+  try { failed = await call('/promo', { code: made.codes[0], email: 'retry@example.com' }); } finally { KV.put = put; }
+  assert.equal(failed.status >= 500, true);
+  assert.equal((await call('/promo', { code: made.codes[0], email: 'retry@example.com' })).status, 200);
+});
+
 await test('Promo codes made in the panel: create, redeem once, see them used, delete unused', async () => {
   const H = { authorization: 'Bearer admin-test' };
   const made = await call('/admin/promo-create', { count: 2, note: 'giveaway' }, H);

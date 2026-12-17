@@ -966,7 +966,14 @@ async function promo(env, body) {
   const mine = hex(randomBytes(8));
   await env.KV.put(`promo:${h}`, `claiming:${mine}`);
   if ((await env.KV.get(`promo:${h}`)) !== `claiming:${mine}`) throw new HTTPError(409, 'That promo code has already been used.');
-  const { key, keyId } = await issueKey(env, TIER.pro, 'promo', body.email.trim(), { promo: h });
+  let issued;
+  try {
+    issued = await issueKey(env, TIER.pro, 'promo', body.email.trim(), { promo: h });
+  } catch (e) {
+    await env.KV.delete(`promo:${h}`);      // no key was handed out, so the code stays usable
+    throw e;
+  }
+  const { key, keyId } = issued;
   await env.KV.put(`promo:${h}`, keyId);
   const emailed = await sendMail(env, body.email.trim(), 'Your Notch Apple Pro key', keyMail([{ tier: TIER.pro, key }]));
   return { key, tier: 'Pro', emailed };
