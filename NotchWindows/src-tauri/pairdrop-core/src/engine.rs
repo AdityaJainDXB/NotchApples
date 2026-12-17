@@ -1,6 +1,6 @@
 use crate::protocol::*;
 use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo};
-use rand::Rng;
+use rand::RngExt;
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
@@ -124,7 +124,7 @@ pub struct Engine {
 }
 
 fn new_code() -> String {
-    format!("{:06}", rand::thread_rng().gen_range(0..1_000_000))
+    format!("{:06}", rand::rng().random_range(0..1_000_000))
 }
 
 fn now_secs() -> u64 {
@@ -237,7 +237,7 @@ impl Engine {
             s.username = display_name(username, "");
         }
         let device = self.device_name();
-        let suffix: String = format!("{:04x}", rand::thread_rng().gen_range(0..0x10000u32));
+        let suffix: String = format!("{:04x}", rand::rng().random_range(0..0x10000u32));
         let mut base: String = device.chars().map(|c| if c == '.' { ' ' } else { c }).collect();
         while base.len() > 55 {
             base.pop();
@@ -292,11 +292,12 @@ impl Engine {
                                         let mut addrs: Vec<SocketAddr> = info
                                             .get_addresses()
                                             .iter()
+                                            .map(|a| a.to_ip_addr())
                                             .filter(|ip| match ip {
                                                 IpAddr::V4(_) => true,
                                                 IpAddr::V6(v6) => (v6.segments()[0] & 0xffc0) != 0xfe80, // skip link-local IPv6: it needs a scope id
                                             })
-                                            .map(|ip| SocketAddr::new(*ip, info.get_port()))
+                                            .map(|ip| SocketAddr::new(ip, info.get_port()))
                                             .collect();
                                         addrs.sort_by_key(|a| (a.is_ipv6(), a.ip().to_string()));
                                         engine.inner.state.lock().unwrap().peers.insert(instance.to_string(), PeerInfo { name: peer_display(instance), addrs });
@@ -449,7 +450,7 @@ impl Engine {
     /// Streams the file to a temporary name in Downloads, then moves it to a safe unused name.
     fn receive_body(&self, stream: &mut TcpStream, h: &Header) -> bool {
         let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
-        let part = self.inner.downloads.join(format!(".notchapple-{:016x}.part", rand::thread_rng().gen::<u64>()));
+        let part = self.inner.downloads.join(format!(".notchapple-{:016x}.part", rand::rng().random::<u64>()));
         let result = (|| -> Result<(), String> {
             std::fs::create_dir_all(&self.inner.downloads).map_err(|e| e.to_string())?;
             let mut file = std::fs::File::create(&part).map_err(|_| "Couldn't make room for the file.".to_string())?;
@@ -703,7 +704,7 @@ fn prepare(path: &Path) -> Option<(PathBuf, String, bool)> {
         std::fs::File::open(path).ok()?;
         return Some((path.to_path_buf(), name, false));
     }
-    let zip = std::env::temp_dir().join(format!("{name}-{:06x}.zip", rand::thread_rng().gen_range(0..0xFFFFFFu32)));
+    let zip = std::env::temp_dir().join(format!("{name}-{:06x}.zip", rand::rng().random_range(0..0xFFFFFFu32)));
     let status = std::process::Command::new("tar")
         .args(["-a", "-c", "-f"])
         .arg(&zip)
