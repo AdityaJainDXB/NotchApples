@@ -161,7 +161,7 @@ final class BrowserModel: NSObject, ObservableObject {
     }
 
     private func park() {
-        guard hasPage, parked == nil, let view else { return }
+        guard hasPage, parked == nil, let view, view.window == nil else { return }     // never while it is on screen
         parked = view.interactionState
         observations = []
         self.view = nil          // releasing the view ends its web content process
@@ -170,7 +170,7 @@ final class BrowserModel: NSObject, ObservableObject {
 
     func goHome() {
         parked = nil
-        webView.stopLoading()
+        view?.stopLoading()
         hasPage = false
         errorMessage = nil
         addressText = ""
