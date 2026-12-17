@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: #141 moved to the backlog: switching off Brevo's IP block needs a confirmation code the owner cannot receive in India. Open: do it when the owner is back in Dubai, then test 'Lost my key?'.
 - 17 Dec 2026: deployed the license worker (7f0bba35) and room relay (2620b94a) and installed 2.2.91 on the owner's Mac; found Brevo still blocking unapproved IPs for API keys (#141). Open: the owner's decision on that block; Accessibility and Screen Recording need granting again.
 - 17 Dec 2026: handoff records the four rustls-webpki alerts (pinned by rumqttc 0.25.1, used only for an error type) and that no PRs are open. Open: #141, the worker and relay deploys, installing 2.2.91.
 - 17 Dec 2026: merged Dependabot #167, which replaced #160 (the two Claude workflows now use checkout 7; the other Actions updates were already in). Open: the Mac build, Windows build and weekly workflows have not run with the new versions.
