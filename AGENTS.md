@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: merged the Claude Code GitHub workflows (PR #163): @claude in issues and PRs, and a review on each PR. The action only answers people with write access; the CLAUDE_CODE_OAUTH_TOKEN secret exists. Open: not yet seen replying.
 - 17 Dec 2026: merged the Windows app dependency updates (PR #161, windows 0.101, sysinfo 0.40, walkdir 3, rumqttc 0.25 and more) and ported eight files; TLS stays on ring; 55 Rust tests pass on the Mac. Open: the Windows-only code is proven only by Windows CI; MQTT to a real Bambu printer and media controls not tried.
 - 17 Dec 2026: merged the web dependency updates (PR #159: @playwright/test, @types/node); site tests 204 pass, 13 skipped, 3 flaky. Open: none.
 - 17 Dec 2026: merged the pairdrop-core dependency updates (PR #158) and ported engine.rs to rand 0.10 and the new mdns-sd address types; 24 tests pass, Bonjour discovery included. Open: not tried between two real devices.
