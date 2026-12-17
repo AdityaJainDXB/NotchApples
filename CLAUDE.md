@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: merged Dependabot #167, which replaced #160 (the two Claude workflows now use checkout 7; the other Actions updates were already in). Open: the Mac build, Windows build and weekly workflows have not run with the new versions.
 - 17 Dec 2026: the website now refreshes after a Mac release dispatched from main (it was skipped for 2.2.91), and the Claude review no longer runs, and fails, on Dependabot or fork pull requests. Open: neither change has been seen running yet.
 - 17 Dec 2026: released 2.2.91 on Mac and Windows (win-v2.2.91 marked pre-release), pruned v2.2.72 and win-v2.2.79, merged main back; handoff says #146, #135 and #142 are closed. Open: 2.2.91 not installed on the owner's Mac; worker and relay deploy; #141.
 - 17 Dec 2026: merged Dependabot #165 (cookie 0.18.4) and #166 (rustls 0.23.49), lock file only; 55 Rust tests pass on the Mac. Also the 2.2.91 handoff notes. Open: #141 key emails still needs the mail provider looked at by the owner.
