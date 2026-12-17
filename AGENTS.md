@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: corrected the test note in .claude/memory.md (CI runs the stand-in logic tests and an xcodebuild build, not XCTest). Open: none.
 - 17 Dec 2026: a browser page is only released when it is off screen, and clearing browsing data no longer recreates a released page; .claude/memory.md corrected: Xcode, cargo and node are on this Mac. Open: none.
 - 17 Dec 2026: 2.2.91 prepared: version in project.yml and the Xcode project (build 263), tauri.conf.json, Cargo.toml and Cargo.lock, release notes for Mac and Windows, WhatsNew, CHANGELOG, README (latest three) and the site's What's new. Open: not merged, tagged or released when this line was written.
 - 17 Dec 2026: three audit fixes: the licence guard can now open its issue (hashFiles never sees /tmp) and also removes files added under LICENSES/; the Windows updater stops a chunked download past 400 MB; a promo code is no longer burnt when the key cannot be issued (test added, 83 worker tests pass, 55 Rust). Open: worker NOT deployed; the guard has not been seen running.
