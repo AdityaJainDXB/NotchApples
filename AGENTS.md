@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: Do It reliability, public half (#153, #146): a ticked box or radio button now counts as a change (128x128 signature; 32x32 reported it as "did NOT change", so the agent skipped questions), and closing a window or tab or quitting is detected so the app can ask first; 965 Mac tests and 11 Do It JS tests pass. Open: the app half is in the private repo; not tried with a live AI model.
 - 16 Dec 2026: SECURITY.md now offers GitHub's private vulnerability report form as well as the support email; Dependabot alerts, security updates and private vulnerability reporting were switched on in the repository settings. Open: nothing from the ECC audit; no NotchAI eval fixtures yet.
 - 16 Dec 2026: ECC harness audit fixes (25/39 to 39/39): added SECURITY.md, PR template, dependabot.yml, .claude/settings.json (guard-bash hook for all sessions), .claude/memory.md, evals/README.md (an index of existing tests) and secret patterns in .gitignore; no app code changed, so no version bump or release. Open: Dependabot security alerts and GitHub private vulnerability reporting are repository settings, not turned on; no NotchAI eval fixtures yet.
 - 16 Dec 2026: README: added a "Get another software" link (nav row and a short section) to the new EdgeSlide site, https://adityajaindxb.github.io/EdgeSlide/. Open: web/ not touched, so no site deploy; the link is not on the website itself yet.

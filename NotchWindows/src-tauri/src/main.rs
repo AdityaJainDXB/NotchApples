@@ -224,10 +224,10 @@ fn grab_monitor(origin: Option<(i32, i32)>) -> Result<xcap::Monitor, String> {
     monitors.into_iter().find(|m| m.is_primary().unwrap_or(false)).ok_or("no primary monitor".into())
 }
 
-/// A tiny 32x32 luma signature of the monitor at `origin` (or the primary), for Do It's "did the screen change?" check.
+/// A small 128x128 luma signature of the monitor at `origin` (or the primary), for Do It's "did the screen change?" check.
 pub(crate) fn grab_signature(origin: Option<(i32, i32)>) -> Result<Vec<u8>, String> {
     let rgba = grab_monitor(origin)?.capture_image().map_err(|e| e.to_string())?;
-    let small = image::imageops::resize(&image::DynamicImage::ImageRgba8(rgba).to_luma8(), 32, 32, image::imageops::FilterType::Triangle);
+    let small = image::imageops::resize(&image::DynamicImage::ImageRgba8(rgba).to_luma8(), 128, 128, image::imageops::FilterType::Triangle);
     Ok(small.into_raw())
 }
 

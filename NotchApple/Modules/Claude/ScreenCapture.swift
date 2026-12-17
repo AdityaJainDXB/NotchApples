@@ -67,12 +67,12 @@ enum ScreenCapture {
         return (display, SCContentFilter(display: display, excludingApplications: ownApps, exceptingWindows: []))
     }
 
-    /// A tiny 32x32 luma signature of the display, for Do It's "did the screen change?" check (see DoItPolicy).
+    /// A small luma signature of the display, for Do It's "did the screen change?" check (see DoItPolicy).
     static func signature(displayID: CGDirectDisplayID? = nil) async throws -> [UInt8] {
         let (_, filter) = try await displayFilter(displayID)
         let config = SCStreamConfiguration()
-        config.width = 32
-        config.height = 32
+        config.width = DoItPolicy.signatureSide
+        config.height = DoItPolicy.signatureSide
         config.showsCursor = false
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { throw CaptureError.encode }
