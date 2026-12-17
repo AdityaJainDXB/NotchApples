@@ -80,12 +80,16 @@ enum ClaudeUsageLogic {
         return (key, entry)
     }
 
-    static func date(from iso: String) -> Date? {
+    // Made once: building a formatter for every transcript line cost more than reading the line.
+    private static let isoFractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let d = f.date(from: iso) { return d }
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: iso)
+        return f
+    }()
+    private static let isoWhole = ISO8601DateFormatter()
+
+    static func date(from iso: String) -> Date? {
+        isoFractional.date(from: iso) ?? isoWhole.date(from: iso)
     }
 
     /// A window starts at the hour of its first message (like Claude Code's own accounting).
@@ -240,5 +244,97 @@ extension ClaudeUsageLogic {
         if now.light != p.light { return .colour }
         if now.fraction - p.fraction >= 0.10 { return .spike }
         return nil
+    }
+}
+
+/// One transcript, read a piece at a time. Claude Code only appends to these files and one can grow to hundreds of
+/// megabytes, so a file that changed is read on from where it was last left, not from the start. Reading whole files
+/// every five minutes is what made the app's memory and processor use spike (issue #154).
+struct ClaudeTranscript {
+    struct Item {
+        /// Message and request id, hashed: the same reply written twice is counted once.
+        let key: Int?
+        let entry: ClaudeUsageEntry
+    }
+
+    /// Everything on the complete lines read so far.
+    private(set) var items: [Item] = []
+    /// Bytes consumed: just past the last complete line.
+    private(set) var offset: UInt64 = 0
+    /// The bytes just before `offset`, to notice a file that was rewritten rather than appended to.
+    private var check = Data()
+    /// Model names repeat on every line; keep one copy of each.
+    private var models: [String: String] = [:]
+
+    private static let checkLength = 64
+
+    /// Reads what is new in the file. Returns the reply on a last line that has no newline yet, if there is one: it is
+    /// counted now and read again next time.
+    mutating func update(from url: URL, chunkSize: Int = 1 << 20) -> Item? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        if !continues(handle) { items = []; offset = 0; check = Data() }
+        guard (try? handle.seek(toOffset: offset)) != nil else { return nil }
+        var pending = Data()
+        var scanned = 0          // bytes of `pending` already known to hold no newline
+        var more = true
+        while more {
+            autoreleasepool {
+                guard let chunk = try? handle.read(upToCount: chunkSize), !chunk.isEmpty else { more = false; return }
+                pending.append(chunk)
+                var used = 0
+                var search = scanned
+                while let newline = pending.withUnsafeBytes({ Self.newline(in: $0, from: search) }) {
+                    if let item = item(in: pending, from: used, to: newline) { items.append(item) }
+                    used = newline + 1
+                    search = used
+                }
+                if used > 0 {
+                    offset += UInt64(used)
+                    check = Data((check + pending.prefix(used).suffix(Self.checkLength)).suffix(Self.checkLength))
+                    pending = Data(pending.dropFirst(used))
+                }
+                scanned = pending.count
+            }
+        }
+        return pending.isEmpty ? nil : item(in: pending, from: 0, to: pending.count)
+    }
+
+    /// True when the file still holds, just before `offset`, what was read there last time.
+    private func continues(_ handle: FileHandle) -> Bool {
+        guard offset > 0 else { return true }
+        guard let end = try? handle.seekToEnd(), end >= offset,
+              (try? handle.seek(toOffset: offset - UInt64(check.count))) != nil,
+              let there = try? handle.read(upToCount: check.count) else { return false }
+        return there == check
+    }
+
+    private static func newline(in buffer: UnsafeRawBufferPointer, from: Int) -> Int? {
+        guard from < buffer.count, let base = buffer.baseAddress, let hit = memchr(base + from, 0x0A, buffer.count - from) else { return nil }
+        return base.distance(to: UnsafeRawPointer(hit))
+    }
+
+    /// The reply on one line, or nil. Most lines are not replies, so they are ruled out before any JSON is parsed.
+    private mutating func item(in data: Data, from: Int, to: Int) -> Item? {
+        guard to > from else { return nil }
+        let line: Data? = data.withUnsafeBytes { buffer in
+            guard let base = buffer.baseAddress else { return nil }
+            let start = base + from, length = to - from
+            func holds(_ marker: StaticString) -> Bool { memmem(start, length, marker.utf8Start, marker.utf8CodeUnitCount) != nil }
+            guard holds("\"usage\""), holds("\"assistant\"") else { return nil }
+            return Data(bytes: start, count: length)
+        }
+        guard let line, let parsed = ClaudeUsageLogic.parse(line: line) else { return nil }
+        var model = parsed.entry.model
+        if let known = models[model] {
+            model = known
+        } else {
+            model.makeContiguousUTF8()
+            models[model] = model
+        }
+        let e = parsed.entry
+        return Item(key: parsed.key?.hashValue,
+                    entry: ClaudeUsageEntry(time: e.time, model: model, input: e.input, output: e.output,
+                                            cacheWrite: e.cacheWrite, cacheRead: e.cacheRead))
     }
 }

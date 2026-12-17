@@ -47,11 +47,13 @@ struct BrowserView: View {
         .animation(Theme.quick, value: model.isLoading)
         .onAppear {
             NotchPrefs.bigBrowserOpen = true
+            model.shown()
             model.restoreIfNeeded()
             if !model.hasPage { addressFocused = true }
         }
         .onDisappear {
             NotchPrefs.bigBrowserOpen = false
+            model.hidden()
         }
     }
 

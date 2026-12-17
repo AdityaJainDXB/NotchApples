@@ -167,52 +167,55 @@ enum TokenTrailLogic {
         var timeline: [(Double, Bool)] = []
 
         for line in data.split(separator: 0x0A, omittingEmptySubsequences: true) where line.count > 2 {
-            guard let o = (try? JSONSerialization.jsonObject(with: Data(line))) as? [String: Any],
-                  let stamp = o["timestamp"] as? String, let ts = seconds(fromISO: stamp) else { continue }
-            let type = o["type"] as? String
-            let sidechain = (o["isSidechain"] as? Bool) == true
-            if type == "assistant", let msg = o["message"] as? [String: Any] {
-                var think = false
-                if let content = msg["content"] as? [[String: Any]] {
-                    for c in content {
-                        let kind = c["type"] as? String
-                        if kind == "thinking" { think = true }
-                        if kind == "tool_use", (c["name"] as? String) == "Skill", let input = c["input"] as? [String: Any], let skill = input["skill"] as? String, !skill.isEmpty {
-                            file.skills[skill, default: 0] += 1
+            // Drained every line: without this the parsed JSON of a whole transcript (hundreds of megabytes) piled up.
+            autoreleasepool {
+                guard let o = (try? JSONSerialization.jsonObject(with: Data(line))) as? [String: Any],
+                      let stamp = o["timestamp"] as? String, let ts = seconds(fromISO: stamp) else { return }
+                let type = o["type"] as? String
+                let sidechain = (o["isSidechain"] as? Bool) == true
+                if type == "assistant", let msg = o["message"] as? [String: Any] {
+                    var think = false
+                    if let content = msg["content"] as? [[String: Any]] {
+                        for c in content {
+                            let kind = c["type"] as? String
+                            if kind == "thinking" { think = true }
+                            if kind == "tool_use", (c["name"] as? String) == "Skill", let input = c["input"] as? [String: Any], let skill = input["skill"] as? String, !skill.isEmpty {
+                                file.skills[skill, default: 0] += 1
+                            }
                         }
                     }
+                    if !sub && !sidechain { timeline.append((ts, false)) }
+                    let usage = msg["usage"] as? [String: Any]
+                    let model = msg["model"] as? String
+                    if model == "<synthetic>" || (usage == nil && !think) { return }
+                    let key = (msg["id"] as? String).map { "\($0):\((o["requestId"] as? String) ?? "")" }
+                    var index = key.flatMap { byKey[$0] }
+                    if index == nil {
+                        let name = model ?? "unknown"
+                        if modelIndex[name] == nil { modelIndex[name] = file.models.count; file.models.append(name) }
+                        file.recs.append(TrailRec(k: key.map(fnv64) ?? 0, t: ts, m: modelIndex[name]!))
+                        index = file.recs.count - 1
+                        if let key { byKey[key] = index }
+                    }
+                    let i = index!
+                    if think { file.recs[i].think = true }
+                    if let u = usage, !file.recs[i].has {
+                        func n(_ k: String) -> Int { (u[k] as? Int) ?? Int((u[k] as? Double) ?? 0) }
+                        file.recs[i].a = n("input_tokens"); file.recs[i].b = n("output_tokens")
+                        file.recs[i].c = n("cache_creation_input_tokens"); file.recs[i].d = n("cache_read_input_tokens")
+                        file.recs[i].fast = (u["speed"] as? String) == "fast"
+                        file.recs[i].has = true
+                        file.tok += file.recs[i].sum
+                    }
+                } else if type == "user" {
+                    if sub || sidechain { return }
+                    var prompt = false
+                    let content = (o["message"] as? [String: Any])?["content"]
+                    if content is String { prompt = true }
+                    else if let blocks = content as? [[String: Any]] { prompt = !blocks.contains { ($0["type"] as? String) == "tool_result" } }
+                    if (o["isMeta"] as? Bool) == true { prompt = false }
+                    timeline.append((ts, prompt))
                 }
-                if !sub && !sidechain { timeline.append((ts, false)) }
-                let usage = msg["usage"] as? [String: Any]
-                let model = msg["model"] as? String
-                if model == "<synthetic>" || (usage == nil && !think) { continue }
-                let key = (msg["id"] as? String).map { "\($0):\((o["requestId"] as? String) ?? "")" }
-                var index = key.flatMap { byKey[$0] }
-                if index == nil {
-                    let name = model ?? "unknown"
-                    if modelIndex[name] == nil { modelIndex[name] = file.models.count; file.models.append(name) }
-                    file.recs.append(TrailRec(k: key.map(fnv64) ?? 0, t: ts, m: modelIndex[name]!))
-                    index = file.recs.count - 1
-                    if let key { byKey[key] = index }
-                }
-                let i = index!
-                if think { file.recs[i].think = true }
-                if let u = usage, !file.recs[i].has {
-                    func n(_ k: String) -> Int { (u[k] as? Int) ?? Int((u[k] as? Double) ?? 0) }
-                    file.recs[i].a = n("input_tokens"); file.recs[i].b = n("output_tokens")
-                    file.recs[i].c = n("cache_creation_input_tokens"); file.recs[i].d = n("cache_read_input_tokens")
-                    file.recs[i].fast = (u["speed"] as? String) == "fast"
-                    file.recs[i].has = true
-                    file.tok += file.recs[i].sum
-                }
-            } else if type == "user" {
-                if sub || sidechain { continue }
-                var prompt = false
-                let content = (o["message"] as? [String: Any])?["content"]
-                if content is String { prompt = true }
-                else if let blocks = content as? [[String: Any]] { prompt = !blocks.contains { ($0["type"] as? String) == "tool_result" } }
-                if (o["isMeta"] as? Bool) == true { prompt = false }
-                timeline.append((ts, prompt))
             }
         }
         if !sub && !timeline.isEmpty {
