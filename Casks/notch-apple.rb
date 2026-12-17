@@ -1,6 +1,6 @@
 cask "notch-apple" do
-  version "2.2.90"
-  sha256 "0f56654beef927781cd4a9e153a7612093af858f92efc0ff863d489f9a6f7bb9"
+  version "2.2.91"
+  sha256 "dc1b44e3835c3aa86a008390ebf122f9703d86d1feade57214c62e3489a520d6"
 
   url "https://github.com/AdityaJainDXB/NotchApples/releases/download/v#{version}/NotchApple-#{version}.dmg"
   name "Notch Apple"
