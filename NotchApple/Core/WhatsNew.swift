@@ -20,6 +20,12 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.91", date: "17 December 2026", headline: "Lighter on memory, steadier Do It", items: [
+            "- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)",
+            "- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour",
+            "- Fixed: Do It now notices a ticked box or radio button and keeps the answers you give it, two causes of skipped questions (#153)",
+            "- Changed: Do It asks before it closes a window or a tab or quits an app (#146)"
+        ]),
         ReleaseNote(version: "2.2.90", date: "13 December 2026", headline: "Plugin fixes", items: [
             "- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing",
             "- Fixed: a plugin that cannot be stopped no longer closes the app"

@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.90</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.91</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,15 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.91 · Windows 2.2.91 BETA · 17 December 2026 · Lighter on memory, steadier Do It
+
+- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)
+- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour
+- Fixed: Do It now notices a ticked box or radio button and keeps the answers you give it, two causes of skipped questions (#153)
+- Changed: Do It asks before it closes a window or a tab or quits an app (#146)
+- Windows: Fixed: an update download that does not state its size now stops at 400 MB
+- Windows: Changed: the app is built on newer versions of its libraries (system readings, file search, media controls, file sharing, printer connection)
+
 ### Mac 2.2.90 · 13 December 2026 · Plugin fixes
 
 - Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing
@@ -165,31 +174,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Changed: the iPhone companion server accepts at most 32 connections at once
 - Windows: Fixed: copying a very large image from the clipboard history is refused instead of using all memory
 - Windows: Changed: the same server-side fixes as the Mac apply (turned-off keys, free promo codes, IPv6 lock-outs)
-
-### Mac 2.2.88 · Windows 2.2.88 BETA · 11 December 2026 · Audit fixes
-
-- Changed: old access codes and old website product keys no longer unlock the app. Anyone who still has one can email notchapples.support@gmail.com with the key and transaction ID to get a signed key
-- Added: a Drives card on the Devices tab lists your drives and ejects them; an optional Recent screenshots row on the Shelf (off until you turn it on in the Shelf)
-- Fixed: the remote-view eye and the red Controlled hand were missing after launch for Ultimate users
-- Fixed: the iCloud notes and to-do sync no longer copies the same files back and forth every minute
-- Fixed: F1 live timing keeps going when the notch closes or you change tab while the Big view is open
-- Fixed: the Calculator no longer freezes on factor() or a quadratic with a very large number; searching documents in NotchAI no longer crashes on a line with a Turkish İ; a typo in a custom AI address shows an error instead of crashing; a draft reply made only of backticks no longer crashes
-- Fixed: Apple Intelligence no longer repeats its whole answer when it rewrites the start of a reply
-- Fixed: a failed update now puts your previous app back, and an update that can't move the old app aside leaves it alone instead of nesting the new one inside it
-- Fixed: the iPhone companion no longer sends text your password manager marked secret; images copied to the clipboard history no longer stall the notch; an unreadable Friends vault is set aside instead of being overwritten
-- Fixed: Messenger and Friends files you receive keep macOS's “downloaded” check, and file names can no longer hide their real extension; a room keeps only its newest 400 messages in memory
-- Changed: settings backups, restores and sync no longer carry the AI provider, the custom AI address, the Ollama cloud switch, the SearXNG address or the Humanizer word count
-- Changed: plugins run one at a time, are stopped hard if they hang, only open http and https links, and ask before running a run= command; notchapple:// confirmation dialogs now default to Cancel
-- Changed: the privacy text, permission descriptions and terms now list every service the app talks to; all sales are final (no refunds except where the law requires one)
-- Fixed: the lyrics fallback asks Music or Spotify for the position one request at a time; a replayed old list of turned-off keys is ignored
-- Windows: Fixed: Rock Paper Scissors no longer hangs when a match goes past 11 games, and each pick now uses its own salt
-- Windows: Fixed: a room member can no longer inject HTML into other players' notch through Scribble scores or Capture the Flag settings; Markdown links can no longer add HTML attributes
-- Windows: Fixed: received file names can no longer hide their real extension with a direction override
-- Windows: Fixed: an app whose path contains a % opens correctly, and the Close button on Top processes only accepts plain process names
-- Windows: Fixed: converting a PowerPoint no longer closes a PowerPoint you already had open; the updater refuses a download over 400 MB
-- Windows: Changed: the self-test mode that unlocked every tab only exists in test builds
-- Windows: Changed: old access codes no longer unlock the app; email notchapples.support@gmail.com with your key and transaction ID to get a signed key
-
 
 ## Plugins
 
