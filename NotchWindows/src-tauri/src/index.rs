@@ -68,7 +68,7 @@ fn build() {
                     is_dir,
                     size: if is_dir { 0 } else { meta.as_ref().map(|m| m.len()).unwrap_or(0) },
                     kind: if is_dir { "folder".into() } else { "file".into() },
-                    modified: files::modified(&meta),
+                    modified: files::modified(meta.as_ref().and_then(|m| m.modified().ok())),
                 },
             });
         }

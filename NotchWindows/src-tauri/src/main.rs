@@ -790,7 +790,7 @@ fn lean_webview_on_small_machines() {
     if !cfg!(windows) || std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_some() {
         return;
     }
-    let mut system = sysinfo::System::new();
+    let Ok(mut system) = sysinfo::System::new() else { return };
     system.refresh_memory();
     let gib = system.total_memory() as f64 / 1_073_741_824.0;
     if gib > 0.0 && gib <= 6.2 {

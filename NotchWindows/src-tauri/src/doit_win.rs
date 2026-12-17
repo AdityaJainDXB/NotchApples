@@ -358,8 +358,8 @@ fn uia_thread(rx: mpsc::Receiver<Req>) {
 fn bstr_of(e: &IUIAutomationElement, what: &str) -> String {
     unsafe {
         match what {
-            "name" => e.CurrentName().map(|b| b.to_string()).unwrap_or_default(),
-            _ => e.CurrentLocalizedControlType().map(|b| b.to_string()).unwrap_or_default(),
+            "name" => e.CurrentName().map(|b| b.display().to_string()).unwrap_or_default(),
+            _ => e.CurrentLocalizedControlType().map(|b| b.display().to_string()).unwrap_or_default(),
         }
     }
 }
@@ -367,7 +367,7 @@ fn bstr_of(e: &IUIAutomationElement, what: &str) -> String {
 fn value_of(e: &IUIAutomationElement) -> String {
     unsafe {
         if let Ok(p) = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) {
-            return p.CurrentValue().map(|b| b.to_string()).unwrap_or_default();
+            return p.CurrentValue().map(|b| b.display().to_string()).unwrap_or_default();
         }
         String::new()
     }

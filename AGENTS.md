@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: merged the Windows app dependency updates (PR #161, windows 0.101, sysinfo 0.40, walkdir 3, rumqttc 0.25 and more) and ported eight files; TLS stays on ring; 55 Rust tests pass on the Mac. Open: the Windows-only code is proven only by Windows CI; MQTT to a real Bambu printer and media controls not tried.
 - 17 Dec 2026: merged the web dependency updates (PR #159: @playwright/test, @types/node); site tests 204 pass, 13 skipped, 3 flaky. Open: none.
 - 17 Dec 2026: merged the pairdrop-core dependency updates (PR #158) and ported engine.rs to rand 0.10 and the new mdns-sd address types; 24 tests pass, Bonjour discovery included. Open: not tried between two real devices.
 - 17 Dec 2026: memory and processor use (#154): Claude transcripts are now read on from where they were left, in 1 MB pieces, instead of whole files every five minutes (first scan of 1.9 GB here: peak memory 514 MB to 35 MB, 18 s to 10 s; a repeat scan 0.02 s); Token Trail drains memory per line; a closed Racing view is freed after 10 minutes, a closed browser page after 15; 967 Mac tests pass and the app type-checks. Open: the reader's user is in the private repo; the browser saving is not measured and the app was not run.
