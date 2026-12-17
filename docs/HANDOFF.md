@@ -9,12 +9,13 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 - **#154:** Claude transcripts are read incrementally (`ClaudeTranscript` in `ClaudeUsageLogic.swift`, used by the private `ClaudeUsageView.swift`). First scan of 1.9 GB: peak memory 514 MB to 35 MB.
 - **#146, #135, #142:** closed at the owner's request with a note to reopen. Their fixes are in #164, #137 (2.2.82) and 2.2.86; no reporter has confirmed them, and #135 was never reproduced.
 - **Also merged:** Dependabot #165 (cookie) and #166 (rustls), lock file only, after the release.
-- **#141:** still the mail provider setup (owner).
+- **#141:** in Brevo (Settings, Security, Authorised IPs) blocking is on for API keys with no address approved, and no mail was logged from 10 to 17 December. Cloudflare Workers have no fixed address to approve, so blocking for API keys has to be switched off; that is the owner's call.
 - **Not tried on real hardware or live services:** Do It with an AI model; the memory saved by releasing a closed browser page; media controls, Bambu printer and UI Automation after the Windows library updates.
 - **Actions updates (#160)** were merged after the release, so the next release is their first run.
 - **Dependabot alerts (4, on `rustls-webpki` 0.102.8):** pinned by `rumqttc` 0.25.1, the newest there is. It uses that copy only for an error type (`tls.rs`); TLS checking goes through 0.103.15. Nothing to update until `rumqttc` moves; dismissing the alerts is the owner's call.
 - **Dependabot #167** (which replaced #160) is merged; no PRs were open on 17 December.
-- **Owner:** `cd server/license-worker && npx wrangler deploy` (now includes the promo claim fix) and deploy `server/room-relay`; install 2.2.91.
+- **Deployed on 17 December, with the owner's approval:** license worker `7f0bba35` (was `1aeb57c9`) and room relay `2620b94a` (was `4108794c`); `wrangler rollback` returns to the old ones. Deploy the worker only from a copy that has `private/` (the game), which a fresh worktree does not.
+- **2.2.91 is installed** on the owner's Mac (ad-hoc signed, so Accessibility and Screen Recording must be granted again). 2.2.90 is in the Trash.
 - `teleprompter-2` has nothing that is not on main, and `teleprompter`'s files match main. Both branches are still there.
 
 ## 16 December 2026: ECC harness audit fixes
