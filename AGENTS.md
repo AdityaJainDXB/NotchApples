@@ -58,6 +58,7 @@ Never run a Debug or test copy of the Mac app with the real bundle id (`com.notc
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 17 Dec 2026: merged Dependabot #165 (cookie 0.18.4) and #166 (rustls 0.23.49), lock file only; 55 Rust tests pass on the Mac. Also the 2.2.91 handoff notes. Open: #141 key emails still needs the mail provider looked at by the owner.
 - 17 Dec 2026: merged the GitHub Actions updates (PR #160: checkout 7, upload-artifact 7, download-artifact 8, action-gh-release 3, setup-node 7 and the Pages actions) after 2.2.91 was built; Windows CI and Packages check passed on the branch. Open: the release, Pages and weekly workflows have not run with them; the next release is their first test.
 - 17 Dec 2026: corrected the test note in .claude/memory.md (CI runs the stand-in logic tests and an xcodebuild build, not XCTest). Open: none.
 - 17 Dec 2026: a browser page is only released when it is off screen, and clearing browsing data no longer recreates a released page; .claude/memory.md corrected: Xcode, cargo and node are on this Mac. Open: none.
