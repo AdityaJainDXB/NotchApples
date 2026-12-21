@@ -1,18 +1,18 @@
 {
-  "version": "2.2.90",
-  "title": "Notch Apple 2.2.90 · Plugin fixes",
-  "notes": "## Notch Apple 2.2.90\n\n- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing\n- Fixed: a plugin that cannot be stopped no longer closes the app\n",
-  "published": "2026-12-13T08:49:32Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.90/NotchApple-2.2.90.dmg",
-  "dmgSize": 37283285,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.90",
+  "version": "2.2.91",
+  "title": "Notch Apple 2.2.91",
+  "notes": "## Notch Apple 2.2.91\n\n- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)\n- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour\n- Fixed: Do It now notices a ticked box or radio button and keeps the answers you give it, two causes of skipped questions (#153)\n- Changed: Do It asks before it closes a window or a tab or quits an app (#146)\n",
+  "published": "2026-12-17T04:04:17Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.91/NotchApple-2.2.91.dmg",
+  "dmgSize": 37385818,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.91",
   "stars": 4,
   "windows": {
-    "version": "2.2.89",
-    "notes": "## Notch Apple for Windows 2.2.89 (BETA)\n\n- Fixed: copying a very large image from the clipboard history is refused instead of using all memory\n- Changed: the same server-side fixes as the Mac apply (turned-off keys, free promo codes, IPv6 lock-outs)\n",
-    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.89/Notch.apple_2.2.89_x64-setup.exe",
-    "sha256": "086419eb2fd2951706d28dfec1c3fd08f5ff22df00625de50b6f73da3a46b0ec",
-    "size": 11279465,
-    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.89"
+    "version": "2.2.91",
+    "notes": "",
+    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.91/Notch.apple_2.2.91_x64-setup.exe",
+    "sha256": "0f19afa7e2cc46a3b673caaad4b345f7083455bf5291fce6fa59940ce352b73b",
+    "size": 11492354,
+    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.91"
   }
 }
