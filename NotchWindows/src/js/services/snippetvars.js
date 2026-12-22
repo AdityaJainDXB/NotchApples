@@ -22,3 +22,18 @@ export async function valuesFor(text, now = new Date()) {
 }
 
 export async function render(text) { return expand(text, await valuesFor(text)); }
+
+/// How well a snippet matches a search, lower is better, null for not at all. Skipped letters count in the name only.
+/// The same rule as the Mac's SnippetMatch.rank.
+export function rank(query, title, text) {
+  const q = query.toLowerCase();
+  if (!q || title.toLowerCase().includes(q)) return 0;
+  if (text.toLowerCase().includes(q)) return 1;
+  let from = 0;
+  const name = title.toLowerCase();
+  for (const c of q.replaceAll(' ', '')) {
+    from = name.indexOf(c, from) + 1;
+    if (!from) return null;
+  }
+  return 2;
+}

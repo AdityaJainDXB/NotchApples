@@ -1,5 +1,5 @@
 // Snippets (Pro): saved text you paste into any app with one click.
-import { render as fillVariables } from '../services/snippetvars.js';
+import { render as fillVariables, rank } from '../services/snippetvars.js';
 import { el, load, save, uid } from '../store.js';
 import { invoke } from '../native.js';
 import { collapse } from '../app.js';
@@ -14,7 +14,8 @@ export function render(root) {
   };
   const paste = async (s) => { const text = await fillVariables(s.text); await collapse(); invoke('paste_text', { text }); };
   function paint() {
-    const q = search.value.toLowerCase(), l = items().filter((s) => !q || (s.title + s.text).toLowerCase().includes(q));
+    // Best matches first; ties keep the list's own order.
+    const l = items().map((s) => [rank(search.value, s.title, s.text), s]).filter(([r]) => r !== null).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
     list.replaceChildren(...l.map((s) => el('div', { class: 'item clickable', onclick: () => paste(s), title: 'Click to paste into the app you were using' },
       el('div', { class: 'main' }, el('div', { style: 'font-weight:600' }, s.title), el('div', { class: 'tiny faint ellipsis' }, s.text)),
       el('div', { class: 'actions' }, iconBtn('⧉', 'Copy', (e) => { e.stopPropagation(); invoke('clipboard_copy_text', { text: s.text }).then(() => toast('Copied')); }),

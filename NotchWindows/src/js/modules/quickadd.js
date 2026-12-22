@@ -7,6 +7,7 @@ import { el, load, save, dayLabel, fmtTime } from '../store.js';
 import { invoke } from '../native.js';
 import { toast, segmented } from '../ui.js';
 import * as R from '../services/reminders.js';
+import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule } from '../services/quickaddlogic.js';
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -42,9 +43,7 @@ export function parseWhen(input, now = new Date()) {
   // Weekdays: "friday", "next monday", "this sat".
   if (!day && (m = eat(new RegExp(`\\b(?:(next|this|on)\\s+)?(${DAYS.map((d) => `${d.slice(0, 3)}(?:${d.slice(3)})?`).join('|')})\\b`, 'i')))) {
     const target = DAYS.findIndex((d) => d.startsWith(m[2].toLowerCase().slice(0, 3)));
-    let diff = (target - today.getDay() + 7) % 7;
-    if (diff === 0 || (m[1] || '').toLowerCase() === 'next') diff = diff === 0 ? 7 : diff + (m[1]?.toLowerCase() === 'next' && diff < 7 ? 0 : 0);
-    day = new Date(today.getTime() + diff * 864e5);
+    day = nextWeekday(target, today, (m[1] || '').toLowerCase() === 'next');
   }
 
   // "12 March", "March 12th", "12th of march" (with an optional year).
@@ -103,16 +102,27 @@ function clean(text) {
     .replace(/\s{2,}/g, ' ').trim().replace(/^[,;:-]\s*/, '').replace(/[,;:-]\s*$/, '');
 }
 
+/// parseWhen plus repeats. Only Quick Add uses it: the To-do tab's items don't repeat.
+function parseQuick(input) {
+  const found = repetition(input);
+  if (!found) return { ...parseWhen(input), rule: null };
+  const w = parseWhen(found.rest);
+  return { date: firstOf(found.rule, w.date, w.hasTime), hasTime: w.hasTime, text: clean(w.text), rule: found.rule };
+}
+
 /// An .ics invitation the calendar app opens.
-function ics({ title, start, minutes = 60, allDay = false }) {
+function ics({ title, start, minutes = 60, allDay = false, rule = null }) {
   const pad = (n) => String(n).padStart(2, '0');
   const utc = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
   const date = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  // A repeat is written in local time: in UTC, "every Monday" just after midnight would name Sunday.
+  const stamp = rule ? (d) => `${date(d)}T${pad(d.getHours())}${pad(d.getMinutes())}00` : utc;
   const end = new Date(start.getTime() + (allDay ? 864e5 : minutes * 60e3));
   const esc = (s) => s.replace(/([,;\\])/g, '\\$1');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Notch apple//Quick Add//EN', 'BEGIN:VEVENT',
     `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@notchapple`, `DTSTAMP:${utc(new Date())}`,
-    allDay ? `DTSTART;VALUE=DATE:${date(start)}` : `DTSTART:${utc(start)}`, allDay ? `DTEND;VALUE=DATE:${date(end)}` : `DTEND:${utc(end)}`,
+    allDay ? `DTSTART;VALUE=DATE:${date(start)}` : `DTSTART:${stamp(start)}`, allDay ? `DTEND;VALUE=DATE:${date(end)}` : `DTEND:${stamp(end)}`,
+    ...(rule ? [`RRULE:${rrule(rule)}`] : []),
     `SUMMARY:${esc(title)}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 
@@ -128,26 +138,29 @@ export function render(root) {
     const text = input.value.trim();
     if (!text) { preview.replaceChildren(el('div', { class: 'small dim' }, 'Type what and when. Press Enter to add it.'),
       el('div', { class: 'tiny faint' }, 'Starts with “remind me”, “buy”, “call” or “pay”? It becomes a reminder. Anything else becomes a calendar event.')); return; }
-    const w = parseWhen(text);
-    const kind = kindOf(text);
+    const w = parseQuick(text);
+    // A to-do can't repeat here, so "Auto" sends a repeating one to the calendar.
+    const kind = w.rule && mode === 'auto' ? 'event' : kindOf(text);
+    if (kind === 'reminder' && w.rule && !w.hasTime) w.date = reminderDue(w.rule, w.date);
     preview.replaceChildren(
       el('div', { class: 'hstack' }, el('span', { style: 'font-size:22px' }, kind === 'reminder' ? '🔔' : '📅'),
         el('div', { class: 'grow' }, el('div', { class: 'title' }, w.text || text),
-          el('div', { class: 'small dim' }, w.date ? `${dayLabel(w.date)}${w.hasTime ? ` at ${fmtTime(w.date)}` : kind === 'event' ? ' · all day' : ' at 9:00'}` : 'No date: added without one'))),
-      el('div', { class: 'tiny faint' }, kind === 'reminder' ? 'Goes to To-do with a reminder.' : 'Opens in your calendar app (Outlook, Calendar…) to save.'));
+          el('div', { class: 'small dim' }, w.date ? `${dayLabel(w.date)}${w.hasTime ? ` at ${fmtTime(w.date)}` : kind === 'event' ? ' · all day' : ' at 9:00'}${w.rule ? ` · ${summary(w.rule)}` : ''}` : 'No date: added without one'))),
+      el('div', { class: 'tiny faint' }, kind === 'reminder' ? (w.rule ? 'To-do items don’t repeat: only the first is set. Choose Event to repeat it.' : 'Goes to To-do with a reminder.') : 'Opens in your calendar app (Outlook, Calendar…) to save.'));
   }
 
   async function add() {
     const text = input.value.trim();
     if (!text) return;
-    const w = parseWhen(text);
+    const w = parseQuick(text);
     const title = w.text || text;
-    if (kindOf(text) === 'reminder') {
+    if ((w.rule && mode === 'auto' ? 'event' : kindOf(text)) === 'reminder') {
+      if (w.rule && !w.hasTime) w.date = reminderDue(w.rule, w.date);
       R.addTodo(title, { due: w.date ? w.date.getTime() : null, remind: !!w.date });
       toast(w.date ? `Reminder set for ${dayLabel(w.date)} ${fmtTime(w.date)}` : 'Added to To-do');
     } else {
       if (!w.date) return toast('Add a day or time, e.g. “tomorrow 3pm”.', { error: true });
-      const file = ics({ title, start: w.date, allDay: !w.hasTime });
+      const file = ics({ title, start: w.date, allDay: !w.hasTime, rule: w.rule });
       try {
         const path = await invoke('save_temp_file', { name: `event-${Date.now()}.ics`, base64: btoa(unescape(encodeURIComponent(file))) });
         await invoke('open_path', { path });

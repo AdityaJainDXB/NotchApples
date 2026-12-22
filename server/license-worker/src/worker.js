@@ -982,7 +982,9 @@ async function promo(env, body) {
 async function recover(env, body) {
   if (!validEmail(body.email)) throw new HTTPError(400, 'Enter the email address you used at checkout.');
   const eh = await emailHash(env, body.email);
-  const generic = { ok: true, message: "If that email bought a key, it's on its way. Check your spam folder too." };
+  // Same answer whether or not anything was found or sent, so it can't be used to learn which addresses bought a key.
+  // Mail can fail, so it promises nothing and says where to go next.
+  const generic = { ok: true, message: "If that email bought a key, it's on its way. Check your spam folder. Nothing after 10 minutes? Write to notchapples.support@gmail.com." };
   let found = [];
   if (body.txid) {
     // Litecoin ids are stored as tx:<id>; Bitcoin, Ethereum and Solana ones as tx:btc:, tx:eth: and tx:sol: (Solana ids are case-sensitive).

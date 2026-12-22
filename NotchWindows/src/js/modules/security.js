@@ -105,7 +105,7 @@ export function verifyFlow(key, info, onDone) {
       el('div', { class: 'title' }, authenticator ? 'Authenticator code' : 'Check your email'),
       el('div', { class: 'small dim', style: 'text-align:center;max-width:380px' }, authenticator
         ? 'Open your authenticator app and enter the 6-digit code for Notch Apple.'
-        : `If ${email} is the address this key belongs to, we sent it a 6-digit code (valid 10 minutes, check spam too). If it isn’t, no code is sent: only the key’s owner can sign in on a new device.`),
+        : `If ${email} is the address this key belongs to, we sent it a 6-digit code (valid 10 minutes, check spam too). If it isn’t, no code is sent: only the key’s owner can sign in on a new device. Nothing after a few minutes? Write to notchapples.support@gmail.com.`),
       emailBox ? labelled(emailBox) : null, input, err, go,
       el('button', { class: 'btn quiet small', onclick: () => { if (!authenticator) remember(null); step1(); } }, authenticator ? '← Use an email code instead' : '← Use a different email'));
     input.focus();
@@ -177,7 +177,7 @@ function emailSetup(repaint) {
       go.disabled = true; const r = await addEmailFinish(addr, code.value); go.disabled = false;
       if (r.ok) { toast('Email added. Your key is now protected.'); repaint(); } else err.textContent = r.error;
     });
-    wrap.replaceChildren(el('div', { class: 'small dim' }, `We sent a code to ${addr}.`), code, err, go);
+    wrap.replaceChildren(el('div', { class: 'small dim' }, `We sent a code to ${addr}. Nothing after a few minutes? Write to notchapples.support@gmail.com.`), code, err, go);
   };
   start();
   return wrap;
