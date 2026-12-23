@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: parts of #172 and #185: using up the day's included AI messages shows a plain note with a button to your own key, and the account screen says what syncs and what stays on the Mac. Open: no allowance counter (needs a worker change), no status indicator; not seen in the running app.
 - 23 Dec 2026: weekly routine, 2.2.92: fixed two memory leaks (Flight Simulator listeners, blank Browser view while closed), escaped a leaderboard value, git-ignored the two ruflo hook files. Open: PR #170 and Dependabot #187-#190, #141, ideas #171-#186, the rustls-webpki alert (rumqttc pins it), MEDIUM audit items in docs/HANDOFF.md.
 - 22 Dec 2026: moved the commit log from CLAUDE.md and AGENTS.md to docs/COMMITLOG.md (they loaded 45k characters of history into every session); fixed the admin key wording. Open: nothing.
 - 17 Dec 2026: #141 moved to the backlog: switching off Brevo's IP block needs a confirmation code the owner cannot receive in India. Open: do it when the owner is back in Dubai, then test 'Lost my key?'.
