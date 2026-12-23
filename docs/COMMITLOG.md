@@ -2,6 +2,8 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: merged main (weekly routine record) into the PR #170 branch; only the commit log conflicted, both sides kept. Open: PR #170 not merged.
+- 23 Dec 2026: released 2.2.92 on Mac and Windows, pruned v2.2.73 and win-v2.2.80, latest.json says 2.2.92. Open: not installed on the owner's Mac; many more than four releases of each kind remain (the script deletes one per run).
 - 23 Dec 2026: merged main (2.2.92) into the PR #170 branch; only docs conflicted and both sides were kept. Open: PR #170 not merged.
 - 23 Dec 2026: weekly routine, 2.2.92: fixed two memory leaks (Flight Simulator listeners, blank Browser view while closed), escaped a leaderboard value, git-ignored the two ruflo hook files. Open: PR #170 and Dependabot #187-#190, #141, ideas #171-#186, the rustls-webpki alert (rumqttc pins it), MEDIUM audit items in docs/HANDOFF.md.
 - 22 Dec 2026: merged main into the #141/#169 branch (PR #170) after the commit log moved here; only the notes files conflicted. Open: PR #170 not merged.
