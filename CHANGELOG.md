@@ -4,6 +4,11 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.92 · Windows 2.2.92 BETA · 23 December 2026 · Small memory fixes
+
+- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory
+- Fixed: the Browser tab can no longer start a blank page in the background while it is closed
+
 ### Mac 2.2.91 · Windows 2.2.91 BETA · 17 December 2026 · Lighter on memory, steadier Do It
 
 - Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)

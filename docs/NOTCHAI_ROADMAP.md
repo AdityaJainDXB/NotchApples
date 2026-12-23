@@ -21,6 +21,8 @@ For Hey Clicky comparison rows: Equivalent and verified · Better or extended ·
 
 ## Handoff: what remains, for whoever continues (12 November 2026)
 
+23 December 2026 weekly routine: no NotchAI item changed.
+
 **17 December 2026 (2.2.91):** no NotchAI feature changed; the backlog below is unchanged.
 
 **13 December 2026 (weekly routine, 2.2.90):** no NotchAI feature changed; the backlog below is unchanged.

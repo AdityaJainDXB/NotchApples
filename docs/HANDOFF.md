@@ -2,6 +2,20 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 23 December 2026 weekly routine (2.2.92)
+
+2.2.92 is a small release on both platforms: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
+
+- **Waiting on the owner:** PR #170 (Quick Add and snippets) and Dependabot #187 to #190 are open; #141 is unchanged; the 16 ideas from #169 are issues #171 to #186 (all but #181 labelled `needs-design`).
+- **Not fixable yet:** the HIGH `rustls-webpki` alert. The old copy comes only from `rumqttc` 0.25.1, the newest release.
+- **MEDIUM (audit), not changed:** `.github/workflows/claude.yml` has no author check of its own (it relies on the action's write-access check); both Claude workflows use tags, not commit SHAs; in the worker, a KV failure after the key is stored releases the promo claim, so the code could be used twice.
+- **MEDIUM (audit), not changed:** with the 128x128 screen signature a blinking text cursor can read as a "slight" change, and `isProgress` counts that for a plain click or key press, so Do It's stall detection may not fire in a text field. Needs a try with a live model (both platforms).
+- **Audit false alarm, do not chase:** `closesOrQuits`, `screenChange`, `outcomeNote` and `ClaudeTranscript` look unused in this repository but are called by the private Mac and Windows modules.
+- **Weekly triage:** `scripts/triage-issues.mjs` has no rule for labels, so #169 and #171 to #186 come back as `attempt`; treat `needs-design` ones as waiting.
+- **LOW, not changed:** the Flight Simulator does not call `loseContext()` on close; `web/pro.html` puts the server's order URI in a link unchecked; `closesOrQuits` does not split keys written with `-` or spaces; `Monitor::new` on Windows can panic only if sysinfo starts returning errors there.
+- **Tests:** `node --test` run inside this checkout fails 12 files because of `~/package.json` on the owner's Mac; run it from a copy elsewhere.
+- **Local copies of the private modules** in this checkout can be older than the private repository; releases fetch the current ones (`scripts/fetch-premium.sh`).
+
 ## 17 December 2026: 2.2.91 (Mac and Windows)
 
 2.2.91 is released on both platforms (PR #164, plus the private repository's PR #2). It closes #153, #154 and #155, and takes in Dependabot #158 to #161 and the Claude Code workflows (#163). Sections below about open PRs and missing releases are history.

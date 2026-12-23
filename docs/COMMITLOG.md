@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: weekly routine, 2.2.92: fixed two memory leaks (Flight Simulator listeners, blank Browser view while closed), escaped a leaderboard value, git-ignored the two ruflo hook files. Open: PR #170 and Dependabot #187-#190, #141, ideas #171-#186, the rustls-webpki alert (rumqttc pins it), MEDIUM audit items in docs/HANDOFF.md.
 - 22 Dec 2026: moved the commit log from CLAUDE.md and AGENTS.md to docs/COMMITLOG.md (they loaded 45k characters of history into every session); fixed the admin key wording. Open: nothing.
 - 17 Dec 2026: #141 moved to the backlog: switching off Brevo's IP block needs a confirmation code the owner cannot receive in India. Open: do it when the owner is back in Dubai, then test 'Lost my key?'.
 - 17 Dec 2026: deployed the license worker (7f0bba35) and room relay (2620b94a) and installed 2.2.91 on the owner's Mac; found Brevo still blocking unapproved IPs for API keys (#141). Open: the owner's decision on that block; Accessibility and Screen Recording need granting again.
