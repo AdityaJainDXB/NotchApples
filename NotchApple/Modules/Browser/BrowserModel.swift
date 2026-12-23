@@ -149,9 +149,9 @@ final class BrowserModel: NSObject, ObservableObject {
         parkTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: Self.parkAfter)
-                guard !Task.isCancelled, let self else { return }
-                let playing = await self.webView.requestMediaPlaybackState() == .playing
-                let capturing = self.webView.cameraCaptureState != .none || self.webView.microphoneCaptureState != .none
+                guard !Task.isCancelled, let self, let view = self.view else { return }     // already released: don't make a new one
+                let playing = await view.requestMediaPlaybackState() == .playing
+                let capturing = view.cameraCaptureState != .none || view.microphoneCaptureState != .none
                 guard !Task.isCancelled else { return }
                 if playing || capturing { continue }
                 self.park()

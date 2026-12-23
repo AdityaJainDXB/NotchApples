@@ -20,6 +20,10 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.92", date: "23 December 2026", headline: "Small memory fixes", items: [
+            "- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory",
+            "- Fixed: the Browser tab can no longer start a blank page in the background while it is closed"
+        ]),
         ReleaseNote(version: "2.2.91", date: "17 December 2026", headline: "Lighter on memory, steadier Do It", items: [
             "- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)",
             "- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour",

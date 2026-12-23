@@ -79,3 +79,7 @@ BRAG NOV26/
 *.key
 *.mobileprovision
 serviceAccount*.json
+
+# Written by the ruflo plugin hook; not part of the project
+.claude/proven-config.json
+.claude/.proven-config-version
