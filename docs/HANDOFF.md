@@ -2,6 +2,10 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 23 December 2026: Claude usage notification (not released)
+
+Branch `claude/usage-models-summary`: the daily "Claude Code today" notification now names today's model, model lists and Token Trail prices are current. It needs the private repository's branch `claude/usage-todays-model` (one line in `ClaudeUsageView.swift`). Merge this repository's side first, or the private branch will not compile.
+
 ## 22 December 2026: issues #141 and #169 (not released)
 
 - **#141 (code side only):** "Lost my key?" and the Mac and Windows email-code screens now say where to write when nothing arrives. The worker's answer is still the same for buyers and non-buyers. Mail itself is still blocked by the Brevo setting (backlog below), and the new worker wording needs a deploy from a copy with `private/`. Keep #141 open.
