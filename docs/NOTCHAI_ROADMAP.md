@@ -21,6 +21,8 @@ For Hey Clicky comparison rows: Equivalent and verified · Better or extended ·
 
 ## Handoff: what remains, for whoever continues (12 November 2026)
 
+23 December 2026 weekly routine: no NotchAI item changed.
+
 **22 December 2026:** no NotchAI feature changed. Issue #169 items 1 (web search, personas, voice) and 2 (built-in AI allowance) touch it and are not started.
 
 **17 December 2026 (2.2.91):** no NotchAI feature changed; the backlog below is unchanged.
