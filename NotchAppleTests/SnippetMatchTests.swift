@@ -6,6 +6,20 @@
 import XCTest
 
 final class SnippetMatchTests: XCTestCase {
+    func testCursor() {
+        let placed = SnippetCursor.place("Hi {cursor},\nThanks") { $0 }
+        XCTAssertEqual(placed.text, "Hi ,\nThanks")
+        XCTAssertEqual(placed.back, 8)
+        XCTAssertEqual(SnippetCursor.place("plain") { $0 }.back, 0)
+    }
+
+    func testSecretWarning() {
+        XCTAssertNotNil(SnippetSafety.warning("password: hunter2"))
+        XCTAssertNotNil(SnippetSafety.warning("card 4111 1111 1111 1111"))
+        XCTAssertNil(SnippetSafety.warning("order 4111 1111 1111 1112"))
+        XCTAssertNil(SnippetSafety.warning("Call me on +971 50 123 4567"))
+    }
+
     func testSearch() {
         XCTAssertEqual(SnippetMatch.rank("sig", title: "Signature", text: "Kind regards"), 0)
         XCTAssertEqual(SnippetMatch.rank("regards", title: "Signature", text: "Kind regards"), 1)

@@ -44,6 +44,42 @@ enum SnippetVariables {
 }
 
 /// Finding snippets, and keeping abbreviations from getting in each other's way. Windows has the same search.
+/// `{cursor}` marks where the typing cursor should end up after a paste.
+enum SnippetCursor {
+    /// The text without its `{cursor}` marks, and how many characters to step left to reach the first one. Each part is
+    /// filled in on its own, so a `{cursor}` that came from the clipboard is left as it is.
+    static func place(_ template: String, render: (String) -> String) -> (text: String, back: Int) {
+        guard let mark = template.range(of: "{cursor}", options: .caseInsensitive) else { return (render(template), 0) }
+        let before = render(String(template[..<mark.lowerBound]))
+        let after = render(String(template[mark.upperBound...]).replacingOccurrences(of: "{cursor}", with: "", options: .caseInsensitive))
+        return (before + after, after.count)
+    }
+}
+
+/// Warns before a secret is saved as a snippet: snippets are kept unencrypted.
+enum SnippetSafety {
+    static func warning(_ text: String) -> String? {
+        let secrets = ["-----BEGIN [A-Z ]*PRIVATE KEY-----", #"\b(sk|ghp|github_pat|AKIA)[-_A-Za-z0-9]{16,}"#,
+                       #"(?i)\b(password|passwd|pin)\s*[:=]\s*\S+"#]
+        if secrets.contains(where: { text.range(of: $0, options: .regularExpression) != nil }) || hasCardNumber(text) {
+            return "This looks like a password, key or card number. Snippets are saved unencrypted."
+        }
+        return nil
+    }
+
+    /// 13 to 19 digits, spaced or dashed, that pass the Luhn check.
+    private static func hasCardNumber(_ text: String) -> Bool {
+        var rest = text[...]
+        while let r = rest.range(of: #"\d(?:[ -]?\d){12,18}"#, options: .regularExpression) {
+            let digits = rest[r].compactMap(\.wholeNumberValue)
+            let sum = digits.reversed().enumerated().reduce(0) { $0 + ($1.offset % 2 == 1 ? ($1.element * 2) / 10 + ($1.element * 2) % 10 : $1.element) }
+            if sum % 10 == 0 { return true }
+            rest = rest[r.upperBound...]
+        }
+        return false
+    }
+}
+
 enum SnippetMatch {
     /// How well a snippet matches, lower is better, nil for not at all. Skipped letters count in the name only.
     static func rank(_ query: String, title: String, text: String) -> Int? {

@@ -37,3 +37,16 @@ export function rank(query, title, text) {
   }
   return 2;
 }
+
+// Windows pastes only, so the cursor can't be moved yet: the mark is taken out instead of being pasted.
+export const stripCursor = (text) => String(text).replace(/\{cursor\}/gi, '');
+
+// Snippets are saved unencrypted, so warn before a secret becomes one. Same rule as the Mac app.
+const luhn = (digits) => [...digits].reverse().reduce((sum, c, i) => sum + (i % 2 ? (c * 2) % 10 + (c > 4 ? 1 : 0) : +c), 0) % 10 === 0;
+
+export function secretWarning(text) {
+  const found = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|ghp|github_pat|AKIA)[-_A-Za-z0-9]{16,}/.test(text)
+    || /\b(password|passwd|pin)\s*[:=]\s*\S+/i.test(text)
+    || (String(text).match(/\d(?:[ -]?\d){12,18}/g) || []).some((run) => luhn(run.replace(/\D/g, '')));
+  return found ? 'This looks like a password, key or card number. Snippets are saved unencrypted.' : null;
+}

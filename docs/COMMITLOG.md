@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: #182 (part of #169): snippet folders, {cursor}, a warning before saving a password, key or card number; snippets pasted from a link or the command palette now fill their variables. Open: not tried in the running app; Windows has no folders and only strips {cursor}; not released.
 - 23 Dec 2026: the daily Claude Code notification named the week's top model as if it were today's (ClaudeUsageSummary.todayByModel); AI model lists and defaults now current (Sonnet 5.6, Opus 5.6, Fable 5.2, Haiku 5.5) with a larger reply limit; Token Trail prices updated. Open: needs the private repo branch claude/usage-todays-model; no request made to a live model; not released.
 - 22 Dec 2026: merged main into the #141/#169 branch (PR #170) after the commit log moved here; only the notes files conflicted. Open: PR #170 not merged.
 - 22 Dec 2026: issues #141 and #169: screens that send a code or key now say where to write if nothing arrives; Quick Add understands "every …" and keeps the title of "Dinner in 3 days"; Snippets have fuzzy search and abbreviation clash handling; 976 Mac, 83 worker and 78 Windows test files pass. Open: worker NOT deployed; Brevo still blocks mail; not released; screens not seen in the running app; the rest of #169 not started (removals need the owner).

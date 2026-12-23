@@ -181,7 +181,7 @@ enum FeatureHub {
         case "snippet":
             if let name = query["name"], let s = SnippetStore.shared.items.first(where: { $0.title.caseInsensitiveCompare(name) == .orderedSame }),
                URLHandler.confirm("Paste the snippet \u{201C}\(s.title)\u{201D}?", detail: "A link or app asked Notch Apple to paste this snippet into the front app.") {
-                PasteHelper.paste(s.text)
+                PasteHelper.paste(snippet: s.text)
             }
         case "activate":
             // notchapple://activate?key=NTCH-…: fills in Settings → License; the user presses Unlock.
@@ -328,7 +328,20 @@ enum Notifier {
 /// Copies text and pastes it into the app in front (the notch never takes focus from it).
 @MainActor
 enum PasteHelper {
-    static func paste(_ text: String) {
+    /// Pastes a snippet with its variables filled in, leaving the cursor at `{cursor}` if it has one.
+    static func paste(snippet template: String) {
+        let placed = SnippetCursor.place(template) { SnippetVariables.render($0) }
+        paste(placed.text, cursorBack: placed.back)
+    }
+
+    /// Steps the typing cursor left in the app in front (arrow key 123).
+    static func moveCursorBack(_ steps: Int, source: CGEventSource?) {
+        for _ in 0..<min(steps, 2000) {
+            for down in [true, false] { CGEvent(keyboardEventSource: source, virtualKey: 123, keyDown: down)?.post(tap: .cghidEventTap) }
+        }
+    }
+
+    static func paste(_ text: String, cursorBack: Int = 0) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         AppDelegate.current?.notch?.closeNotch()
@@ -341,6 +354,7 @@ enum PasteHelper {
                 e?.flags = .maskCommand
                 e?.post(tap: .cghidEventTap)
             }
+            moveCursorBack(cursorBack, source: source)
         }
     }
 }
