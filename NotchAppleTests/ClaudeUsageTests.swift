@@ -16,6 +16,18 @@ final class ClaudeUsageTests: XCTestCase {
 
     // MARK: Reading lines
 
+    func testTodaysTopModelIsNotTheWeeks() {
+        let now = ISO8601DateFormatter().date(from: "2026-10-06T12:00:00Z")!
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let s = ClaudeUsageLogic.summary([
+            entry("2026-10-03T09:00:00Z", tokens: 9_000, model: "claude-sonnet-5-5"),
+            entry("2026-10-06T09:00:00Z", tokens: 500, model: "claude-sonnet-5-6"),
+        ], now: now, calendar: utc)
+        XCTAssertEqual(s.byModel.first?.model, "claude-sonnet-5-5")
+        XCTAssertEqual(s.todayByModel.first?.model, "claude-sonnet-5-6")
+    }
+
     func testParsesAnAssistantReplyWithUsage() throws {
         let line = #"{"type":"assistant","timestamp":"2026-10-06T10:15:30.250Z","requestId":"req_1","message":{"id":"msg_1","model":"claude-opus-4-5-20251101","usage":{"input_tokens":120,"output_tokens":80,"cache_creation_input_tokens":300,"cache_read_input_tokens":4000}}}"#
         let parsed = try XCTUnwrap(ClaudeUsageLogic.parse(line: Data(line.utf8)))

@@ -44,9 +44,14 @@ enum TrailPricing {
     static func price(_ model: String) -> (Double, Double)? {
         let m = model.lowercased()
         if m == "claude chat" { return nil }
-        if m.contains("haiku") { return (m.contains("3-5") || m.contains("3.5") || m.contains("3-haiku")) ? (0.8, 4) : (1, 5) }
-        if m.contains("sonnet") { return (3, 15) }
+        if m.contains("haiku") {
+            if m.contains("haiku-5") { return (0.1, 0.5) }
+            return (m.contains("3-5") || m.contains("3.5") || m.contains("3-haiku")) ? (0.8, 4) : (1, 5)
+        }
+        if m.contains("sonnet") { return m.contains("sonnet-5") ? (2, 10) : (3, 15) }
+        if m.contains("opus-5-5") || m.contains("opus-5-6") { return (4, 20) }
         if m.contains("opus") { return (m.contains("opus-4-1") || m.contains("opus-4-2025") || m.contains("3-opus")) ? (15, 75) : (5, 25) }
+        if m.contains("fable") { return m.contains("fable-5-2") ? (8, 40) : (10, 50) }
         return nil
     }
 

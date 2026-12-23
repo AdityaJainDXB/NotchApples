@@ -114,7 +114,7 @@ enum AIProvider: String, CaseIterable, Identifiable, Codable {
         case .openRouter: "meta-llama/llama-3.3-70b-instruct:free"
         case .ollama: "llama3.2"
         case .apple: "on-device"
-        case .claude: "claude-sonnet-5"
+        case .claude: "claude-sonnet-5-6"
         case .openAI: "gpt-4o-mini"
         case .deepSeek: "deepseek-chat"
         case .hosted: "notch-fast"
