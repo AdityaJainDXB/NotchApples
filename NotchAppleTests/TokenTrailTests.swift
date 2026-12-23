@@ -74,6 +74,8 @@ final class TokenTrailTests: XCTestCase {
         XCTAssertEqual(TrailPricing.price("claude-sonnet-5-6")?.1, 10)
         XCTAssertEqual(TrailPricing.price("claude-sonnet-4-5")?.1, 15)
         XCTAssertEqual(TrailPricing.price("claude-haiku-5-5")?.0, 0.1)
+        XCTAssertEqual(TrailPricing.value("claude-opus-5-6", [0, 0, 0, 1_000_000])!, 0.2, accuracy: 0.0001)
+        XCTAssertEqual(TrailPricing.value("claude-fable-5-2", [0, 0, 0, 1_000_000])!, 0.2, accuracy: 0.0001)
         XCTAssertNil(TrailPricing.price("claude chat"))
         XCTAssertEqual(TrailPricing.value("claude-opus-4-5", [0, 0, 1_000_000, 1_000_000])!, 5 * 1.25 + 5 * 0.1, accuracy: 0.0001)
     }
