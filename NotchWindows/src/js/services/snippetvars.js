@@ -45,7 +45,7 @@ export const stripCursor = (text) => String(text).replace(/\{cursor\}/gi, '');
 const luhn = (digits) => [...digits].reverse().reduce((sum, c, i) => sum + (i % 2 ? (c * 2) % 10 + (c > 4 ? 1 : 0) : +c), 0) % 10 === 0;
 
 export function secretWarning(text) {
-  const found = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|ghp|github_pat|AKIA)[-_A-Za-z0-9]{16,}/.test(text)
+  const found = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk[-_](?=[-_A-Za-z]*[0-9])|ghp_|github_pat_|AKIA)[-_A-Za-z0-9]{16,}/.test(text)
     || /\b(password|passwd|pin)\s*[:=]\s*\S+/i.test(text)
     || (String(text).match(/\d(?:[ -]?\d){12,18}/g) || []).some((run) => luhn(run.replace(/\D/g, '')));
   return found ? 'This looks like a password, key or card number. Snippets are saved unencrypted.' : null;

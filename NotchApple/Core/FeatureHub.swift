@@ -336,8 +336,16 @@ enum PasteHelper {
 
     /// Steps the typing cursor left in the app in front (arrow key 123).
     static func moveCursorBack(_ steps: Int, source: CGEventSource?) {
-        for _ in 0..<min(steps, 2000) {
-            for down in [true, false] { CGEvent(keyboardEventSource: source, virtualKey: 123, keyDown: down)?.post(tap: .cghidEventTap) }
+        guard steps > 0 else { return }
+        // Give the app a moment to take the paste in, and clear ⌘ so ← doesn't jump to the start of the line.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            for _ in 0..<min(steps, 2000) {
+                for down in [true, false] {
+                    let e = CGEvent(keyboardEventSource: source, virtualKey: 123, keyDown: down)
+                    e?.flags = []
+                    e?.post(tap: .cghidEventTap)
+                }
+            }
         }
     }
 

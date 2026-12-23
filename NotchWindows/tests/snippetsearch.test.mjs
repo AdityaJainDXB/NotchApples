@@ -11,5 +11,7 @@ assert.equal(stripCursor('Hi {cursor},\nThanks {Cursor}'), 'Hi ,\nThanks ');
 assert.ok(secretWarning('password: hunter2'));
 assert.ok(secretWarning('card 4111 1111 1111 1111'));
 assert.equal(secretWarning('order 4111 1111 1111 1112'), null);
+assert.ok(secretWarning('sk-proj4abcdefghijklmnop'));
+assert.equal(secretWarning('see skills-for-the-new-year'), null);
 assert.equal(secretWarning('Call me on +971 50 123 4567'), null);
 console.log('snippet search: ok');

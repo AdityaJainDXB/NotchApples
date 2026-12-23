@@ -17,6 +17,8 @@ final class SnippetMatchTests: XCTestCase {
         XCTAssertNotNil(SnippetSafety.warning("password: hunter2"))
         XCTAssertNotNil(SnippetSafety.warning("card 4111 1111 1111 1111"))
         XCTAssertNil(SnippetSafety.warning("order 4111 1111 1111 1112"))
+        XCTAssertNotNil(SnippetSafety.warning("sk-proj4abcdefghijklmnop"))
+        XCTAssertNil(SnippetSafety.warning("see skills-for-the-new-year"))
         XCTAssertNil(SnippetSafety.warning("Call me on +971 50 123 4567"))
     }
 

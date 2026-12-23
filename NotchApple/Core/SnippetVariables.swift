@@ -59,7 +59,7 @@ enum SnippetCursor {
 /// Warns before a secret is saved as a snippet: snippets are kept unencrypted.
 enum SnippetSafety {
     static func warning(_ text: String) -> String? {
-        let secrets = ["-----BEGIN [A-Z ]*PRIVATE KEY-----", #"\b(sk|ghp|github_pat|AKIA)[-_A-Za-z0-9]{16,}"#,
+        let secrets = ["-----BEGIN [A-Z ]*PRIVATE KEY-----", #"\b(sk[-_](?=[-_A-Za-z]*[0-9])|ghp_|github_pat_|AKIA)[-_A-Za-z0-9]{16,}"#,
                        #"(?i)\b(password|passwd|pin)\s*[:=]\s*\S+"#]
         if secrets.contains(where: { text.range(of: $0, options: .regularExpression) != nil }) || hasCardNumber(text) {
             return "This looks like a password, key or card number. Snippets are saved unencrypted."
