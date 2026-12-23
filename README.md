@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.91</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.92</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,11 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.92 · Windows 2.2.92 BETA · 23 December 2026 · Small memory fixes
+
+- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory
+- Fixed: the Browser tab can no longer start a blank page in the background while it is closed
+
 ### Mac 2.2.91 · Windows 2.2.91 BETA · 17 December 2026 · Lighter on memory, steadier Do It
 
 - Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)
@@ -165,15 +170,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing
 - Fixed: a plugin that cannot be stopped no longer closes the app
 
-### Mac 2.2.89 · Windows 2.2.89 BETA · 11 December 2026 · Follow-up fixes
-
-- Fixed: the check that stops an old list of turned-off keys from being replayed no longer depends on your Mac's clock, so a Mac with a wrong date does not lose its Pro or Ultimate key after 72 hours
-- Fixed: a plugin that prints and exits quickly no longer shows nothing or a cut-off line
-- Fixed: when an update cannot be installed, the notification saying so now actually appears
-- Changed: notchapple://grab and notchapple://markup now ask before they read the screen; note and to-do links keep at most 500 characters
-- Changed: the iPhone companion server accepts at most 32 connections at once
-- Windows: Fixed: copying a very large image from the clipboard history is refused instead of using all memory
-- Windows: Changed: the same server-side fixes as the Mac apply (turned-off keys, free promo codes, IPv6 lock-outs)
 
 ## Plugins
 

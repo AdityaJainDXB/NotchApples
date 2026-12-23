@@ -2,6 +2,8 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: merged main (2.2.92) into the PR #170 branch; only docs conflicted and both sides were kept. Open: PR #170 not merged.
+- 23 Dec 2026: weekly routine, 2.2.92: fixed two memory leaks (Flight Simulator listeners, blank Browser view while closed), escaped a leaderboard value, git-ignored the two ruflo hook files. Open: PR #170 and Dependabot #187-#190, #141, ideas #171-#186, the rustls-webpki alert (rumqttc pins it), MEDIUM audit items in docs/HANDOFF.md.
 - 22 Dec 2026: merged main into the #141/#169 branch (PR #170) after the commit log moved here; only the notes files conflicted. Open: PR #170 not merged.
 - 22 Dec 2026: issues #141 and #169: screens that send a code or key now say where to write if nothing arrives; Quick Add understands "every …" and keeps the title of "Dinner in 3 days"; Snippets have fuzzy search and abbreviation clash handling; 976 Mac, 83 worker and 78 Windows test files pass. Open: worker NOT deployed; Brevo still blocks mail; not released; screens not seen in the running app; the rest of #169 not started (removals need the owner).
 - 22 Dec 2026: moved the commit log from CLAUDE.md and AGENTS.md to docs/COMMITLOG.md (they loaded 45k characters of history into every session); fixed the admin key wording. Open: nothing.
