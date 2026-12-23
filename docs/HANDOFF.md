@@ -4,7 +4,7 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 
 ## 23 December 2026 weekly routine (2.2.92)
 
-2.2.92 is a small release on both platforms: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
+2.2.92 is released on Mac and Windows (win-v2.2.92, pre-release); not installed on the owner's Mac. Old releases pruned (v2.2.73, win-v2.2.80; far more than four of each remain). It is a small release: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
 
 - **Waiting on the owner:** PR #170 (Quick Add and snippets) and Dependabot #187 to #190 are open; #141 is unchanged; the 16 ideas from #169 are issues #171 to #186 (all but #181 labelled `needs-design`).
 - **Not fixable yet:** the HIGH `rustls-webpki` alert. The old copy comes only from `rumqttc` 0.25.1, the newest release.
