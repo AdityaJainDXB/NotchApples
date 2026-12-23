@@ -2,8 +2,11 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: merged the PR #170 branch into the notification branch (PR #191); only the commit log conflicted, both sides kept. Open: PR #191 not merged.
 - 23 Dec 2026: Token Trail charges cached reads at the newer models' lower rate; handoff names the private branch the notification fix needs. Open: Haiku 5.5, Sonnet 5 and older Fable read rates left at 0.1x, unchecked.
 - 23 Dec 2026: the daily Claude Code notification named the week's top model as if it were today's (ClaudeUsageSummary.todayByModel); AI model lists and defaults now current (Sonnet 5.6, Opus 5.6, Fable 5.2, Haiku 5.5) with a larger reply limit; Token Trail prices updated. Open: needs the private repo branch claude/usage-todays-model; no request made to a live model; not released.
+- 23 Dec 2026: merged main (weekly routine record) into the PR #170 branch; only the commit log conflicted, both sides kept. Open: PR #170 not merged.
+- 23 Dec 2026: released 2.2.92 on Mac and Windows, pruned v2.2.73 and win-v2.2.80, latest.json says 2.2.92. Open: not installed on the owner's Mac; many more than four releases of each kind remain (the script deletes one per run).
 - 23 Dec 2026: merged main (2.2.92) into the PR #170 branch; only docs conflicted and both sides were kept. Open: PR #170 not merged.
 - 23 Dec 2026: weekly routine, 2.2.92: fixed two memory leaks (Flight Simulator listeners, blank Browser view while closed), escaped a leaderboard value, git-ignored the two ruflo hook files. Open: PR #170 and Dependabot #187-#190, #141, ideas #171-#186, the rustls-webpki alert (rumqttc pins it), MEDIUM audit items in docs/HANDOFF.md.
 - 22 Dec 2026: merged main into the #141/#169 branch (PR #170) after the commit log moved here; only the notes files conflicted. Open: PR #170 not merged.
