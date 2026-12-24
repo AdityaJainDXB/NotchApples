@@ -23,7 +23,10 @@ struct VoiceNote: Codable, Identifiable, Equatable {
     var summary: String?
     /// The calendar meeting this was recorded for (Ultimate). Optional so older notes still load.
     var meeting: String?
-    var title: String { meeting ?? transcript.map { String($0.prefix(60)) } ?? "Voice note" }
+    var title: String {
+        if let meeting { return meeting }
+        return transcript.flatMap { $0.isEmpty ? nil : String($0.prefix(60)) } ?? "Voice note"
+    }
 }
 
 @MainActor

@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 24 Dec 2026: a voice note with no speech is called "Voice note" instead of having a blank title. Open: nothing new.
 - 24 Dec 2026: 2.2.93: another round on #169 (citations, AI allowance, themes, Markets, flights, Voice Notes, Screen Time, focus, browser video, sync, Pro page) and the release notes. Open: see the 24 December section of the handoff.
 - 24 Dec 2026: merged main (PRs #170, #191, #192) into the PR #193 branch; only the commit log conflicted, both sides kept. Open: none for this merge.
 - 23 Dec 2026: parts of #172 and #185: using up the day's included AI messages shows a plain note with a button to your own key, and the account screen says what syncs and what stays on the Mac. Open: no allowance counter (needs a worker change), no status indicator; not seen in the running app.
