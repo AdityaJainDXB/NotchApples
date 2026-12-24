@@ -6,7 +6,7 @@
 import { el, load, save, uid, dayLabel, fmtTime } from '../store.js';
 import { iconBtn, menu, toast, prompt, empty, holdButton, undoToast } from '../ui.js';
 import * as R from '../services/reminders.js';
-import { parseWhen } from './quickadd.js';
+import { parseWhen } from '../services/quickaddlogic.js';
 import { RULES, nextDue, ruleLabel } from '../services/recur.js';
 import { PRIORITIES, PRIORITY_COLOUR, PRIORITY_NAME, orderTodos, priorityOf, splitPriority } from '../services/todologic.js';
 

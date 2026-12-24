@@ -29,6 +29,24 @@ enum MeetingSummaryLogic {
         """
     }
 
+    /// The AI request for an ordinary voice note.
+    static func voiceNotePrompt(transcript: String) -> String {
+        """
+        This is a transcript of a voice note someone recorded for themselves. Reply with exactly three short bullet points (fewer if little was said) that keep the names, numbers and dates they mentioned.
+        If they said they need to do something, add a blank line and then one line per task, starting with "- [ ]" and a verb. Include a deadline only if they gave one. If there are no tasks, stop after the bullets.
+        Add no title, headings or comments. The speech recogniser may have misheard words, so don't guess at a name that makes no sense.
+
+        \(transcript)
+        """
+    }
+
+    /// Markdown task boxes drawn as real ones, since the app's text view shows "- [ ]" as typed.
+    static func checkboxes(_ reply: String) -> String {
+        reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: #"(?m)^[ \t]*[-*] \[ ?\] ?"#, with: "☐ ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?m)^[ \t]*[-*] \[[xX]\] ?"#, with: "☑ ", options: .regularExpression)
+    }
+
     /// The text added to the meeting's note: a Summary heading, then the AI's reply.
     static func noteSection(summary: String) -> String {
         "\n\n## Summary (recorded)\n" + summary.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"

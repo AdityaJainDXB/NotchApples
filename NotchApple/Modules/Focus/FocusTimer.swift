@@ -174,12 +174,15 @@ final class FocusTimer: ObservableObject {
         endDate = nil
         setDND(false)
         if finished == .focus {
-            if notify { logMinutes(workMinutes) }
             if completedDay != today { completedDay = today; completedToday = 0 }
-            completedToday += 1
+            // A skipped session doesn't count towards today or the long break.
+            if notify {
+                logMinutes(workMinutes)
+                completedToday += 1
+            }
             sessionsToday = completedToday
             // Every 4th focus session earns a long break.
-            phase = completedToday % 4 == 0 ? .longBreak : .shortBreak
+            phase = notify && completedToday % 4 == 0 ? .longBreak : .shortBreak
         } else {
             phase = .focus
         }
@@ -192,7 +195,7 @@ final class FocusTimer: ObservableObject {
     private func announce(_ finished: Phase) {
         NSSound(named: "Glass")?.play()
         let content = UNMutableNotificationContent()
-        content.title = finished == .focus ? "Focus session done 🎉" : "Break's over"
+        content.title = finished == .focus ? "Focus session done" : "Break's over"
         content.body = finished == .focus
             ? "Time for a \(phase == .longBreak ? "\(longBreakMinutes)" : "\(breakMinutes)")-minute break."
             : "Ready for another \(workMinutes)-minute focus session?"

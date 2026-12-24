@@ -98,6 +98,7 @@ extension AIClient {
                     let request = try await makeStreamRequest(history, provider: provider, model: model, system: system)
                     let (bytes, response) = try await URLSession.shared.bytes(for: request)
                     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    if provider == .hosted { await AIAllowance.shared.note(response) }
                     if !(200..<300).contains(status) {
                         var body = Data()
                         for try await b in bytes { body.append(b); if body.count > 20_000 { break } }

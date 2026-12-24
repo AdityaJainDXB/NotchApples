@@ -189,6 +189,29 @@ enum HostedAI {
     }
 }
 
+/// How many of today's included messages are left. The server says so with every answer.
+@MainActor
+final class AIAllowance: ObservableObject {
+    static let shared = AIAllowance()
+    @Published private var left: Int?
+    private var day = ""
+
+    func note(_ response: URLResponse) {
+        guard let value = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "x-ai-remaining").flatMap({ Int($0) }) else { return }
+        day = Self.utcDay(.now)
+        left = value
+    }
+
+    /// Nil until the first answer of the day, and for keys with no real limit.
+    var label: String? {
+        guard let left, day == Self.utcDay(.now), left < 500 else { return nil }
+        return left == 1 ? "1 message left today" : "\(left) messages left today"
+    }
+
+    /// The server counts days in UTC.
+    private static func utcDay(_ date: Date) -> String { String(ISO8601DateFormatter().string(from: date).prefix(10)) }
+}
+
 /// What the hosted AI needs from licensing, so the AI layer doesn't depend on the licensing code.
 protocol AIAuthProvider {
     func serverURL() async -> URL?

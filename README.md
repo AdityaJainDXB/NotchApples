@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.92</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.93</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,27 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.93 · Windows 2.2.93 BETA · 24 December 2026 · Clearer Markets, Voice Notes and snippets
+
+- Fixed: the daily Claude Code notification names the model you used most today, not this week's; the AI model lists and Token Trail prices are current
+- Added: snippet folders, a {cursor} marker, fuzzy search, and a warning before you save something that looks like a password, key or card number
+- Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
+- Changed: web search answers cite sources with small raised numbers you can click, instead of a long list at the end
+- Added: Notch Apple AI shows how many messages are left today, and running out shows a plain note with a button to use your own key
+- Changed: Markets shows when each price is from and says so when it couldn't update; flights show in the air, on the ground, no signal or couldn't check
+- Changed: Voice Notes has a waveform, editable transcripts and shorter summaries with tick boxes, and says when Apple's servers do the transcribing
+- Changed: Screen Time compares this week with the one before; changing a limit lets it warn you again the same day
+- Changed: six themes come first with a preview as you point at them; all the others are under More themes
+- Fixed: skipping a focus session no longer counts it as done
+- Fixed: browser skip and speed find the right video on more sites
+- Changed: the account screen says exactly what syncs, and shows when a save didn't get through
+- Windows: Fixed: Quick Add and To-do no longer fail on "tomorrow", "today" or a weekday, and "Room 12" is no longer read as a date
+- Windows: Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
+- Windows: Added: fuzzy snippet search, and a warning before you save something that looks like a password, key or card number
+- Windows: Added: Quick Add reads a time in another zone, such as "3pm EST", and shows it on your clock
+- Windows: Added: snippet folders
+- Windows: Changed: the AI model list is current
+
 ### Mac 2.2.92 · Windows 2.2.92 BETA · 23 December 2026 · Small memory fixes
 
 - Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory
@@ -164,12 +185,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Changed: Do It asks before it closes a window or a tab or quits an app (#146)
 - Windows: Fixed: an update download that does not state its size now stops at 400 MB
 - Windows: Changed: the app is built on newer versions of its libraries (system readings, file search, media controls, file sharing, printer connection)
-
-### Mac 2.2.90 · 13 December 2026 · Plugin fixes
-
-- Fixed: a plugin that leaves a program writing output behind no longer keeps a processor core busy and stops refreshing
-- Fixed: a plugin that cannot be stopped no longer closes the app
-
 
 ## Plugins
 

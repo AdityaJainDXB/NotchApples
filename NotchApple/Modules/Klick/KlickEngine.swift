@@ -192,6 +192,7 @@ final class KlickEngine: ObservableObject {
                 guard let self, self.engine.isRunning, Date.now.timeIntervalSince(self.lastKey) >= 14 else { return }
                 self.players.forEach { $0.stop() }
                 self.engine.stop()
+                self.engine.prepare()       // so the next key starts it without a wait
             }
         }
         idleStop = work

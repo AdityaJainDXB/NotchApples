@@ -1,114 +1,13 @@
 // Quick Add (Pro), from the Mac's QuickAddView: type "Dentist tomorrow 3pm" or
 // "remind me to pay rent on the 1st". Reminders become to-dos with a reminder;
 // events open in your calendar app (Outlook, Calendar…) as an .ics invitation.
-// `parseWhen` is shared with the To-do tab.
+// The parsing is in services/quickaddlogic.js, shared with the To-do tab.
 
 import { el, load, save, dayLabel, fmtTime } from '../store.js';
 import { invoke } from '../native.js';
 import { toast, segmented } from '../ui.js';
 import * as R from '../services/reminders.js';
-import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule } from '../services/quickaddlogic.js';
-
-const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const monthIndex = (w) => MONTHS.findIndex((m) => m.startsWith(w.toLowerCase().slice(0, 3)) && w.length >= 3);
-
-/// Finds a date/time in text. Returns { date, hasTime, text } where text has the
-/// date words removed, or { date: null, text } when there is none.
-export function parseWhen(input, now = new Date()) {
-  let text = ` ${input} `;
-  let day = null;              // a Date at midnight
-  let hour = null, minute = 0;
-  const eat = (re) => { const m = text.match(re); if (m) text = text.replace(m[0], ' '); return m; };
-  const at0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const today = at0(now);
-
-  // Relative: "in 20 minutes", "in 2 hours", "in 3 days", "in a week".
-  let m = eat(/\bin\s+(an?|\d+(?:\.\d+)?)\s*(min(?:ute)?s?|h(?:ou)?rs?|hours?|days?|weeks?)\b/i);
-  if (m) {
-    const n = /^an?$/i.test(m[1]) ? 1 : Number(m[1]);
-    const unit = m[2].toLowerCase();
-    const ms = unit.startsWith('min') ? 60e3 : unit.startsWith('h') ? 3600e3 : unit.startsWith('d') ? 864e5 : 7 * 864e5;
-    const date = new Date(now.getTime() + n * ms);
-    return { date, hasTime: !/^(d|w)/.test(unit), text: clean(text) };
-  }
-
-  if ((m = eat(/\b(day after tomorrow)\b/i))) day = new Date(today.getTime() + 2 * 864e5);
-  else if ((m = eat(/\b(tomorrow|tmrw|tmr)\b/i))) day = new Date(today.getTime() + 864e5);
-  else if ((m = eat(/\b(today)\b/i))) day = today;
-  else if ((m = eat(/\b(tonight)\b/i))) { day = today; hour = 20; }
-  else if ((m = eat(/\bnext week\b/i))) { day = new Date(today.getTime() + ((8 - today.getDay()) % 7 || 7) * 864e5); }
-  else if ((m = eat(/\bnext month\b/i))) { day = new Date(today.getFullYear(), today.getMonth() + 1, 1); }
-
-  // Weekdays: "friday", "next monday", "this sat".
-  if (!day && (m = eat(new RegExp(`\\b(?:(next|this|on)\\s+)?(${DAYS.map((d) => `${d.slice(0, 3)}(?:${d.slice(3)})?`).join('|')})\\b`, 'i')))) {
-    const target = DAYS.findIndex((d) => d.startsWith(m[2].toLowerCase().slice(0, 3)));
-    day = nextWeekday(target, today, (m[1] || '').toLowerCase() === 'next');
-  }
-
-  // "12 March", "March 12th", "12th of march" (with an optional year).
-  if (!day && (m = eat(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]{3,9})\.?(?:\s+(\d{4}))?\b/i)) && monthIndex(m[2]) >= 0) {
-    day = new Date(Number(m[3] || now.getFullYear()), monthIndex(m[2]), Number(m[1]));
-  } else if (m && monthIndex(m[2]) < 0) { text = ` ${input} `; m = null; }
-  if (!day && (m = eat(/\b([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i)) && monthIndex(m[1]) >= 0) {
-    day = new Date(Number(m[3] || now.getFullYear()), monthIndex(m[1]), Number(m[2]));
-  } else if (m && monthIndex(m[1]) < 0) { m = null; text = text; }
-
-  // "on the 1st", "the 15th".
-  if (!day && (m = eat(/\b(?:on\s+)?the\s+(\d{1,2})(?:st|nd|rd|th)\b/i))) {
-    const d = Number(m[1]);
-    day = new Date(today.getFullYear(), today.getMonth(), d);
-    if (day < today) day = new Date(today.getFullYear(), today.getMonth() + 1, d);
-  }
-
-  // "12/3" or "3/12": day/month, except in the US.
-  if (!day && (m = eat(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))) {
-    const us = /^en-US/.test(navigator.language || '');
-    const [a, b] = [Number(m[1]), Number(m[2])];
-    const [dd, mm] = us ? [b, a] : [a, b];
-    const y = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : now.getFullYear();
-    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) day = new Date(y, mm - 1, dd);
-  }
-
-  // Times: "3pm", "3:30 pm", "at 15:30", "noon", "midnight", "morning".
-  if ((m = eat(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)\b/i))) {
-    hour = Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0); minute = Number(m[2] || 0);
-  } else if ((m = eat(/\b(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)\b/))) {
-    hour = Number(m[1]); minute = Number(m[2]);
-  } else if ((m = eat(/\bat\s+(\d{1,2})\b/i)) && Number(m[1]) <= 23) {
-    hour = Number(m[1]);
-    if (hour < 8) hour += 12; // "at 3" means the afternoon
-  } else if ((m = eat(/\b(noon|midday)\b/i))) hour = 12;
-  else if ((m = eat(/\bmidnight\b/i))) hour = 0;
-  else if ((m = eat(/\b(in the\s+)?morning\b/i))) hour = 9;
-  else if ((m = eat(/\b(in the\s+)?afternoon\b/i))) hour = 15;
-  else if ((m = eat(/\b(in the\s+)?evening\b/i))) hour = 18;
-
-  if (!day && hour === null) return { date: null, hasTime: false, text: input.trim() };
-  if (!day) {
-    day = today;
-    // A time that has already passed today means tomorrow.
-    if (hour < now.getHours() || (hour === now.getHours() && minute <= now.getMinutes())) day = new Date(today.getTime() + 864e5);
-  }
-  const hasTime = hour !== null;
-  const date = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hasTime ? hour : 9, hasTime ? minute : 0);
-  return { date, hasTime, text: clean(text) };
-}
-
-function clean(text) {
-  return text.replace(/\b(remind me to|remind me|reminder to|reminder|on|at|by|due)\s*$/i, ' ')
-    .replace(/^\s*(remind me to|remind me|reminder to|reminder:?)\s+/i, '')
-    .replace(/\s+(on|at|by|due)\s*$/i, '')
-    .replace(/\s{2,}/g, ' ').trim().replace(/^[,;:-]\s*/, '').replace(/[,;:-]\s*$/, '');
-}
-
-/// parseWhen plus repeats. Only Quick Add uses it: the To-do tab's items don't repeat.
-function parseQuick(input) {
-  const found = repetition(input);
-  if (!found) return { ...parseWhen(input), rule: null };
-  const w = parseWhen(found.rest);
-  return { date: firstOf(found.rule, w.date, w.hasTime), hasTime: w.hasTime, text: clean(w.text), rule: found.rule };
-}
+import { parseQuick, reminderDue, summary, rrule } from '../services/quickaddlogic.js';
 
 /// An .ics invitation the calendar app opens.
 function ics({ title, start, minutes = 60, allDay = false, rule = null }) {

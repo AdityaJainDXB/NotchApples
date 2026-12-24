@@ -22,6 +22,9 @@ final class MarketsModel: ObservableObject {
         var change: Double          // percent since the previous close
         var points: [Double] = []   // today's prices for the sparkline
         var currency = "USD"
+        var asOf = Date.now         // when the exchange last gave this price
+
+        var text: String { Money.text(price, currency) }
     }
 
     @AppStorage("markets.symbols") private var symbolsRaw = "AAPL,MSFT,BTC,ETH"
@@ -73,7 +76,7 @@ final class MarketsModel: ObservableObject {
             let coins = list.compactMap { s in Self.coinID(s).map { (s, $0) } }
             if !coins.isEmpty, let c = await Self.cryptoQuotes(coins.map(\.1)) {
                 for (s, id) in coins { if let q = c[id] { out[s] = q } else { bad.insert(s) } }
-            }
+            } else { bad.formUnion(coins.map(\.0)) }
             for s in list where Self.coinID(s) == nil {
                 if let q = await Self.stockQuote(s) { out[s] = q } else { bad.insert(s) }
             }
@@ -99,11 +102,11 @@ final class MarketsModel: ObservableObject {
 
     nonisolated private static func cryptoQuotes(_ ids: [String]) async -> [String: Quote]? {
         let joined = ids.joined(separator: ",")
-        guard let url = URL(string: "https://api.coingecko.com/api/v3/simple/price?ids=\(joined)&vs_currencies=usd&include_24hr_change=true"),
+        guard let url = URL(string: "https://api.coingecko.com/api/v3/simple/price?ids=\(joined)&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true"),
               let (data, r) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15)),
               (r as? HTTPURLResponse)?.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: [String: Double]] else { return nil }
-        return json.compactMapValues { v in v["usd"].map { Quote(price: $0, change: v["usd_24h_change"] ?? 0) } }
+        return json.compactMapValues { v in v["usd"].map { Quote(price: $0, change: v["usd_24h_change"] ?? 0, asOf: v["last_updated_at"].map(Date.init(timeIntervalSince1970:)) ?? .now) } }
     }
 
     nonisolated private static func stockQuote(_ symbol: String) async -> Quote? {
@@ -118,7 +121,8 @@ final class MarketsModel: ObservableObject {
               let price = meta["regularMarketPrice"] as? Double else { return nil }
         let prev = (meta["chartPreviousClose"] as? Double) ?? (meta["previousClose"] as? Double) ?? price
         let closes = ((((result["indicators"] as? [String: Any])?["quote"] as? [[String: Any]])?.first)?["close"] as? [Double?])?.compactMap { $0 } ?? []
-        return Quote(price: price, change: prev > 0 ? (price - prev) / prev * 100 : 0, points: closes, currency: meta["currency"] as? String ?? "USD")
+        return Quote(price: price, change: prev > 0 ? (price - prev) / prev * 100 : 0, points: closes, currency: meta["currency"] as? String ?? "USD",
+                     asOf: (meta["regularMarketTime"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now)
     }
 }
 
@@ -140,7 +144,7 @@ struct MarketsView: View {
                     ForEach(model.symbols, id: \.self) { s in row(s) }
                 }
             }
-            Text("Crypto from CoinGecko, stocks from Yahoo Finance (may be delayed). Click the pin to show one beside the notch.")
+            Text("Crypto from CoinGecko. Stocks from Yahoo Finance, which may be delayed.")
                 .font(.system(size: 10)).foregroundStyle(Theme.textSecondary)
         }
         .onAppear { model.viewing = true }
@@ -154,17 +158,19 @@ struct MarketsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.uppercased()).font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
                 if let q {
-                    Text(q.currency == "USD" ? "$\(MarketsModel.short(q.price))" : "\(MarketsModel.short(q.price)) \(q.currency)").font(.system(size: 12, design: .rounded)).monospacedDigit().foregroundStyle(.white)
+                    Text(q.text).font(.system(size: 12, design: .rounded)).monospacedDigit().foregroundStyle(.white)
                     Text(String(format: "%@%.2f%%", up ? "+" : "−", abs(q.change))).font(.system(size: 11, weight: .semibold)).monospacedDigit()
                         .foregroundStyle(up ? .green : .red)
+                    let age = PriceAge.label(asOf: q.asOf, now: .now, failed: model.failed.contains(s))
+                    Text(age.text).font(.system(size: 9)).foregroundStyle(age.stale ? .orange : Theme.textSecondary)
                 } else if model.failed.contains(s) {
-                    Text("Not found").font(.system(size: 11)).foregroundStyle(.orange)
+                    Text("No price. Check the symbol or your connection.").font(.system(size: 10)).foregroundStyle(.orange)
                 } else {
                     ProgressView().controlSize(.small)
                 }
             }
             Spacer(minLength: 4)
-            if let q, q.points.count > 2 { Sparkline(points: q.points, up: up).frame(width: 70, height: 28) }
+            if let q, q.points.count > 2 { Sparkline(points: q.points, up: up).frame(width: 70, height: 28).opacity(model.failed.contains(s) ? 0.4 : 1) }
             VStack(spacing: 2) {
                 IconButton(systemImage: model.pinned == s ? "pin.fill" : "pin", help: model.pinned == s ? "Unpin from the notch" : "Show beside the notch") { model.togglePin(s) }
                 IconButton(systemImage: "xmark", help: "Remove") { model.remove(s) }
@@ -173,7 +179,7 @@ struct MarketsView: View {
         .padding(8)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(q.map { "\(s), \(MarketsModel.short($0.price)), \(up ? "up" : "down") \(String(format: "%.2f", abs($0.change))) percent" } ?? s)
+        .accessibilityLabel(q.map { "\(s), \($0.text), \(up ? "up" : "down") \(String(format: "%.2f", abs($0.change))) percent" } ?? s)
     }
 }
 

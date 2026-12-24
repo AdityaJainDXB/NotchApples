@@ -22,7 +22,11 @@ final class ScreenTimeModel: ObservableObject {
     /// "yyyy-MM-dd" → bundle ID → seconds.
     @Published private(set) var days: [String: [String: Double]] = [:]
     /// Bundle ID → minutes per day.
-    @Published var limits: [String: Int] = [:] { didSet { UserDefaults.standard.set(limits, forKey: "screenTime.limits") } }
+    @Published var limits: [String: Int] = [:] { didSet {
+        UserDefaults.standard.set(limits, forKey: "screenTime.limits")
+        // A limit you just changed should warn again when it is reached.
+        for app in limits.keys where limits[app] != oldValue[app] { warned.remove(Self.key(.now) + app) }
+    } }
     @Published var blocked: [String] = [] { didSet { UserDefaults.standard.set(blocked, forKey: "blocker.apps") } }
     @AppStorage("blocker.enabled") var blockerEnabled = true
     @Published private(set) var blockedCount = 0
@@ -133,6 +137,14 @@ final class ScreenTimeModel: ObservableObject {
         }
     }
 
+    /// Daily totals, yesterday first. Days with nothing recorded are 0.
+    func pastDays(_ count: Int) -> [Double] {
+        (1...count).map { back in
+            let d = Calendar.current.date(byAdding: .day, value: -back, to: .now)!
+            return (days[Self.key(d)] ?? [:]).values.reduce(0, +)
+        }
+    }
+
     static func name(_ bundle: String) -> String {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle)
             .map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? bundle
@@ -188,8 +200,15 @@ struct ScreenTimeView: View {
                         }
                     }
                     .frame(maxHeight: .infinity, alignment: .bottom)
-                    Text("Weekly average \(ScreenTimeModel.format(week.map(\.seconds).reduce(0, +) / 7))")
-                        .font(.system(size: 10)).foregroundStyle(Theme.textSecondary)
+                    let trend = WellbeingLogic.weekTrend(model.pastDays(14))
+                    if let average = trend.average {
+                        Text("Usually \(ScreenTimeModel.format(average)) a day").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                    }
+                    if let change = trend.change {
+                        Label(change == 0 ? "Same as last week" : "\(abs(change))% \(change < 0 ? "less" : "more") than the week before",
+                              systemImage: change == 0 ? "equal" : change < 0 ? "arrow.down.right" : "arrow.up.right")
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(change <= 0 ? .green : .orange)
+                    }
                 }
             }
             .frame(width: 200)

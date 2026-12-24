@@ -10,6 +10,20 @@
 import Foundation
 
 enum WellbeingLogic {
+    // MARK: Screen time
+
+    /// The daily average over the last seven full days, and its change in percent from the seven before.
+    /// `days` holds totals with yesterday first. Days the Mac wasn't used don't count, and the change
+    /// needs three used days on each side so one odd day can't swing it.
+    static func weekTrend(_ days: [Double]) -> (average: Double?, change: Int?) {
+        let recent = days.prefix(7).filter { $0 > 0 }, before = days.dropFirst(7).prefix(7).filter { $0 > 0 }
+        guard !recent.isEmpty else { return (nil, nil) }
+        let average = recent.reduce(0, +) / Double(recent.count)
+        guard recent.count >= 3, before.count >= 3 else { return (average, nil) }
+        let old = before.reduce(0, +) / Double(before.count)
+        return (average, Int(((average - old) / old * 100).rounded()))
+    }
+
     // MARK: Break reminders
 
     enum Break: String, CaseIterable, Identifiable {
