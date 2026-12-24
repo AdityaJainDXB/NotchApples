@@ -188,7 +188,7 @@ struct VerifyKeyView: View {
         case .email:
             bound ? "This key belongs to an email address\(hint.map { " (\($0))" } ?? ""). Enter it and we'll send a code to confirm this Mac. You only do this once per Mac."
                   : "Enter your email address. We'll send a code, and the key will belong to that address from now on."
-        case .code: "If \(email) is the address this key belongs to, we sent it a 6-digit code (valid 10 minutes, check spam too). If it is not, no code is sent: only the key's owner can sign in on a new device."
+        case .code: "If \(email) is the address this key belongs to, we sent it a 6-digit code (valid 10 minutes, check spam too). If it is not, no code is sent: only the key's owner can sign in on a new device. Nothing after a few minutes? Write to notchapples.support@gmail.com."
         case .authenticator: "Enter your email and the 6-digit code your authenticator app shows for Notch Apple."
         case .passkey: "Your browser opens a page on our website. Confirm with Touch ID (or your device PIN) there, then come back: this Mac continues by itself. No email is needed."
         }
@@ -394,7 +394,7 @@ private struct SecurityWindowView: View {
                 EmailField(text: $email, focus: $focused, onSubmit: sendEmail)
                 HStack { Button("Email me a code", action: sendEmail).disabled(busy || !validEmail(email)); Button("Cancel", action: onCancel) }
             } else {
-                Text("We sent a code to \(email) (valid 10 minutes, check spam too).").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("We sent a code to \(email) (valid 10 minutes, check spam too). Nothing after a few minutes? Write to notchapples.support@gmail.com.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 CodeField(text: $code, focus: $focused, onSubmit: confirmEmail)
                 HStack { Button("Confirm", action: confirmEmail).disabled(busy || code.count != 6); Button("Back") { emailSent = false; code = ""; error = nil; focused = true } }
             }

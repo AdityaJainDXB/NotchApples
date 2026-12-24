@@ -200,6 +200,8 @@
 		4BADC3552FB0290B5A9B0C80 /* NotchAISkillTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608BDA5BC3C38D5722DFC814 /* NotchAISkillTests.swift */; };
 		4BBC20C1B9BB0BECDDA93205 /* AIStreaming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5AC53B65AF61688CD0A628 /* AIStreaming.swift */; };
 		4BBE46E8E147C67A85A78299 /* StreamDeltaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED7B77228CD29D2ADF57941 /* StreamDeltaTests.swift */; };
+		7F462E9843151269ECD445D5 /* SnippetMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864CC92F6D63C1EFB3404359 /* SnippetMatchTests.swift */; };
+		52DB71B5CCA6984BEF1F4C64 /* QuickAddLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7716669BCAAFC4FE0C2B09 /* QuickAddLogicTests.swift */; };
 		4C0F7D796DCC0A288B9322F6 /* DevToolkitLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50DD954B11024EFCFE5CFAA7 /* DevToolkitLogic.swift */; };
 		4C34A6432CF978DCF0D3C9D4 /* FoldOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00E473ED3B2F7D0519BBA97 /* FoldOverlay.swift */; };
 		4C5A97BBAC70501E4F0AC4E1 /* ResearchLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124BDFBD62457B30249EC257 /* ResearchLogicTests.swift */; };
@@ -500,6 +502,7 @@
 		B73A9DA7A75193A431E156E9 /* LinkShelfTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47ACBF89621DF199C9208518 /* LinkShelfTests.swift */; };
 		B7517369BB536C1CEF1B9E7E /* NotchAIMCPTransports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3A6A95D5BB6DAE5D57BF5E /* NotchAIMCPTransports.swift */; };
 		B7ACC75627E7ED8B0D8269A8 /* StreamDeltaLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC31689BF523233819D580C5 /* StreamDeltaLogic.swift */; };
+		BEB31A3DA2BA7063828D2F81 /* QuickAddLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA9E8EAF6C4B9049A979E51 /* QuickAddLogic.swift */; };
 		B7AE66AF8CD816CBD2F23CB5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184C7A8AA7E8B37DB1D50EFD /* SettingsView.swift */; };
 		B7B7E4820DCE243CC0A9D546 /* ReleaseNotesLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97239C5312CEE57CDB5E326B /* ReleaseNotesLogic.swift */; };
 		B80A2E71F6BF54A64D8DCB0B /* NotchAIDrawingAndDiagramTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4CC69C196304C2C58EEA72 /* NotchAIDrawingAndDiagramTests.swift */; };
@@ -604,6 +607,7 @@
 		DC5EDBF914623CEC9EBB91A6 /* TennisLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9342B7403A92BBB1CB6A292A /* TennisLogicTests.swift */; };
 		DC7461BFDC665BFD1AA83154 /* CompanionStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = D355C3297A8F345EABACAE42 /* CompanionStream.swift */; };
 		DCB152E2E1DB010DC58B088B /* StreamDeltaLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC31689BF523233819D580C5 /* StreamDeltaLogic.swift */; };
+		ECE8E417072A4413FEDA7BBC /* QuickAddLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA9E8EAF6C4B9049A979E51 /* QuickAddLogic.swift */; };
 		DCB6015E6E30EB360D1FD19D /* wordle-logic.js in Resources */ = {isa = PBXBuildFile; fileRef = 5C9AA52A7E88086BA19CE4A6 /* wordle-logic.js */; };
 		DCE9CF6CAF6F38227D18150F /* F1Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466B2516F7D15E3C623784BC /* F1Model.swift */; };
 		DD77808AC84C93F4ED44E0D6 /* BoardGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 565FBD6851D4877BC775D95B /* BoardGames.swift */; };
@@ -1093,6 +1097,8 @@
 		AE3BD872313722C8CCED84A1 /* PluginPinningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginPinningTests.swift; sourceTree = "<group>"; };
 		AE3C5425B88619B7DE0DDC3F /* TicTacToeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TicTacToeTests.swift; sourceTree = "<group>"; };
 		AED7B77228CD29D2ADF57941 /* StreamDeltaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamDeltaTests.swift; sourceTree = "<group>"; };
+		864CC92F6D63C1EFB3404359 /* SnippetMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMatchTests.swift; sourceTree = "<group>"; };
+		FE7716669BCAAFC4FE0C2B09 /* QuickAddLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddLogicTests.swift; sourceTree = "<group>"; };
 		AEE864984A3F4F0633B5BE65 /* PageChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageChips.swift; sourceTree = "<group>"; };
 		AF931E5C430C94D1B819C2F6 /* ReportLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportLogic.swift; sourceTree = "<group>"; };
 		B04639220ABBD701F4F5AB0A /* CardsLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsLogicTests.swift; sourceTree = "<group>"; };
@@ -1120,6 +1126,7 @@
 		BB841124163B085F8C4FDD78 /* SettingsBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBackup.swift; sourceTree = "<group>"; };
 		BBA74EF46CD28A513D70A225 /* ScribbleGame.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = ScribbleGame.html; sourceTree = "<group>"; };
 		BC31689BF523233819D580C5 /* StreamDeltaLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamDeltaLogic.swift; sourceTree = "<group>"; };
+		BBA9E8EAF6C4B9049A979E51 /* QuickAddLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddLogic.swift; sourceTree = "<group>"; };
 		BDFCAAEEC42B9E9ABD4338DC /* CardsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsLogic.swift; sourceTree = "<group>"; };
 		BE038BF6AC791874D167F53C /* ModelPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPicker.swift; sourceTree = "<group>"; };
 		BEF54A340D0BE4A8A19E3BCF /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
@@ -1718,6 +1725,8 @@
 				4ACC8DF8A2FA28D337D2DC0F /* SnippetVariablesTests.swift */,
 				355A91C9E48FB7A53B68C8A0 /* StatusPulseTests.swift */,
 				AED7B77228CD29D2ADF57941 /* StreamDeltaTests.swift */,
+				864CC92F6D63C1EFB3404359 /* SnippetMatchTests.swift */,
+				FE7716669BCAAFC4FE0C2B09 /* QuickAddLogicTests.swift */,
 				ABF7BDDF60590D89D51048A8 /* SystemWatchTests.swift */,
 				DAA053318CB390C404D60377 /* TabChoicesTests.swift */,
 				BA7A72F0689FBEEE9138F4AD /* TeleprompterTests.swift */,
@@ -1863,6 +1872,7 @@
 				9E9D8FE54A46B837AE98FAC1 /* StatusPulse.swift */,
 				69139F55EDA2594B99B96ED5 /* StatusPulseLogic.swift */,
 				BC31689BF523233819D580C5 /* StreamDeltaLogic.swift */,
+				BBA9E8EAF6C4B9049A979E51 /* QuickAddLogic.swift */,
 				2BDB8BD41E7ADF271C9499F9 /* SystemWatch.swift */,
 				43B0A5F7BE05C3F95C4B2A08 /* SystemWatchLogic.swift */,
 				CFD3328D9FD02F82CF81F916 /* TabChoicesLogic.swift */,
@@ -3101,6 +3111,7 @@
 				F81CA5214DC3124A8E5F747C /* StatusPulse.swift in Sources */,
 				6E57F0F6C24F51B6E981ABEA /* StatusPulseLogic.swift in Sources */,
 				DCB152E2E1DB010DC58B088B /* StreamDeltaLogic.swift in Sources */,
+				BEB31A3DA2BA7063828D2F81 /* QuickAddLogic.swift in Sources */,
 				E4C7AF50DFDFF1294A1D65E3 /* SystemExtras.swift in Sources */,
 				D34F08D32DB7647BCA41C1DC /* SystemHUDObserver.swift in Sources */,
 				9A9D1D6D9DD74FC05EDE7D67 /* SystemStatsReader.swift in Sources */,
@@ -3361,7 +3372,10 @@
 				B3E9C3B31176CFCE8551851D /* StatusPulseLogic.swift in Sources */,
 				AE86CC0B11685DDFC4279040 /* StatusPulseTests.swift in Sources */,
 				B7ACC75627E7ED8B0D8269A8 /* StreamDeltaLogic.swift in Sources */,
+				ECE8E417072A4413FEDA7BBC /* QuickAddLogic.swift in Sources */,
 				4BBE46E8E147C67A85A78299 /* StreamDeltaTests.swift in Sources */,
+				7F462E9843151269ECD445D5 /* SnippetMatchTests.swift in Sources */,
+				52DB71B5CCA6984BEF1F4C64 /* QuickAddLogicTests.swift in Sources */,
 				35A93E3A5F735227ED691332 /* SystemWatchLogic.swift in Sources */,
 				A9A0F9DA61106AE2ABAD71CC /* SystemWatchTests.swift in Sources */,
 				7AA0CF40054C0B2DBF71D359 /* TabChoicesLogic.swift in Sources */,

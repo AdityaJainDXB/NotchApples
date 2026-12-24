@@ -42,7 +42,22 @@ struct SnippetsView: View {
     @ObservedObject private var expander = TextExpander.shared
 
     private var filtered: [Snippet] {
-        query.isEmpty ? store.items : store.items.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.text.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return store.items }
+        // Best matches first; ties keep the list's own order.
+        return store.items.enumerated()
+            .compactMap { i, s in SnippetMatch.rank(query, title: s.title, text: s.text).map { (rank: $0, i: i, snippet: s) } }
+            .sorted { ($0.rank, $0.i) < ($1.rank, $1.i) }
+            .map(\.snippet)
+    }
+
+    private var clashNote: String? {
+        let others = store.items.filter { $0.id != editing?.id }.compactMap(\.abbreviation)
+        switch SnippetMatch.clash(abbreviation.trimmingCharacters(in: .whitespaces), with: others) {
+        case .same(let a): return "“\(a)” is already used by another snippet."
+        case .blockedBy(let a): return "“\(a)” fires first as you type, so this one never would."
+        case .blocks(let a): return "This would fire before “\(a)” can."
+        case nil: return nil
+        }
     }
 
     var body: some View {
@@ -89,6 +104,9 @@ struct SnippetsView: View {
                         TextField("Abbreviation, e.g. ;sig", text: $abbreviation).textFieldStyle(.roundedBorder)
                             .disabled(!Entitlements.shared.canUse(.textExpander))
                         if !Entitlements.shared.canUse(.textExpander) { TierBadge(tier: .pro).help(Feature.textExpander.benefit) }
+                    }
+                    if let note = clashNote {
+                        Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                     }
                     TextEditor(text: $text)
                         .font(.system(size: 12)).scrollContentBackground(.hidden)
@@ -164,10 +182,9 @@ final class TextExpander: ObservableObject {
             buffer = ""; return
         }
         buffer = String((buffer + chars).suffix(40))
-        guard let match = SnippetStore.shared.items.first(where: { s in
-            guard let a = s.abbreviation, !a.isEmpty else { return false }
-            return buffer.hasSuffix(a)
-        }), let abbr = match.abbreviation else { return }
+        let items = SnippetStore.shared.items
+        guard let abbr = SnippetMatch.abbreviation(endingIn: buffer, among: items.compactMap(\.abbreviation)),
+              let match = items.first(where: { $0.abbreviation == abbr }) else { return }
         buffer = ""
         expand(deleting: abbr.count, with: SnippetVariables.render(match.text))
     }

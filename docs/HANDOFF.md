@@ -16,6 +16,17 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 - **Tests:** `node --test` run inside this checkout fails 12 files because of `~/package.json` on the owner's Mac; run it from a copy elsewhere.
 - **Local copies of the private modules** in this checkout can be older than the private repository; releases fetch the current ones (`scripts/fetch-premium.sh`).
 
+## 22 December 2026: issues #141 and #169 (not released)
+
+- **#141 (code side only):** "Lost my key?" and the Mac and Windows email-code screens now say where to write when nothing arrives. The worker's answer is still the same for buyers and non-buyers. Mail itself is still blocked by the Brevo setting (backlog below), and the new worker wording needs a deploy from a copy with `private/`. Keep #141 open.
+- **#169 item 12 (Quick Add):** repeats ("every Monday", "every mon and wed", "every 2nd Tuesday" = second Tuesday of the month, "every other week", "every 3 days", "every weekday"), "Dinner in 3 days" keeps its title, and on the Mac a repeat in a named zone ("3pm EST") keeps that zone's days. On Windows a repeating entry goes to the calendar in Auto mode, because to-dos don't repeat there, and time zones are still not read. "next friday" on Windows now means the same day as on the Mac (next week's), in the To-do tab too; the Mac rule was probed from a Tuesday only.
+- **#169 item 13 (Snippets):** fuzzy search by name on both; Mac warns about abbreviations that clash, and the longest match now wins. Not done: folders, `{cursor}`, a redesigned editor.
+- **#169 items 5 and 15, already partly there:** the command palette has one fuzzy-ranked search field, and Focus has 25/5 defaults with a long break every fourth round. Nothing changed; speed and polish were not judged.
+- **#169, the other items:** not started. Those that remove features or change what people pay for (themes 22 to 6, ruler/markup, personas/voice, Klick and its sounds, the Pro page) need the owner's decision. The owner commented "@claude Do it all" on the issue; the Claude action stopped without changes. Keep #169 open.
+- **Checked:** 976 Mac tests, 83 worker tests, all 78 Windows test files (from a full copy of the repository), and a Debug build of the Mac app (scratch copy with the private modules and an empty GoogleService plist). Not seen in the running app, not run on Windows.
+- **Before release:** release notes, What's New, CHANGELOG and README.
+- `xcodegen generate` in a worktree without the private modules drops their entries from the project file; add new files to `project.pbxproj` without regenerating, or regenerate where they are present.
+
 ## 17 December 2026: 2.2.91 (Mac and Windows)
 
 2.2.91 is released on both platforms (PR #164, plus the private repository's PR #2). It closes #153, #154 and #155, and takes in Dependabot #158 to #161 and the Claude Code workflows (#163). Sections below about open PRs and missing releases are history.
