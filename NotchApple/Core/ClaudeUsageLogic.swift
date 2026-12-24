@@ -45,7 +45,8 @@ struct ClaudeUsageSummary: Equatable {
     var block: ClaudeUsageBlock?     // the 5-hour window you're in right now, if any
     var today = ClaudeTokens()
     var week = ClaudeTokens()
-    var byModel: [(model: String, tokens: Int)] = []
+    var byModel: [(model: String, tokens: Int)] = []        // over the week
+    var todayByModel: [(model: String, tokens: Int)] = []
     /// Your busiest 5-hour window and busiest 7 days in the history read, used as the yardstick when no budget is set.
     var peakBlock = 0
     var peakWeek = 0
@@ -124,14 +125,20 @@ enum ClaudeUsageLogic {
         let dayStart = calendar.startOfDay(for: now)
         let weekStart = calendar.date(byAdding: .day, value: -6, to: dayStart) ?? dayStart
         var perModel: [String: Int] = [:]
+        var perModelToday: [String: Int] = [:]
         for e in entries where e.time <= now {
-            if e.time >= dayStart { s.today.add(e) }
+            if e.time >= dayStart { s.today.add(e); perModelToday[e.model, default: 0] += e.tokens }
             if e.time >= weekStart { s.week.add(e); perModel[e.model, default: 0] += e.tokens }
         }
-        s.byModel = perModel.map { (model: $0.key, tokens: $0.value) }.sorted { $0.tokens > $1.tokens }
+        s.byModel = ranked(perModel)
+        s.todayByModel = ranked(perModelToday)
         s.peakBlock = peakBlock(entries)
         s.peakWeek = peakWeek(entries, calendar: calendar)
         return s
+    }
+
+    private static func ranked(_ perModel: [String: Int]) -> [(model: String, tokens: Int)] {
+        perModel.map { (model: $0.key, tokens: $0.value) }.sorted { $0.tokens > $1.tokens }
     }
 
     /// The most tokens used in any one 5-hour window.

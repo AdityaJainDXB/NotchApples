@@ -2,6 +2,10 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 23 December 2026: Claude usage notification (not released)
+
+Branch `claude/usage-models-summary`: the daily "Claude Code today" notification now names today's model, model lists and Token Trail prices are current. It needs the private repository's branch `claude/usage-todays-model` (one line in `ClaudeUsageView.swift`). Merge this repository's side first, or the private branch will not compile.
+
 ## 23 December 2026 weekly routine (2.2.92)
 
 2.2.92 is released on Mac and Windows (win-v2.2.92, pre-release); not installed on the owner's Mac. Old releases pruned (v2.2.73, win-v2.2.80; far more than four of each remain). It is a small release: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
