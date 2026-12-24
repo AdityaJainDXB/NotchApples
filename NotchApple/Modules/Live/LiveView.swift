@@ -199,6 +199,9 @@ struct LiveView: View {
                     }
                     ScrollView {
                         VStack(spacing: 6) {
+                            if tracked.isEmpty {
+                                Text("Add a flight like EK202 or a parcel number.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary).padding(.top, 12)
+                            }
                             ForEach(tracked) { item in
                                 let link = TrackingLinks.resolve(item.code)
                                 HStack(spacing: 6) {
@@ -207,7 +210,7 @@ struct LiveView: View {
                                         Text(item.label.isEmpty ? item.code : item.label).font(.system(size: 12, weight: .medium)).foregroundStyle(.white).lineLimit(1)
                                         Text("\(link.kind) · \(item.code)").font(.system(size: 10)).foregroundStyle(Theme.textSecondary).lineLimit(1)
                                         if link.kind == "Flight", let s = flights.describe(item.code) {
-                                            Text(s).font(.system(size: 10, weight: .semibold)).foregroundStyle(.cyan).lineLimit(1)
+                                            Text(s.text).font(.system(size: 11, weight: .semibold)).foregroundStyle(s.colour).lineLimit(1)
                                         }
                                     }
                                     Spacer()
@@ -261,6 +264,7 @@ final class FlightWatcher: ObservableObject {
 
     struct Status: Equatable {
         let airborne: Bool
+        let heard: Bool         // the feed can see this aircraft at all
         let altitude: Int?      // feet
         let speed: Int?         // knots
         let checked: Date
@@ -268,6 +272,8 @@ final class FlightWatcher: ObservableObject {
 
     @AppStorage("live.pinnedFlight") var pinned = ""
     @Published private(set) var status: [String: Status] = [:]
+    /// Flights whose last check didn't get through.
+    @Published private(set) var failed: Set<String> = []
     private var lastFetch: [String: Date] = [:]
 
     /// IATA airline code → ICAO, because transponders broadcast ICAO call signs (EK202 → UAE202).
@@ -298,11 +304,12 @@ final class FlightWatcher: ObservableObject {
             guard let url = URL(string: "https://api.adsb.lol/v2/callsign/\(cs)"),
                   let (data, r) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15)),
                   (r as? HTTPURLResponse)?.statusCode == 200,
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { failed.insert(key); return }
+            failed.remove(key)
             let ac = (json["ac"] as? [[String: Any]])?.first
             let alt = ac?["alt_baro"] as? Int ?? (ac?["alt_baro"] as? Double).map { Int($0) }
             let gs = (ac?["gs"] as? Double).map { Int($0) }
-            status[key] = Status(airborne: ac != nil && (alt ?? 0) > 0, altitude: alt, speed: gs, checked: .now)
+            status[key] = Status(airborne: ac != nil && (alt ?? 0) > 0, heard: ac != nil, altitude: alt, speed: gs, checked: .now)
             LiveActivityCenter.shared.recompute()
         }
     }
@@ -317,9 +324,16 @@ final class FlightWatcher: ObservableObject {
         return LiveActivity(symbol: "airplane", label: "\(pinned.uppercased()) \(alt)", tint: .systemCyan)
     }
 
-    func describe(_ flight: String) -> String? {
-        guard let s = status[flight.uppercased()] else { return nil }
-        guard s.airborne else { return "Not in the air right now" }
-        return ["In the air", s.altitude.map { "\($0.formatted()) ft" }, s.speed.map { "\($0) kt" }].compactMap { $0 }.joined(separator: " · ")
+    func describe(_ flight: String) -> (text: String, colour: Color)? {
+        let key = flight.uppercased()
+        if failed.contains(key) {
+            let last = status[key].map { ", last seen \($0.checked.formatted(date: .omitted, time: .shortened))" } ?? ""
+            return ("Couldn't check\(last)", .orange)
+        }
+        guard let s = status[key] else { return nil }
+        guard s.heard else { return ("Not flying yet, or already landed", Theme.textSecondary) }
+        guard s.airborne else { return ("On the ground", .yellow) }
+        let parts = ["In the air", s.altitude.map { "\($0.formatted()) ft" }, s.speed.map { "\($0) kt" }]
+        return (parts.compactMap { $0 }.joined(separator: " · "), .green)
     }
 }

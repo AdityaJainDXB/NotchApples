@@ -19,4 +19,9 @@ final class MeetingSummaryTests: XCTestCase {
     func testNoteSection() {
         XCTAssertEqual(MeetingSummaryLogic.noteSection(summary: "  - one\n"), "\n\n## Summary (recorded)\n- one\n")
     }
+
+    func testVoiceNoteTasksBecomeBoxes() {
+        XCTAssertEqual(MeetingSummaryLogic.checkboxes("- Rent went up\n\n- [ ] Call Sara\n* [x] Pay\n"), "- Rent went up\n\n☐ Call Sara\n☑ Pay")
+        XCTAssertTrue(MeetingSummaryLogic.voiceNotePrompt(transcript: "buy milk").hasSuffix("buy milk"))
+    }
 }

@@ -454,7 +454,12 @@ final class ClaudeChatModel: ObservableObject {
             if let r = messages.first(where: { $0.id == replyID }), r.text.isEmpty {
                 messages.removeAll { $0.id == replyID }
             } else {
-                if !sources.isEmpty { update(replyID) { $0.text += WebSearch.sourcesMarkdown(sources) } }
+                if !sources.isEmpty {
+                    update(replyID) {
+                        let linked = WebSearch.linkCitations($0.text, sources)
+                        $0.text = linked == $0.text ? linked + WebSearch.sourcesMarkdown(sources) : linked
+                    }
+                }
                 if AIExtras.shared.speakAnswers, Entitlements.shared.canUse(.voice), let r = messages.first(where: { $0.id == replyID }) {
                     Speaker.shared.speak(r.text)
                 }
@@ -624,6 +629,7 @@ struct ClaudeChatView: View {
     @StateObject private var model = ClaudeChatModel.shared
     @AppStorage("ai.setupDone") private var setupDone = false
     @StateObject private var config = AIConfig.shared
+    @ObservedObject private var allowance = AIAllowance.shared
     @State private var keyDraft = ""
     @State private var dropTargeted = false
     @FocusState private var fieldFocused: Bool
@@ -831,6 +837,9 @@ struct ClaudeChatView: View {
         if let notice = model.notice {
             Label(notice, systemImage: "info.circle").font(.caption).foregroundStyle(Theme.textSecondary).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        if config.provider == .hosted, model.error == nil, let left = allowance.label {
+            Text(left).font(.caption2).foregroundStyle(Theme.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
         }
         if let error = model.error ?? config.modelError {
             // Using up the day's included messages isn't a fault, so it gets a plain note and the way to carry on.

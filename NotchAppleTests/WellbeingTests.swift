@@ -85,4 +85,12 @@ final class WellbeingTests: XCTestCase {
         XCTAssertNil(W.daysBetween("soon", "2026-10-06"))
         XCTAssertEqual([0, 1, -1, 12, -3].map(W.countdownLabel), ["Today", "Tomorrow", "Yesterday", "In 12 days", "3 days ago"])
     }
+
+    func testWeekTrend() {
+        XCTAssertNil(WellbeingLogic.weekTrend([]).average)
+        XCTAssertEqual(WellbeingLogic.weekTrend([100, 0, 200]).average, 150)      // a day off doesn't drag it down
+        XCTAssertNil(WellbeingLogic.weekTrend([100, 0, 200]).change)
+        XCTAssertEqual(WellbeingLogic.weekTrend(Array(repeating: 80, count: 7) + Array(repeating: 100, count: 7)).change, -20)
+        XCTAssertNil(WellbeingLogic.weekTrend(Array(repeating: 80, count: 7) + [100, 0, 0, 0, 0, 0, 0]).change)
+    }
 }

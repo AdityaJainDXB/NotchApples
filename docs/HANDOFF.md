@@ -1,10 +1,16 @@
-# Handoff (updated 17 December 2026)
+# Handoff (updated 24 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
-## 23 December 2026: Claude usage notification (not released)
+## 24 December 2026: 2.2.93, and where #169 stands
 
-Branch `claude/usage-models-summary`: the daily "Claude Code today" notification now names today's model, model lists and Token Trail prices are current. It needs the private repository's branch `claude/usage-todays-model` (one line in `ClaudeUsageView.swift`). Merge this repository's side first, or the private branch will not compile.
+PRs #170, #191, #192 and #193 and the private repository's PR #3 are merged. 2.2.93 takes them in, plus one more round on the #169 issues.
+
+- **Correction:** Markets, Voice Notes, Screen Time, Klick and flight status are in this repository (`Modules/Markets`, `Modules/Pro`, `Modules/Klick`, `Modules/Live`). The issues that call them private are wrong.
+- **Done in this round:** #171 citations, #172 allowance (the worker already sent `x-ai-remaining`; no server change), #174 six themes first (`ThemeID.featured`; none removed), #176, #177 states, #179, #180, #183 finding the video, #184 skipped sessions, #185 save status, #186 Pro page list.
+- **No gate or delay for flights:** the free adsb.lol feed only has position, height and speed. Gates and delays need a paid flight data source.
+- **Left:** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 Windows time zones, #182 Windows folders and the editor redesign, #171 personas and voice. #141 still waits on the Brevo setting.
+- **Not tried:** snippet paste and {cursor}, Netflix skipping on the real site (checked against a mock of its player), and a microphone recording.
 
 ## 23 December 2026 weekly routine (2.2.92)
 
@@ -20,7 +26,7 @@ Branch `claude/usage-models-summary`: the daily "Claude Code today" notification
 - **Tests:** `node --test` run inside this checkout fails 12 files because of `~/package.json` on the owner's Mac; run it from a copy elsewhere.
 - **Local copies of the private modules** in this checkout can be older than the private repository; releases fetch the current ones (`scripts/fetch-premium.sh`).
 
-## 22 December 2026: issues #141 and #169 (not released)
+## 22 December 2026: issues #141 and #169 (released in 2.2.93)
 
 - **#141 (code side only):** "Lost my key?" and the Mac and Windows email-code screens now say where to write when nothing arrives. The worker's answer is still the same for buyers and non-buyers. Mail itself is still blocked by the Brevo setting (backlog below), and the new worker wording needs a deploy from a copy with `private/`. Keep #141 open.
 - **#169 item 12 (Quick Add):** repeats ("every Monday", "every mon and wed", "every 2nd Tuesday" = second Tuesday of the month, "every other week", "every 3 days", "every weekday"), "Dinner in 3 days" keeps its title, and on the Mac a repeat in a named zone ("3pm EST") keeps that zone's days. On Windows a repeating entry goes to the calendar in Auto mode, because to-dos don't repeat there, and time zones are still not read. "next friday" on Windows now means the same day as on the Mac (next week's), in the To-do tab too; the Mac rule was probed from a Tuesday only.

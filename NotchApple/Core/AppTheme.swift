@@ -76,6 +76,9 @@ enum ThemeID: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    /// The six shown first: one for each clearly different look. The rest are under "More themes".
+    static let featured: [ThemeID] = [.notchPurple, .oledObsidian, .oceanicTrench, .sunsetHorizon, .okabeSky, .aurora]
+
     /// Themes that need Pro. The original 14 stay free.
     var isPro: Bool {
         switch self {
@@ -290,6 +293,24 @@ struct AppearanceSettings: View {
     @AppStorage("appearance.liquidGlass") private var liquidGlass = false
     @AppStorage("appearance.liquidMetalOutlines") private var liquidOutliners = false
 
+    @State private var pointedAt: AppTheme?
+    @State private var showAll = !ThemeID.featured.contains(ThemeManager.shared.currentThemeID)
+
+    private func swatches(_ themes: [AppTheme]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 124), spacing: 10)], alignment: .leading, spacing: 10) {
+            ForEach(themes) { theme in
+                ThemeSwatchCard(theme: theme, isSelected: manager.currentTheme.id == theme.id,
+                                locked: theme.id.isPro && !entitlements.canUse(.proThemes)) {
+                    withAnimation(Theme.snappy()) { manager.setTheme(theme.id) }
+                }
+                .onHover { inside in
+                    if inside { pointedAt = theme } else if pointedAt?.id == theme.id { pointedAt = nil }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
     var body: some View {
         let current = manager.currentTheme
         Form {
@@ -320,31 +341,28 @@ struct AppearanceSettings: View {
                 Text("The notch itself is always dark, so it blends with the real notch.")
             }
             Section {
-                ThemePreview(theme: current)
+                ThemePreview(theme: pointedAt ?? current)
                     .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
             } footer: {
-                Text("Themes change the colours of the whole notch and Settings. Your choice is remembered.")
+                Text("Point at a theme to see it here, click to use it.")
             }
-            ForEach(ThemeCategory.allCases) { category in
-                let themes = manager.themes(for: category)
-                if !themes.isEmpty {
-                    Section {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 124), spacing: 10)], alignment: .leading, spacing: 10) {
-                            ForEach(themes) { theme in
-                                ThemeSwatchCard(theme: theme, isSelected: current.id == theme.id,
-                                                locked: theme.id.isPro && !entitlements.canUse(.proThemes)) {
-                                    withAnimation(Theme.snappy()) { manager.setTheme(theme.id) }
-                                }
+            Section {
+                swatches(ThemeID.featured.compactMap { AppTheme.allThemes[$0] })
+                DisclosureGroup("More themes", isExpanded: $showAll) {
+                    ForEach(ThemeCategory.allCases) { category in
+                        let themes = manager.themes(for: category).filter { !ThemeID.featured.contains($0.id) }
+                        if !themes.isEmpty {
+                            HStack(spacing: 6) {
+                                Label(category.rawValue, systemImage: category.iconName).font(.subheadline.weight(.semibold))
+                                if category == .pro && !entitlements.canUse(.proThemes) { TierBadge(tier: .pro) }
                             }
-                        }
-                        .padding(.vertical, 4)
-                    } header: {
-                        HStack(spacing: 6) {
-                            Label(category.rawValue, systemImage: category.iconName)
-                            if category == .pro && !entitlements.canUse(.proThemes) { TierBadge(tier: .pro) }
+                            .padding(.top, 6)
+                            swatches(themes)
                         }
                     }
                 }
+            } header: {
+                Text("Theme")
             }
             ThemeEditor()
             StyleSettingsSection()

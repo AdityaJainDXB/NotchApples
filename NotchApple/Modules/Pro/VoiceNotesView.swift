@@ -33,6 +33,8 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
     @Published private(set) var notes: [VoiceNote] = []
     @Published private(set) var isRecording = false
     @Published private(set) var level: Float = 0
+    /// The last few seconds of level, for the waveform.
+    @Published private(set) var levels: [Float] = []
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var busy: Set<UUID> = []
     @Published var message: String?
@@ -100,11 +102,13 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
             recorder = r
             isRecording = true
             elapsed = 0
+            levels = []
             let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self, let r = self.recorder else { return }
                     r.updateMeters()
                     self.level = max(0, min(1, (r.averagePower(forChannel: 0) + 50) / 50))
+                    self.levels = Array((self.levels + [self.level]).suffix(32))
                     self.elapsed = r.currentTime
                     if Int(self.elapsed * 10) % 5 == 0 { LiveActivityCenter.shared.recompute() }
                 }
@@ -137,6 +141,8 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
     }
 
     // MARK: Transcription (on-device when possible)
+
+    static let onDevice = SFSpeechRecognizer()?.supportsOnDeviceRecognition ?? false
 
     func transcribe(_ note: VoiceNote) {
         SFSpeechRecognizer.requestAuthorization { status in
@@ -177,16 +183,12 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
     func summarise(_ note: VoiceNote) {
         guard let text = note.transcript, !text.isEmpty else { return }
         busy.insert(note.id)
-        let prompt = note.meeting.map { MeetingSummaryLogic.prompt(title: $0, transcript: text) } ?? """
-        Summarise this voice note. Reply with a one-line title, then 2–4 short bullet points, then "Action items:" with any to-dos (or "none").
-
-        \(text)
-        """
+        let prompt = note.meeting.map { MeetingSummaryLogic.prompt(title: $0, transcript: text) } ?? MeetingSummaryLogic.voiceNotePrompt(transcript: text)
         let config = AIConfig.shared
         Task {
             do {
                 let reply = try await AIClient.send([ChatMessage(role: .user, text: prompt)], provider: config.provider, model: config.model)
-                update(note.id) { $0.summary = reply.trimmingCharacters(in: .whitespacesAndNewlines) }
+                update(note.id) { $0.summary = MeetingSummaryLogic.checkboxes(reply) }
             } catch {
                 message = "AI summary failed: \(error.localizedDescription). Check Settings → AI."
             }
@@ -230,6 +232,8 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
         message = "Copied"
     }
 
+    func setTranscript(_ text: String, of id: UUID) { update(id) { $0.transcript = text } }
+
     private func update(_ id: UUID, _ change: (inout VoiceNote) -> Void) {
         guard let i = notes.firstIndex(where: { $0.id == id }) else { return }
         change(&notes[i])
@@ -259,10 +263,21 @@ struct VoiceNotesView: View {
                     .help(model.isRecording ? "Stop and transcribe" : "Start a voice note")
                     Text(model.isRecording ? CountdownTimer.long(model.elapsed) : "Tap to record")
                         .font(.system(size: 15, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(.white)
+                    if model.isRecording {
+                        HStack(spacing: 2) {
+                            ForEach(Array(model.levels.enumerated()), id: \.offset) { _, level in
+                                Capsule().fill(Color.red.opacity(0.8)).frame(width: 2.5, height: max(3, 26 * CGFloat(level)))
+                            }
+                        }
+                        .frame(height: 26)
+                        .accessibilityHidden(true)
+                    }
                     if model.isRecording, model.meetingTitle != nil {
                         Text(MeetingSummaryLogic.consentReminder).font(.system(size: 10, weight: .semibold)).foregroundStyle(.yellow).multilineTextAlignment(.center)
                     }
-                    Text("Transcribed on your Mac. Summaries use your AI from Settings → AI. It records your microphone.")
+                    Text(VoiceNotesModel.onDevice
+                         ? "Transcribed on your Mac; the recording never leaves it. A summary sends the text to your AI."
+                         : "Your Mac can't transcribe this language itself, so Apple's servers do. A summary sends the text to your AI.")
                         .font(.system(size: 10)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
                     if let m = model.message { Text(m).font(.system(size: 10)).foregroundStyle(.orange).multilineTextAlignment(.center) }
                 }
@@ -309,7 +324,15 @@ struct VoiceNotesView: View {
                         .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Theme.accent.opacity(0.2), in: RoundedRectangle(cornerRadius: 8))
                 }
-                Text(note.transcript ?? "Transcribing…").font(.system(size: 12)).foregroundStyle(Theme.textSecondary).textSelection(.enabled)
+                if let transcript = note.transcript {
+                    TextField("No speech found. Type the text here, or try again.", text: Binding(get: { transcript }, set: { model.setTranscript($0, of: note.id) }), axis: .vertical)
+                        .textFieldStyle(.plain).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    if transcript.isEmpty {
+                        Button("Transcribe again") { model.transcribe(note) }.buttonStyle(PurpleButtonStyle(prominent: false)).disabled(model.busy.contains(note.id))
+                    }
+                } else {
+                    Text("Transcribing…").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                }
             }
         }
         .padding(8)

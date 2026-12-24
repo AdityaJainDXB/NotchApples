@@ -155,3 +155,12 @@ enum ActivityKind: String, CaseIterable {
     }
     static func stored(_ hidden: Set<ActivityKind>) -> String { hidden.map(\.rawValue).sorted().joined(separator: ",") }
 }
+
+/// The small line under a price: when it is from, and whether to trust it.
+enum PriceAge {
+    static func label(asOf: Date, now: Date, failed: Bool, calendar: Calendar = .current) -> (text: String, stale: Bool) {
+        let time = asOf.formatted(date: .omitted, time: .shortened)
+        let when = calendar.isDate(asOf, inSameDayAs: now) ? time : "\(asOf.formatted(.dateTime.weekday(.abbreviated))) \(time)"
+        return failed ? ("Couldn't update, from \(when)", true) : ("As of \(when)", false)
+    }
+}

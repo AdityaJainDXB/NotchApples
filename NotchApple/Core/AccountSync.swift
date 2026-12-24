@@ -46,6 +46,8 @@ final class AccountSync: NSObject, ObservableObject {
     @Published private(set) var busy = false
     @Published private(set) var lastSync: Date?
     @Published private(set) var cloudCopy: Date?
+    /// The last save didn't get through. The next change, or "Save now", tries again.
+    @Published private(set) var saveFailed = false
     @Published var message: String?
     @AppStorage("account.sync") var autoSync = true
     @AppStorage("account.email") private var savedEmail = ""
@@ -215,8 +217,10 @@ final class AccountSync: NSObject, ObservableObject {
             lastUploaded = payload
             lastSync = .now
             cloudCopy = .now
+            saveFailed = false
             if !quietly { message = "Saved to your account." }
         } catch {
+            saveFailed = true
             if !quietly { message = Self.friendly(error) }
         }
     }
@@ -454,7 +458,10 @@ struct AccountSection: View {
                 }
                 Toggle("Save changes to my account automatically", isOn: $account.autoSync).toggleStyle(.switch).requires(.sync)
                 LabeledContent("Saved in account") {
-                    Text(account.cloudCopy.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Not yet").foregroundStyle(.secondary)
+                    let saved = account.cloudCopy.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Not yet"
+                    Label(account.saveFailed ? "Couldn't save the latest changes (\(saved))" : saved,
+                          systemImage: account.saveFailed ? "exclamationmark.icloud" : account.cloudCopy == nil ? "icloud" : "checkmark.icloud")
+                        .foregroundStyle(account.saveFailed ? .orange : .secondary)
                 }
                 HStack {
                     Button("Save now") { Task { await account.upload() } }

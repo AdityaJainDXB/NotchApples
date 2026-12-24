@@ -30,12 +30,18 @@ enum BrowserMedia {
         return nil
     }
 
+    /// Finds the player as `m`: also inside web components and same-site frames, preferring what is playing, then the
+    /// biggest, so a silent advert or a thumbnail preview isn't picked over the film.
+    private static let finder = "const all=[];const walk=r=>{for(const e of r.querySelectorAll('*')){if(e.matches('video,audio'))all.push(e);"
+        + "if(e.shadowRoot)walk(e.shadowRoot);if(e.tagName==='IFRAME'){try{if(e.contentDocument)walk(e.contentDocument)}catch(_){}}}};walk(document);"
+        + "const size=v=>v.clientWidth*v.clientHeight;all.sort((a,b)=>(a.paused-b.paused)||(size(b)-size(a)));const m=all[0];"
+
     /// Runs `body` against the playing (or first) video/audio element; returns its result or a reason.
     @discardableResult
     static func run(_ body: String) -> String {
         guard Entitlements.shared.canUse(.browserMedia) else { return "Needs Pro" }
         guard let b = browser else { return "Open Safari, Chrome, Arc, Brave or Edge first" }
-        let js = "(()=>{const all=[...document.querySelectorAll('video,audio')];const m=all.find(v=>!v.paused)||all[0];if(!m)return 'none';\(body)})()"
+        let js = "(()=>{\(finder)if(!m)return 'none';\(body)})()"
         let escaped = js.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
         let source = b.safari
             ? "tell application \"Safari\" to do JavaScript \"\(escaped)\" in current tab of front window"
@@ -55,7 +61,13 @@ enum BrowserMedia {
     }
 
     static func setSpeed(_ rate: Double) -> String { run("m.playbackRate=\(rate);return m.playbackRate+'×'") }
-    static func skip(_ seconds: Double) -> String { run("m.currentTime=Math.max(0,m.currentTime+(\(seconds)));return 'ok'") }
+    static func skip(_ seconds: Double) -> String { 
+        // Netflix stops with an error if a page script moves the video itself, so it goes through Netflix's own player.
+        run("const by=\(seconds);const n=window.netflix;const p=n&&n.appContext&&n.appContext.state.playerApp.getAPI().videoPlayer;"
+            + "if(p){const s=p.getVideoPlayerBySessionId(p.getAllPlayerSessionIds()[0]);s.seek(Math.max(0,s.getCurrentTime()+by*1000));return 'ok'}"
+            + "if(location.hostname.endsWith('netflix.com'))return 'Netflix is still loading';"
+            + "const end=isFinite(m.duration)?m.duration:Infinity;m.currentTime=Math.min(end,Math.max(0,m.currentTime+by));return 'ok'")
+    }
 }
 
 /// Under Now Playing: speed and ±10 s for the browser tab (Pro).

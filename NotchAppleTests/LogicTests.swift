@@ -341,4 +341,18 @@ final class CompanionProtocolTests: XCTestCase {
         XCTAssertNotNil(Companion.open(env, key: a))
         XCTAssertNil(Companion.open(env, key: b), "a wrong code never pairs")
     }
+
+    func testCitationsBecomeSmallLinks() {
+        let r = [WebSearch.Result(title: "A", url: "https://a.com/x_(y)", snippet: ""), WebSearch.Result(title: "B", url: "https://b.com", snippet: "")]
+        XCTAssertEqual(WebSearch.linkCitations("Yes [1]. No[2].", r), "Yes[¹](https://a.com/x_%28y%29). No[²](https://b.com).")
+        XCTAssertEqual(WebSearch.linkCitations("Both [1, 2]", r), "Both[¹](https://a.com/x_%28y%29) [²](https://b.com)")
+        for same in ["Nothing cited", "Out of range [7]", "Use `list[1]` here", "A [1](https://c.com) link"] { XCTAssertEqual(WebSearch.linkCitations(same, r), same) }
+    }
+
+    func testPriceAge() {
+        let now = Date(timeIntervalSince1970: 1_766_000_000)
+        XCTAssertTrue(PriceAge.label(asOf: now, now: now, failed: false).text.hasPrefix("As of "))
+        XCTAssertTrue(PriceAge.label(asOf: now, now: now, failed: true).stale)
+        XCTAssertNotEqual(PriceAge.label(asOf: now.addingTimeInterval(-3 * 86_400), now: now, failed: false).text, PriceAge.label(asOf: now, now: now, failed: false).text)
+    }
 }

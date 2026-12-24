@@ -148,6 +148,7 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         stop()
         // Read the words, not the Markdown and LaTeX.
         let plain = MathText.plain(markdown)
+            .replacingOccurrences(of: #"\[[⁰¹²³⁴⁵⁶⁷⁸⁹]+\]\([^)]*\)"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: "```[\\s\\S]*?```", with: " (code) ", options: .regularExpression)
             .replacingOccurrences(of: "[*_#`>|]", with: "", options: .regularExpression)
         synth.speak(AVSpeechUtterance(string: plain))
