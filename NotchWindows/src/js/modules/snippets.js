@@ -1,5 +1,5 @@
 // Snippets (Pro): saved text you paste into any app with one click.
-import { render as fillVariables, rank } from '../services/snippetvars.js';
+import { render as fillVariables, rank, stripCursor, secretWarning } from '../services/snippetvars.js';
 import { el, load, save, uid } from '../store.js';
 import { invoke } from '../native.js';
 import { collapse } from '../app.js';
@@ -10,15 +10,17 @@ export function render(root) {
   const items = () => load('snippets.items', []);
   const edit = (s = { id: uid(), title: '', text: '' }) => {
     const t = el('input', { class: 'field', placeholder: 'Title', value: s.title }), x = el('textarea', { class: 'field', placeholder: 'Text to paste', value: s.text, style: 'min-height:120px' });
-    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [t, x], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value }]); m.close(); paint(); })] });
+    const warn = el('div', { class: 'tiny', style: 'color:orange' }), check = () => { warn.textContent = secretWarning(x.value) || ''; };
+    x.oninput = check; check();
+    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [t, x, warn], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value }]); m.close(); paint(); })] });
   };
-  const paste = async (s) => { const text = await fillVariables(s.text); await collapse(); invoke('paste_text', { text }); };
+  const paste = async (s) => { const text = stripCursor(await fillVariables(s.text)); await collapse(); invoke('paste_text', { text }); };
   function paint() {
     // Best matches first; ties keep the list's own order.
     const l = items().map((s) => [rank(search.value, s.title, s.text), s]).filter(([r]) => r !== null).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
     list.replaceChildren(...l.map((s) => el('div', { class: 'item clickable', onclick: () => paste(s), title: 'Click to paste into the app you were using' },
       el('div', { class: 'main' }, el('div', { style: 'font-weight:600' }, s.title), el('div', { class: 'tiny faint ellipsis' }, s.text)),
-      el('div', { class: 'actions' }, iconBtn('⧉', 'Copy', (e) => { e.stopPropagation(); invoke('clipboard_copy_text', { text: s.text }).then(() => toast('Copied')); }),
+      el('div', { class: 'actions' }, iconBtn('⧉', 'Copy', (e) => { e.stopPropagation(); invoke('clipboard_copy_text', { text: stripCursor(s.text) }).then(() => toast('Copied')); }),
         iconBtn('✎', 'Edit', (e) => { e.stopPropagation(); edit(s); }), iconBtn('🗑', 'Delete', (e) => { e.stopPropagation(); save('snippets.items', items().filter((i) => i.id !== s.id)); paint(); })))));
     if (!l.length) list.append(empty('✂️', 'No snippets yet', 'Save your email signature, address or replies you type often. {date} and {time} are filled in for you.'));
   }

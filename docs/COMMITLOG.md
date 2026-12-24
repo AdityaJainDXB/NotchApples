@@ -2,6 +2,10 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 23 Dec 2026: merged the notification branch into the #182 branch (PR #192) again; only the commit log conflicted, both sides kept. Open: PR #192 not merged.
+- 23 Dec 2026: merged the notification branch into the #182 branch (PR #192); only the commit log conflicted, both sides kept. Open: PR #192 not merged.
+- 23 Dec 2026: #182: the cursor arrows are sent without ⌘ and after the paste; the secret warning no longer flags ordinary words starting sk. Open: the paste and cursor steps have not been tried in a real app.
+- 23 Dec 2026: #182 (part of #169): snippet folders, {cursor}, a warning before saving a password, key or card number; snippets pasted from a link or the command palette now fill their variables. Open: not tried in the running app; Windows has no folders and only strips {cursor}; not released.
 - 23 Dec 2026: merged the PR #170 branch into the notification branch (PR #191); only the commit log conflicted, both sides kept. Open: PR #191 not merged.
 - 23 Dec 2026: Token Trail charges cached reads at the newer models' lower rate; handoff names the private branch the notification fix needs. Open: Haiku 5.5, Sonnet 5 and older Fable read rates left at 0.1x, unchecked.
 - 23 Dec 2026: the daily Claude Code notification named the week's top model as if it were today's (ClaudeUsageSummary.todayByModel); AI model lists and defaults now current (Sonnet 5.6, Opus 5.6, Fable 5.2, Haiku 5.5) with a larger reply limit; Token Trail prices updated. Open: needs the private repo branch claude/usage-todays-model; no request made to a live model; not released.
