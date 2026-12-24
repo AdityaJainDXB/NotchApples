@@ -2,6 +2,8 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 24 Dec 2026: merged main (PRs #170, #191, #192) into the PR #193 branch; only the commit log conflicted, both sides kept. Open: none for this merge.
+- 23 Dec 2026: parts of #172 and #185: using up the day's included AI messages shows a plain note with a button to your own key, and the account screen says what syncs and what stays on the Mac. Open: no allowance counter (needs a worker change), no status indicator; not seen in the running app.
 - 23 Dec 2026: merged the notification branch into the #182 branch (PR #192) again; only the commit log conflicted, both sides kept. Open: PR #192 not merged.
 - 23 Dec 2026: merged the notification branch into the #182 branch (PR #192); only the commit log conflicted, both sides kept. Open: PR #192 not merged.
 - 23 Dec 2026: #182: the cursor arrows are sent without ⌘ and after the paste; the secret warning no longer flags ordinary words starting sk. Open: the paste and cursor steps have not been tried in a real app.

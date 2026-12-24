@@ -473,7 +473,7 @@ struct AccountSection: View {
         } header: {
             Text("Notch Apple account")
         } footer: {
-            Text("Sign in on any Mac to get your notch set up the way you like it, with Pro unlocked. Your setup is stored in your account (Google Firebase) and only you can read it. Your access code is kept as a secure fingerprint, never the code itself; AI keys and your Messenger identity are never uploaded.")
+            Text("You don't need an account to use Notch Apple. Signing in saves your settings, including tabs, theme, shortcuts, snippets and launcher apps, to Google Firebase, where only you can read them. AI keys, your Messenger identity and the files on your shelf stay on this Mac. Your licence is saved only as a fingerprint, never the key itself.")
         }
     }
 

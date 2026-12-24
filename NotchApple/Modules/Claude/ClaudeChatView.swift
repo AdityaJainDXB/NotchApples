@@ -833,6 +833,14 @@ struct ClaudeChatView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         if let error = model.error ?? config.modelError {
+            // Using up the day's included messages isn't a fault, so it gets a plain note and the way to carry on.
+            if error.contains("Notch Apple AI messages") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(error, systemImage: "clock").font(.caption).foregroundStyle(Theme.textSecondary).lineLimit(3)
+                    Button("Use your own key") { AppDelegate.openSettingsWindow(tab: .claude) }.buttonStyle(PurpleButtonStyle(prominent: false))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
             VStack(alignment: .leading, spacing: 6) {
                 Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange).lineLimit(3)
                 if error.contains("Screen Recording") {
@@ -845,6 +853,7 @@ struct ClaudeChatView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
