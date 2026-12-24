@@ -156,6 +156,18 @@ enum ActivityKind: String, CaseIterable {
     static func stored(_ hidden: Set<ActivityKind>) -> String { hidden.map(\.rawValue).sorted().joined(separator: ",") }
 }
 
+enum Money {
+    /// Exchanges quote some shares in pence or cents ("GBp"), which the system would print as whole pounds.
+    private static let hundredths = ["GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"]
+
+    static func text(_ price: Double, _ currency: String) -> String {
+        let amount = hundredths[currency] == nil ? price : price / 100
+        let format = FloatingPointFormatStyle<Double>.Currency(code: hundredths[currency] ?? currency)
+        if amount > 0, amount < 0.01 { return amount.formatted(format.precision(.significantDigits(1...3))) }
+        return amount.formatted(format.precision(.fractionLength(amount >= 1 ? 2 : 4)))
+    }
+}
+
 /// The small line under a price: when it is from, and whether to trust it.
 enum PriceAge {
     static func label(asOf: Date, now: Date, failed: Bool, calendar: Calendar = .current) -> (text: String, stale: Bool) {

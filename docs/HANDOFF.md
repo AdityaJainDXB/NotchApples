@@ -9,8 +9,8 @@ PRs #170, #191, #192 and #193 and the private repository's PR #3 are merged. 2.2
 - **Correction:** Markets, Voice Notes, Screen Time, Klick and flight status are in this repository (`Modules/Markets`, `Modules/Pro`, `Modules/Klick`, `Modules/Live`). The issues that call them private are wrong.
 - **Done in this round:** #171 citations, #172 allowance (the worker already sent `x-ai-remaining`; no server change), #174 six themes first (`ThemeID.featured`; none removed), #176, #177 states, #179, #180, #183 finding the video, #184 skipped sessions, #185 save status, #186 Pro page list.
 - **No gate or delay for flights:** the free adsb.lol feed only has position, height and speed. Gates and delays need a paid flight data source.
-- **Left:** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 Windows time zones, #182 Windows folders and the editor redesign, #171 personas and voice. #141 still waits on the Brevo setting.
-- **Not tried:** snippet paste and {cursor}, Netflix skipping on the real site (checked against a mock of its player), and a microphone recording.
+- **Left:** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 a rule for what counts as ambiguous, #182 the editor redesign and {cursor} on Windows, #171 personas and voice. #141 still waits on the Brevo setting.
+- **Not tried:** snippet paste and {cursor}, Netflix skipping (it needs page scripts; Chrome is thought to run AppleScript JavaScript apart from the page, where the Netflix player is not visible, so there it says to skip in the Netflix window), and a microphone recording.
 
 ## 23 December 2026 weekly routine (2.2.92)
 

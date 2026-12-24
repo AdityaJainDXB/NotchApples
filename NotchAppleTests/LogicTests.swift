@@ -349,6 +349,12 @@ final class CompanionProtocolTests: XCTestCase {
         for same in ["Nothing cited", "Out of range [7]", "Use `list[1]` here", "A [1](https://c.com) link"] { XCTAssertEqual(WebSearch.linkCitations(same, r), same) }
     }
 
+    func testMoney() {
+        XCTAssertEqual(Money.text(7234.5, "GBp"), Money.text(72.345, "GBP"))      // pence, not pounds
+        XCTAssertTrue(Money.text(0.0000071, "USD").contains("0000071"))
+        XCTAssertTrue(Money.text(344.8, "USD").contains("80"))
+    }
+
     func testPriceAge() {
         let now = Date(timeIntervalSince1970: 1_766_000_000)
         XCTAssertTrue(PriceAge.label(asOf: now, now: now, failed: false).text.hasPrefix("As of "))

@@ -38,6 +38,12 @@ export function rank(query, title, text) {
   return 2;
 }
 
+/// Snippets under their folders, A to Z, with the ones in no folder first. The same order as the Mac.
+export function byFolder(snippets) {
+  const folders = Map.groupBy(snippets, (s) => s.folder || '');
+  return [...folders].sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
 // Windows pastes only, so the cursor can't be moved yet: the mark is taken out instead of being pasted.
 export const stripCursor = (text) => String(text).replace(/\{cursor\}/gi, '');
 

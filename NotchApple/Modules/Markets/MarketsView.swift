@@ -24,7 +24,7 @@ final class MarketsModel: ObservableObject {
         var currency = "USD"
         var asOf = Date.now         // when the exchange last gave this price
 
-        var text: String { price.formatted(.currency(code: currency).precision(.fractionLength(price >= 1 ? 2 : 4))) }
+        var text: String { Money.text(price, currency) }
     }
 
     @AppStorage("markets.symbols") private var symbolsRaw = "AAPL,MSFT,BTC,ETH"
@@ -144,7 +144,7 @@ struct MarketsView: View {
                     ForEach(model.symbols, id: \.self) { s in row(s) }
                 }
             }
-            Text("Crypto from CoinGecko. Stocks from Yahoo Finance, up to 15 minutes behind on some exchanges.")
+            Text("Crypto from CoinGecko. Stocks from Yahoo Finance, which may be delayed.")
                 .font(.system(size: 10)).foregroundStyle(Theme.textSecondary)
         }
         .onAppear { model.viewing = true }

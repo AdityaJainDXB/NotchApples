@@ -331,7 +331,7 @@ final class FlightWatcher: ObservableObject {
             return ("Couldn't check\(last)", .orange)
         }
         guard let s = status[key] else { return nil }
-        guard s.heard else { return ("Not flying yet, or already landed", Theme.textSecondary) }
+        guard s.heard else { return ("No signal: not flying, or out of range", Theme.textSecondary) }
         guard s.airborne else { return ("On the ground", .yellow) }
         let parts = ["In the air", s.altitude.map { "\($0.formatted()) ft" }, s.speed.map { "\($0) kt" }]
         return (parts.compactMap { $0 }.joined(separator: " · "), .green)

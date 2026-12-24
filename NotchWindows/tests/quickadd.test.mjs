@@ -1,6 +1,6 @@
 // Quick Add repeats. The same cases as NotchAppleTests/QuickAddLogicTests.swift.
 import assert from 'node:assert/strict';
-import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule } from '../src/js/services/quickaddlogic.js';
+import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule, timeZone, clockIn, momentIn, shiftRule } from '../src/js/services/quickaddlogic.js';
 
 const now = new Date(2026, 11, 22, 11, 0); // Tuesday 22 December 2026, 11:00
 const at = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -39,4 +39,16 @@ assert.deepEqual(reminderDue(rule('every thursday'), at(2026, 12, 24), now), at(
 const tue = at(2026, 12, 22);
 assert.deepEqual([1, 2, 3, 4, 5, 6, 0].map((d) => nextWeekday(d, tue, true).getDate()), [28, 29, 30, 31, 1, 26, 27]);
 assert.deepEqual(nextWeekday(5, tue, false), at(2026, 12, 25));
+
+// Times in a named zone. The checks are on the moment, so they hold wherever the test runs.
+assert.equal(timeZone('Call Sam tomorrow 3pm EST').rest, 'Call Sam tomorrow 3pm');
+assert.equal(timeZone('Standup 15:30 (CET)').zone, 'Europe/Paris');
+for (const no of ['Call me at 3pm', '3pm et al', 'Meet Pat', 'EST meeting 3pm']) assert.equal(timeZone(no), null);
+assert.equal(momentIn('America/New_York', at(2026, 12, 25, 15)).toISOString(), '2026-12-25T20:00:00.000Z');
+assert.equal(momentIn('America/New_York', at(2026, 7, 1, 15)).toISOString(), '2026-07-01T19:00:00.000Z');
+assert.equal(momentIn('Asia/Kolkata', at(2026, 12, 25, 9)).toISOString(), '2026-12-25T03:30:00.000Z');
+assert.deepEqual(clockIn('Asia/Tokyo', new Date('2026-12-25T20:00:00Z')), at(2026, 12, 26, 5));
+assert.deepEqual(shiftRule(rule('every monday'), at(2026, 12, 28, 21), at(2026, 12, 29, 6)).weekdays, [3]);
+assert.deepEqual(shiftRule(rule('every sunday'), at(2026, 12, 27, 5), at(2026, 12, 26, 20)).weekdays, [7]);
+assert.equal(shiftRule(rule('every 2nd tuesday'), at(2026, 12, 8, 21), at(2026, 12, 9, 6)), null);
 console.log('quickadd: ok');

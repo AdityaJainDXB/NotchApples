@@ -158,15 +158,17 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
 - Changed: web search answers cite sources with small raised numbers you can click, instead of a long list at the end
 - Added: Notch Apple AI shows how many messages are left today, and running out shows a plain note with a button to use your own key
-- Changed: Markets shows when each price is from and says so when it couldn't update; flights show in the air, on the ground, not flying or couldn't check
+- Changed: Markets shows when each price is from and says so when it couldn't update; flights show in the air, on the ground, no signal or couldn't check
 - Changed: Voice Notes has a waveform, editable transcripts and shorter summaries with tick boxes, and says when Apple's servers do the transcribing
 - Changed: Screen Time compares this week with the one before; changing a limit lets it warn you again the same day
 - Changed: six themes come first with a preview as you point at them; all the others are under More themes
 - Fixed: skipping a focus session no longer counts it as done
-- Fixed: browser skip and speed find the right video on more sites, and skipping on Netflix uses its own player
+- Fixed: browser skip and speed find the right video on more sites
 - Changed: the account screen says exactly what syncs, and shows when a save didn't get through
 - Windows: Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
 - Windows: Added: fuzzy snippet search, and a warning before you save something that looks like a password, key or card number
+- Windows: Added: Quick Add reads a time in another zone, such as "3pm EST", and shows it on your clock
+- Windows: Added: snippet folders
 - Windows: Changed: the AI model list is current
 
 ### Mac 2.2.92 · Windows 2.2.92 BETA · 23 December 2026 · Small memory fixes

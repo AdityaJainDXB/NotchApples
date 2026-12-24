@@ -65,7 +65,7 @@ enum BrowserMedia {
         // Netflix stops with an error if a page script moves the video itself, so it goes through Netflix's own player.
         run("const by=\(seconds);const n=window.netflix;const p=n&&n.appContext&&n.appContext.state.playerApp.getAPI().videoPlayer;"
             + "if(p){const s=p.getVideoPlayerBySessionId(p.getAllPlayerSessionIds()[0]);s.seek(Math.max(0,s.getCurrentTime()+by*1000));return 'ok'}"
-            + "if(location.hostname.endsWith('netflix.com'))return 'Netflix is still loading';"
+            + "if(location.hostname.endsWith('netflix.com'))return 'Skip in the Netflix window: this browser keeps its player private';"
             + "const end=isFinite(m.duration)?m.duration:Infinity;m.currentTime=Math.min(end,Math.max(0,m.currentTime+by));return 'ok'")
     }
 }

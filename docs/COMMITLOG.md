@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 24 Dec 2026: before 2.2.93: pence and tiny prices in Markets, "No signal" for flights, an honest Netflix message, the Pro page list completed; Windows Quick Add time zones and snippet folders. Open: see the 24 December section of the handoff.
 - 24 Dec 2026: a voice note with no speech is called "Voice note" instead of having a blank title. Open: nothing new.
 - 24 Dec 2026: 2.2.93: another round on #169 (citations, AI allowance, themes, Markets, flights, Voice Notes, Screen Time, focus, browser video, sync, Pro page) and the release notes. Open: see the 24 December section of the handoff.
 - 24 Dec 2026: merged main (PRs #170, #191, #192) into the PR #193 branch; only the commit log conflicted, both sides kept. Open: none for this merge.

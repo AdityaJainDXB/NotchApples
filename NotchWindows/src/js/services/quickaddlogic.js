@@ -71,6 +71,44 @@ export function summary(rule) {
   return interval === 2 ? `Repeats every other ${unit}` : `Repeats every ${interval} ${unit}s`;
 }
 
+// Written in capitals straight after a time, so "3pm EST" counts and "me at 3pm" doesn't.
+const ZONES = {
+  EST: 'America/New_York', EDT: 'America/New_York', ET: 'America/New_York', CST: 'America/Chicago', CDT: 'America/Chicago', CT: 'America/Chicago',
+  MST: 'America/Denver', MDT: 'America/Denver', MT: 'America/Denver', PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles', PT: 'America/Los_Angeles',
+  GMT: 'UTC', UTC: 'UTC', BST: 'Europe/London', CET: 'Europe/Paris', CEST: 'Europe/Paris', GST: 'Asia/Dubai', IST: 'Asia/Kolkata',
+  SGT: 'Asia/Singapore', JST: 'Asia/Tokyo', AEST: 'Australia/Sydney', AEDT: 'Australia/Sydney',
+};
+
+/// Finds "3pm EST" and returns { zone, rest }, where rest has the zone's name taken out, or null.
+export function timeZone(text) {
+  const m = text.match(new RegExp(`(\\d\\s*[aApP]\\.?[mM]\\.?|\\d:\\d{2}|\\b[nN]oon|\\b[mM]idnight)\\s*\\(?(${Object.keys(ZONES).join('|')})\\b\\)?`));
+  return m && { zone: ZONES[m[2]], rest: text.replace(m[0], m[1]) };
+}
+
+/// The zone's clock at `date`, as a Date whose ordinary hours and day read the same as a clock there.
+export function clockIn(zone, date) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+    .formatToParts(date).map((x) => [x.type, Number(x.value)]));
+  return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+
+/// The moment a clock in the zone shows `wall`: the opposite of clockIn.
+export function momentIn(zone, wall) {
+  const utc = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+  const offset = (t) => utc(clockIn(zone, new Date(t))) - t;
+  const guess = utc(wall) - offset(utc(wall));
+  return new Date(utc(wall) - offset(guess));      // again, in case the clocks changed in between
+}
+
+/// The rule on this PC's days: Monday 9pm in New York is Tuesday in Dubai. Null when that can't be written as a rule.
+export function shiftRule(rule, wall, moment) {
+  const day = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+  const by = day(moment) - day(wall);
+  if (!by || !rule.weekdays.length) return rule;
+  if (rule.nth !== null) return null;
+  return { ...rule, weekdays: rule.weekdays.map((d) => ((d - 1 + by + 7) % 7) + 1).sort((a, b) => ((a + 5) % 7) - ((b + 5) % 7)) };
+}
+
 /// The calendar (.ics) form of the rule.
 export function rrule(rule) {
   const parts = [`FREQ=${{ day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' }[rule.unit]}`];

@@ -7,7 +7,7 @@ import { el, load, save, dayLabel, fmtTime } from '../store.js';
 import { invoke } from '../native.js';
 import { toast, segmented } from '../ui.js';
 import * as R from '../services/reminders.js';
-import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule } from '../services/quickaddlogic.js';
+import { repetition, firstOf, reminderDue, nextWeekday, summary, rrule, timeZone, clockIn, momentIn, shiftRule } from '../services/quickaddlogic.js';
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -103,11 +103,23 @@ function clean(text) {
 }
 
 /// parseWhen plus repeats. Only Quick Add uses it: the To-do tab's items don't repeat.
-function parseQuick(input) {
+function parseLocal(input, now) {
   const found = repetition(input);
-  if (!found) return { ...parseWhen(input), rule: null };
-  const w = parseWhen(found.rest);
-  return { date: firstOf(found.rule, w.date, w.hasTime), hasTime: w.hasTime, text: clean(w.text), rule: found.rule };
+  if (!found) return { ...parseWhen(input, now), rule: null };
+  const w = parseWhen(found.rest, now);
+  return { date: firstOf(found.rule, w.date, w.hasTime, now), hasTime: w.hasTime, text: clean(w.text), rule: found.rule };
+}
+
+/// The same, with "3pm EST" read on New York's clock and shown on yours.
+export function parseQuick(input, now = new Date()) {
+  const found = timeZone(input);
+  if (!found) return parseLocal(input, now);
+  const w = parseLocal(found.rest, clockIn(found.zone, now));
+  if (!w.hasTime) return parseLocal(input, now);
+  const date = momentIn(found.zone, w.date);
+  const rule = w.rule && shiftRule(w.rule, w.date, date);
+  if (w.rule && !rule) return parseLocal(input, now);
+  return { ...w, date, rule };
 }
 
 /// An .ics invitation the calendar app opens.

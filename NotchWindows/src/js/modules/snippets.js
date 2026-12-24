@@ -1,5 +1,5 @@
 // Snippets (Pro): saved text you paste into any app with one click.
-import { render as fillVariables, rank, stripCursor, secretWarning } from '../services/snippetvars.js';
+import { render as fillVariables, rank, byFolder, stripCursor, secretWarning } from '../services/snippetvars.js';
 import { el, load, save, uid } from '../store.js';
 import { invoke } from '../native.js';
 import { collapse } from '../app.js';
@@ -10,18 +10,23 @@ export function render(root) {
   const items = () => load('snippets.items', []);
   const edit = (s = { id: uid(), title: '', text: '' }) => {
     const t = el('input', { class: 'field', placeholder: 'Title', value: s.title }), x = el('textarea', { class: 'field', placeholder: 'Text to paste', value: s.text, style: 'min-height:120px' });
+    const names = byFolder(items()).map(([name]) => name).filter(Boolean);
+    const f = el('input', { class: 'field', placeholder: 'Folder (optional)', value: s.folder || '', list: 'snippet-folders' });
+    const known = el('datalist', { id: 'snippet-folders' }, ...names.map((name) => el('option', { value: name })));
     const warn = el('div', { class: 'tiny', style: 'color:orange' }), check = () => { warn.textContent = secretWarning(x.value) || ''; };
     x.oninput = check; check();
-    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [t, x, warn], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value }]); m.close(); paint(); })] });
+    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [t, f, known, x, warn], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value, folder: f.value.trim() || undefined }]); m.close(); paint(); })] });
   };
   const paste = async (s) => { const text = stripCursor(await fillVariables(s.text)); await collapse(); invoke('paste_text', { text }); };
   function paint() {
     // Best matches first; ties keep the list's own order.
     const l = items().map((s) => [rank(search.value, s.title, s.text), s]).filter(([r]) => r !== null).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
-    list.replaceChildren(...l.map((s) => el('div', { class: 'item clickable', onclick: () => paste(s), title: 'Click to paste into the app you were using' },
+    const row = (s) => el('div', { class: 'item clickable', onclick: () => paste(s), title: 'Click to paste into the app you were using' },
       el('div', { class: 'main' }, el('div', { style: 'font-weight:600' }, s.title), el('div', { class: 'tiny faint ellipsis' }, s.text)),
       el('div', { class: 'actions' }, iconBtn('⧉', 'Copy', (e) => { e.stopPropagation(); invoke('clipboard_copy_text', { text: stripCursor(s.text) }).then(() => toast('Copied')); }),
-        iconBtn('✎', 'Edit', (e) => { e.stopPropagation(); edit(s); }), iconBtn('🗑', 'Delete', (e) => { e.stopPropagation(); save('snippets.items', items().filter((i) => i.id !== s.id)); paint(); })))));
+        iconBtn('✎', 'Edit', (e) => { e.stopPropagation(); edit(s); }), iconBtn('🗑', 'Delete', (e) => { e.stopPropagation(); save('snippets.items', items().filter((i) => i.id !== s.id)); paint(); })));
+    // Search results stay in order of match; the full list is by folder.
+    list.replaceChildren(...(search.value ? l.map(row) : byFolder(l).flatMap(([name, inside]) => [...(name ? [el('div', { class: 'section-title' }, name)] : []), ...inside.map(row)])));
     if (!l.length) list.append(empty('✂️', 'No snippets yet', 'Save your email signature, address or replies you type often. {date} and {time} are filled in for you.'));
   }
   search.oninput = paint;
