@@ -38,21 +38,33 @@ struct TrailFile: Codable, Equatable {
 // MARK: - Prices
 
 enum TrailPricing {
-    /// Rough API-equivalent prices in USD per million tokens: (input, output). Cache writes cost 1.25x the input price and reads
-    /// 0.1x. Subscriptions are flat-rate, so the result is a scale of use and not a bill; unknown models return nil so they are
+    /// Rough API-equivalent prices in USD per million tokens: (input, output). Cache writes cost 1.25x the input price; reads
+    /// 0.1x, less on the newest models. Subscriptions are flat-rate, so the result is a scale of use and not a bill; unknown models return nil so they are
     /// left out instead of guessed.
     static func price(_ model: String) -> (Double, Double)? {
         let m = model.lowercased()
         if m == "claude chat" { return nil }
-        if m.contains("haiku") { return (m.contains("3-5") || m.contains("3.5") || m.contains("3-haiku")) ? (0.8, 4) : (1, 5) }
-        if m.contains("sonnet") { return (3, 15) }
+        if m.contains("haiku") {
+            if m.contains("haiku-5") { return (0.1, 0.5) }
+            return (m.contains("3-5") || m.contains("3.5") || m.contains("3-haiku")) ? (0.8, 4) : (1, 5)
+        }
+        if m.contains("sonnet") { return m.contains("sonnet-5") ? (2, 10) : (3, 15) }
+        if m.contains("opus-5-5") || m.contains("opus-5-6") { return (4, 20) }
         if m.contains("opus") { return (m.contains("opus-4-1") || m.contains("opus-4-2025") || m.contains("3-opus")) ? (15, 75) : (5, 25) }
+        if m.contains("fable") { return m.contains("fable-5-2") ? (8, 40) : (10, 50) }
         return nil
+    }
+
+    /// What a cached input token costs, as a share of a fresh one.
+    static func cacheReadShare(_ model: String) -> Double {
+        let m = model.lowercased()
+        if m.contains("fable-5-2") { return 0.025 }
+        return ["opus-5-5", "opus-5-6", "sonnet-5-5", "sonnet-5-6"].contains(where: m.contains) ? 0.05 : 0.1
     }
 
     static func value(_ model: String, _ v: [Int]) -> Double? {
         guard let p = price(model), v.count == 4 else { return nil }
-        return (Double(v[0]) * p.0 + Double(v[1]) * p.1 + Double(v[2]) * p.0 * 1.25 + Double(v[3]) * p.0 * 0.1) / 1e6
+        return (Double(v[0]) * p.0 + Double(v[1]) * p.1 + Double(v[2]) * p.0 * 1.25 + Double(v[3]) * p.0 * cacheReadShare(model)) / 1e6
     }
 }
 

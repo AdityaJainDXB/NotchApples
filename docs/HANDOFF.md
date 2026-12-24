@@ -2,9 +2,13 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 23 December 2026: Claude usage notification (not released)
+
+Branch `claude/usage-models-summary`: the daily "Claude Code today" notification now names today's model, model lists and Token Trail prices are current. It needs the private repository's branch `claude/usage-todays-model` (one line in `ClaudeUsageView.swift`). Merge this repository's side first, or the private branch will not compile.
+
 ## 23 December 2026 weekly routine (2.2.92)
 
-2.2.92 is a small release on both platforms: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
+2.2.92 is released on Mac and Windows (win-v2.2.92, pre-release); not installed on the owner's Mac. Old releases pruned (v2.2.73, win-v2.2.80; far more than four of each remain). It is a small release: two memory leaks (Flight Simulator window listeners; a blank Browser web view made while closed).
 
 - **Waiting on the owner:** PR #170 (Quick Add and snippets) and Dependabot #187 to #190 are open; #141 is unchanged; the 16 ideas from #169 are issues #171 to #186 (all but #181 labelled `needs-design`).
 - **Not fixable yet:** the HIGH `rustls-webpki` alert. The old copy comes only from `rumqttc` 0.25.1, the newest release.
@@ -15,6 +19,17 @@ For the next agent (or person) picking this up. Read `CLAUDE.md` first: its rele
 - **LOW, not changed:** the Flight Simulator does not call `loseContext()` on close; `web/pro.html` puts the server's order URI in a link unchecked; `closesOrQuits` does not split keys written with `-` or spaces; `Monitor::new` on Windows can panic only if sysinfo starts returning errors there.
 - **Tests:** `node --test` run inside this checkout fails 12 files because of `~/package.json` on the owner's Mac; run it from a copy elsewhere.
 - **Local copies of the private modules** in this checkout can be older than the private repository; releases fetch the current ones (`scripts/fetch-premium.sh`).
+
+## 22 December 2026: issues #141 and #169 (not released)
+
+- **#141 (code side only):** "Lost my key?" and the Mac and Windows email-code screens now say where to write when nothing arrives. The worker's answer is still the same for buyers and non-buyers. Mail itself is still blocked by the Brevo setting (backlog below), and the new worker wording needs a deploy from a copy with `private/`. Keep #141 open.
+- **#169 item 12 (Quick Add):** repeats ("every Monday", "every mon and wed", "every 2nd Tuesday" = second Tuesday of the month, "every other week", "every 3 days", "every weekday"), "Dinner in 3 days" keeps its title, and on the Mac a repeat in a named zone ("3pm EST") keeps that zone's days. On Windows a repeating entry goes to the calendar in Auto mode, because to-dos don't repeat there, and time zones are still not read. "next friday" on Windows now means the same day as on the Mac (next week's), in the To-do tab too; the Mac rule was probed from a Tuesday only.
+- **#169 item 13 (Snippets):** fuzzy search by name on both; Mac warns about abbreviations that clash, and the longest match now wins. Added 23 December: folders, `{cursor}` and a password/key/card warning (Mac; Windows has the warning and strips `{cursor}`). Not done: folders on Windows, a redesigned editor; not tried in the running app.
+- **#169 items 5 and 15, already partly there:** the command palette has one fuzzy-ranked search field, and Focus has 25/5 defaults with a long break every fourth round. Nothing changed; speed and polish were not judged.
+- **#169, the other items:** not started. Those that remove features or change what people pay for (themes 22 to 6, ruler/markup, personas/voice, Klick and its sounds, the Pro page) need the owner's decision. The owner commented "@claude Do it all" on the issue; the Claude action stopped without changes. Keep #169 open.
+- **Checked:** 976 Mac tests, 83 worker tests, all 78 Windows test files (from a full copy of the repository), and a Debug build of the Mac app (scratch copy with the private modules and an empty GoogleService plist). Not seen in the running app, not run on Windows.
+- **Before release:** release notes, What's New, CHANGELOG and README.
+- `xcodegen generate` in a worktree without the private modules drops their entries from the project file; add new files to `project.pbxproj` without regenerating, or regenerate where they are present.
 
 ## 17 December 2026: 2.2.91 (Mac and Windows)
 

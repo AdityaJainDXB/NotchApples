@@ -22,3 +22,31 @@ export async function valuesFor(text, now = new Date()) {
 }
 
 export async function render(text) { return expand(text, await valuesFor(text)); }
+
+/// How well a snippet matches a search, lower is better, null for not at all. Skipped letters count in the name only.
+/// The same rule as the Mac's SnippetMatch.rank.
+export function rank(query, title, text) {
+  const q = query.toLowerCase();
+  if (!q || title.toLowerCase().includes(q)) return 0;
+  if (text.toLowerCase().includes(q)) return 1;
+  let from = 0;
+  const name = title.toLowerCase();
+  for (const c of q.replaceAll(' ', '')) {
+    from = name.indexOf(c, from) + 1;
+    if (!from) return null;
+  }
+  return 2;
+}
+
+// Windows pastes only, so the cursor can't be moved yet: the mark is taken out instead of being pasted.
+export const stripCursor = (text) => String(text).replace(/\{cursor\}/gi, '');
+
+// Snippets are saved unencrypted, so warn before a secret becomes one. Same rule as the Mac app.
+const luhn = (digits) => [...digits].reverse().reduce((sum, c, i) => sum + (i % 2 ? (c * 2) % 10 + (c > 4 ? 1 : 0) : +c), 0) % 10 === 0;
+
+export function secretWarning(text) {
+  const found = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk[-_](?=[-_A-Za-z]*[0-9])|ghp_|github_pat_|AKIA)[-_A-Za-z0-9]{16,}/.test(text)
+    || /\b(password|passwd|pin)\s*[:=]\s*\S+/i.test(text)
+    || (String(text).match(/\d(?:[ -]?\d){12,18}/g) || []).some((run) => luhn(run.replace(/\D/g, '')));
+  return found ? 'This looks like a password, key or card number. Snippets are saved unencrypted.' : null;
+}

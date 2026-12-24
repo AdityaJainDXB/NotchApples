@@ -367,7 +367,7 @@ final class SettingsManager: ObservableObject {
     @AppStorage("search.downloads") var searchDownloads = true
 
     /// Claude model used for chat. Users pay for their own usage, so let them choose.
-    @AppStorage("claude.model") var claudeModel = "claude-sonnet-5"
+    @AppStorage("claude.model") var claudeModel = "claude-sonnet-5-6"
     /// Briefly show a volume / brightness gauge beside the closed notch when either changes.
     @AppStorage("ui.systemHUD") var showSystemHUD = true
     /// Hide macOS's own volume/brightness pop-ups so only the notch gauge shows (needs Accessibility).

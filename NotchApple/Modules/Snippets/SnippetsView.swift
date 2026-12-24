@@ -15,6 +15,7 @@ struct Snippet: Codable, Identifiable, Equatable {
     var text: String
     /// Pro text expander: typing this anywhere (e.g. ";sig") replaces it with the snippet.
     var abbreviation: String? = nil
+    var folder: String? = nil
 }
 
 @MainActor
@@ -39,10 +40,33 @@ struct SnippetsView: View {
     @State private var title = ""
     @State private var text = ""
     @State private var abbreviation = ""
+    @State private var folder = ""
     @ObservedObject private var expander = TextExpander.shared
 
     private var filtered: [Snippet] {
-        query.isEmpty ? store.items : store.items.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.text.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return store.items }
+        // Best matches first; ties keep the list's own order.
+        return store.items.enumerated()
+            .compactMap { i, s in SnippetMatch.rank(query, title: s.title, text: s.text).map { (rank: $0, i: i, snippet: s) } }
+            .sorted { ($0.rank, $0.i) < ($1.rank, $1.i) }
+            .map(\.snippet)
+    }
+
+    /// Folders in name order, after the snippets that have none. Search results stay in one ranked list.
+    private var groups: [(folder: String, snippets: [Snippet])] {
+        guard query.isEmpty else { return filtered.isEmpty ? [] : [("", filtered)] }
+        return Dictionary(grouping: filtered) { $0.folder ?? "" }.sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending }
+            .map { (folder: $0.key, snippets: $0.value) }
+    }
+
+    private var clashNote: String? {
+        let others = store.items.filter { $0.id != editing?.id }.compactMap(\.abbreviation)
+        switch SnippetMatch.clash(abbreviation.trimmingCharacters(in: .whitespaces), with: others) {
+        case .same(let a): return "“\(a)” is already used by another snippet."
+        case .blockedBy(let a): return "“\(a)” fires first as you type, so this one never would."
+        case .blocks(let a): return "This would fire before “\(a)” can."
+        case nil: return nil
+        }
     }
 
     var body: some View {
@@ -55,9 +79,14 @@ struct SnippetsView: View {
                 .padding(8).background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
                 ScrollView {
                     VStack(spacing: 6) {
-                        ForEach(filtered) { snippet in
+                        ForEach(groups, id: \.folder) { group in
+                        if !group.folder.isEmpty {
+                            Text(group.folder).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        ForEach(group.snippets) { snippet in
                             HStack(spacing: 8) {
-                                Button { PasteHelper.paste(SnippetVariables.render(snippet.text)) } label: {
+                                Button { PasteHelper.paste(snippet: snippet.text) } label: {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(snippet.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
                                         Text(snippet.text).font(.system(size: 11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
@@ -73,6 +102,7 @@ struct SnippetsView: View {
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
                         }
+                        }
                         if filtered.isEmpty {
                             Text(store.items.isEmpty ? "No snippets yet. Add one on the right." : "No matches.")
                                 .font(.system(size: 12)).foregroundStyle(Theme.textSecondary).padding(.top, 20)
@@ -85,14 +115,23 @@ struct SnippetsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(editing == nil ? "New snippet" : "Edit snippet").sectionTitle()
                     TextField("Name", text: $title).textFieldStyle(.roundedBorder)
+                    TextField("Folder (optional)", text: $folder).textFieldStyle(.roundedBorder)
                     HStack {
                         TextField("Abbreviation, e.g. ;sig", text: $abbreviation).textFieldStyle(.roundedBorder)
                             .disabled(!Entitlements.shared.canUse(.textExpander))
                         if !Entitlements.shared.canUse(.textExpander) { TierBadge(tier: .pro).help(Feature.textExpander.benefit) }
                     }
+                    if let note = clashNote {
+                        Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    }
                     TextEditor(text: $text)
                         .font(.system(size: 12)).scrollContentBackground(.hidden)
                         .padding(4).background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
+                    if let note = SnippetSafety.warning(text) {
+                        Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("{date}, {time} and {clipboard} are filled in; {cursor} sets where you carry on typing.")
+                        .font(.system(size: 10)).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
                     HStack {
                         if editing != nil {
                             Button("Cancel") { clear() }.buttonStyle(PurpleButtonStyle(prominent: false))
@@ -112,19 +151,21 @@ struct SnippetsView: View {
         }
     }
 
-    private func edit(_ s: Snippet) { editing = s; title = s.title; text = s.text; abbreviation = s.abbreviation ?? "" }
-    private func clear() { editing = nil; title = ""; text = ""; abbreviation = "" }
+    private func edit(_ s: Snippet) { editing = s; title = s.title; text = s.text; abbreviation = s.abbreviation ?? ""; folder = s.folder ?? "" }
+    private func clear() { editing = nil; title = ""; text = ""; abbreviation = ""; folder = "" }
 
     private func save() {
         let name = title.isEmpty ? String(text.prefix(24)) : title
         let trimmed = abbreviation.trimmingCharacters(in: .whitespaces)
         let abbr: String? = trimmed.count >= 2 ? trimmed : nil
+        let group = folder.trimmingCharacters(in: .whitespaces)
         if let editing, let i = store.items.firstIndex(where: { $0.id == editing.id }) {
             store.items[i].title = name
             store.items[i].text = text
             store.items[i].abbreviation = abbr
+            store.items[i].folder = group.isEmpty ? nil : group
         } else {
-            store.items.insert(Snippet(title: name, text: text, abbreviation: abbr), at: 0)
+            store.items.insert(Snippet(title: name, text: text, abbreviation: abbr, folder: group.isEmpty ? nil : group), at: 0)
         }
         clear()
     }
@@ -164,15 +205,15 @@ final class TextExpander: ObservableObject {
             buffer = ""; return
         }
         buffer = String((buffer + chars).suffix(40))
-        guard let match = SnippetStore.shared.items.first(where: { s in
-            guard let a = s.abbreviation, !a.isEmpty else { return false }
-            return buffer.hasSuffix(a)
-        }), let abbr = match.abbreviation else { return }
+        let items = SnippetStore.shared.items
+        guard let abbr = SnippetMatch.abbreviation(endingIn: buffer, among: items.compactMap(\.abbreviation)),
+              let match = items.first(where: { $0.abbreviation == abbr }) else { return }
         buffer = ""
-        expand(deleting: abbr.count, with: SnippetVariables.render(match.text))
+        let placed = SnippetCursor.place(match.text) { SnippetVariables.render($0) }
+        expand(deleting: abbr.count, with: placed.text, cursorBack: placed.back)
     }
 
-    private func expand(deleting count: Int, with text: String) {
+    private func expand(deleting count: Int, with text: String, cursorBack: Int) {
         let source = CGEventSource(stateID: .combinedSessionState)
         // Let the last typed character land first, then remove the abbreviation.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -187,6 +228,7 @@ final class TextExpander: ObservableObject {
                 e?.flags = .maskCommand
                 e?.post(tap: .cghidEventTap)
             }
+            PasteHelper.moveCursorBack(cursorBack, source: source)
             // Put back what was on the clipboard.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 if let saved { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(saved, forType: .string) }

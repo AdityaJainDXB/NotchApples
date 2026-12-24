@@ -79,7 +79,7 @@ enum CommandPalette {
             PaletteCommand(title: "Show the notch", subtitle: "Notch", symbol: "eye") { notch?.setInvisible(false) },
         ]
         for s in SnippetStore.shared.items {
-            list.append(PaletteCommand(title: "Paste \(s.title)", subtitle: "Snippet" + (s.abbreviation.map { " · \($0)" } ?? ""), symbol: "text.quote") { PasteHelper.paste(s.text) })
+            list.append(PaletteCommand(title: "Paste \(s.title)", subtitle: "Snippet" + (s.abbreviation.map { " · \($0)" } ?? ""), symbol: "text.quote") { PasteHelper.paste(snippet: s.text) })
         }
         for p in AIExtras.shared.prompts where Entitlements.shared.canUse(.personas) {
             list.append(PaletteCommand(title: p.title, subtitle: "Saved prompt", symbol: "text.badge.star") {

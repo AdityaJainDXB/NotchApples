@@ -41,7 +41,7 @@ enum ClaudeClient {
     static let endpoint = URL(string: "https://api.anthropic.com/v1/messages")!
 
     /// Models offered in Settings. Users choose based on their own budget.
-    static let models = ["claude-sonnet-5", "claude-opus-5-5", "claude-haiku-4-5-20251001"]
+    static let models = ["claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2", "claude-haiku-5-5"]
 
     /// Sends the full conversation and returns the assistant's reply text.
     static func send(_ history: [ChatMessage], model: String) async throws -> String {
@@ -66,7 +66,7 @@ enum ClaudeClient {
 
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": 2048,
+            "max_tokens": 8192,     // thinking counts against this on current models
             "system": "You are Claude, living in the user's MacBook notch. Be concise and helpful. When given a screenshot, describe or reason about what's on screen as asked.",
             "messages": messages,
         ]

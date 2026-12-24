@@ -1533,6 +1533,11 @@ await test('Whop: a signed payment.succeeded issues one key and emails it; a wro
   assert.equal((await r.json()).code, 'stored, email not sent');
   const kept = JSON.parse(await env.KV.get('whop:nomail:pay_wnomail'));
   assert.match(kept.code, /^WORD-/); assert.equal(kept.emailFailed, true);
+  // #141: "Lost my key?" answers the same with mail broken, buyer or not, and says where to write when nothing arrives.
+  const mine = await call('/recover', { email: 'nomail.buyer@example.com' });
+  const nobody = await call('/recover', { email: 'never.bought@example.com' });
+  assert.deepEqual(mine, nobody, 'the answer never shows which addresses have keys');
+  assert.match(mine.message, /notchapples\.support@gmail\.com/);
   env.MAIL_LOG = log;
   delete env.WHOP_WEBHOOK_SECRET;
   assert.equal((await worker.fetch(new Request('https://x.test/whop-webhook', { method: 'POST', body: '{}' }), env)).status, 503, 'not set up');
