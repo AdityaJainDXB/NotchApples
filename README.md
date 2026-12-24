@@ -165,6 +165,7 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Fixed: skipping a focus session no longer counts it as done
 - Fixed: browser skip and speed find the right video on more sites
 - Changed: the account screen says exactly what syncs, and shows when a save didn't get through
+- Windows: Fixed: Quick Add and To-do no longer fail on "tomorrow", "today" or a weekday, and "Room 12" is no longer read as a date
 - Windows: Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
 - Windows: Added: fuzzy snippet search, and a warning before you save something that looks like a password, key or card number
 - Windows: Added: Quick Add reads a time in another zone, such as "3pm EST", and shows it on your clock
