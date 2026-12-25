@@ -23,6 +23,8 @@ struct VoiceNote: Codable, Identifiable, Equatable {
     var summary: String?
     /// The calendar meeting this was recorded for (Ultimate). Optional so older notes still load.
     var meeting: String?
+    /// How sure the recogniser was of the words, 0 to 1. Cleared once you edit the transcript.
+    var accuracy: Double?
     var title: String {
         if let meeting { return meeting }
         return transcript.flatMap { $0.isEmpty ? nil : String($0.prefix(60)) } ?? "Voice note"
@@ -40,6 +42,8 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
     @Published private(set) var levels: [Float] = []
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var busy: Set<UUID> = []
+    /// How far each transcription has got, 0 to 1.
+    @Published private(set) var progress: [UUID: Double] = [:]
     @Published var message: String?
     /// Set when a recording is started from a calendar event; the note made from it remembers the meeting.
     @Published private(set) var meetingTitle: String?
@@ -170,11 +174,18 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
             DispatchQueue.main.async {
                 guard let self else { return }
                 if let result, result.isFinal || error != nil {
-                    self.update(note.id) { $0.transcript = result.bestTranscription.formattedString }
+                    self.update(note.id) {
+                        $0.transcript = result.bestTranscription.formattedString
+                        $0.accuracy = MeetingSummaryLogic.accuracy(result.bestTranscription.segments.map(\.confidence))
+                    }
                     self.busy.remove(note.id)
+                    self.progress[note.id] = nil
+                } else if let last = result?.bestTranscription.segments.last {
+                    self.progress[note.id] = MeetingSummaryLogic.progress(heardUpTo: last.timestamp + last.duration, of: note.duration)
                 } else if error != nil {
                     self.update(note.id) { $0.transcript = $0.transcript ?? "" }
                     self.busy.remove(note.id)
+                    self.progress[note.id] = nil
                     self.message = "Couldn't transcribe that one (was anything said?)."
                 }
             }
@@ -235,7 +246,18 @@ final class VoiceNotesModel: NSObject, ObservableObject, AVAudioRecorderDelegate
         message = "Copied"
     }
 
-    func setTranscript(_ text: String, of id: UUID) { update(id) { $0.transcript = text } }
+    /// Saves the summary and transcript as a Markdown file.
+    func export(_ note: VoiceNote) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Voice note \(note.date.formatted(.iso8601.year().month().day())).md"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let text = MeetingSummaryLogic.exported(title: note.title, date: note.date.formatted(date: .long, time: .shortened),
+                                                summary: note.summary, transcript: note.transcript)
+        do { try text.write(to: url, atomically: true, encoding: .utf8); message = "Saved" } catch { message = "Couldn't save it: \(error.localizedDescription)" }
+    }
+
+    func setTranscript(_ text: String, of id: UUID) { update(id) { $0.transcript = text; $0.accuracy = nil } }
 
     private func update(_ id: UUID, _ change: (inout VoiceNote) -> Void) {
         guard let i = notes.firstIndex(where: { $0.id == id }) else { return }
@@ -318,6 +340,8 @@ struct VoiceNotesView: View {
                     IconButton(systemImage: "note.text.badge.plus", help: "Add the summary to this meeting's note") { model.addToMeetingNotes(note) }
                 }
                 IconButton(systemImage: "doc.on.doc", help: "Copy transcript and summary") { model.copy(note) }
+                IconButton(systemImage: "square.and.arrow.up", help: "Save as a file") { model.export(note) }
+                    .disabled(note.transcript?.isEmpty ?? true)
                 IconButton(systemImage: open ? "chevron.up" : "chevron.down", help: "Show text") { selected = open ? nil : note.id }
                 IconButton(systemImage: "trash", help: "Delete") { model.delete(note) }
             }
@@ -330,11 +354,18 @@ struct VoiceNotesView: View {
                 if let transcript = note.transcript {
                     TextField("No speech found. Type the text here, or try again.", text: Binding(get: { transcript }, set: { model.setTranscript($0, of: note.id) }), axis: .vertical)
                         .textFieldStyle(.plain).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    if let accuracy = note.accuracy {
+                        Text("About \(Int((accuracy * 100).rounded()))% sure of the words\(accuracy < 0.7 ? ". Worth checking." : "")")
+                            .font(.system(size: 10)).foregroundStyle(accuracy < 0.7 ? .orange : Theme.textSecondary)
+                    }
                     if transcript.isEmpty {
                         Button("Transcribe again") { model.transcribe(note) }.buttonStyle(PurpleButtonStyle(prominent: false)).disabled(model.busy.contains(note.id))
                     }
                 } else {
-                    Text("Transcribing…").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    HStack(spacing: 8) {
+                        Text("Transcribing…").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                        if let done = model.progress[note.id], done > 0 { ProgressView(value: done).frame(width: 120) }
+                    }
                 }
             }
         }

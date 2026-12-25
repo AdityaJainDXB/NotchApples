@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: Voice Notes shows how far a transcription has got and how sure it is, and saves a note as Markdown (#179). Open: not tried with a real recording.
 - 25 Dec 2026: snippets have a one-screen editor with buttons for the fields, and Windows puts the cursor at {cursor} (#182); the Rust command for voice typing went with it. Open: not tried on a real PC.
 - 25 Dec 2026: Home takes three kinds of widget and a Mac profile can bring its own (#173). Open: Windows has no profiles.
 - 25 Dec 2026: Klick fetches the four sounds that download as soon as the tab opens, and says why they download (#178). Open: not tried with a real key.
