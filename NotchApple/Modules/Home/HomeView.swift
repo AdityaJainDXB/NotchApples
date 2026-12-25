@@ -2,55 +2,13 @@
 //  HomeView.swift
 //  Notch Apple
 //
-//  Home (Pro): your own dashboard in the notch. Add widgets, pick a size for
+//  Home (Pro): your own dashboard in the notch. Pick up to three kinds of widget, a size for
 //  each (small = one column, medium = two, large = the full width) and put them
 //  in any order. Plugin widgets (Ultimate) show your plugins' output.
 //  Everything is read on this Mac from the features that already exist.
 //
 
 import SwiftUI
-
-struct HomeWidget: Codable, Identifiable, Equatable {
-    enum Kind: String, Codable, CaseIterable, Identifiable {
-        case clock, weather, battery, nextEvent, nowPlaying, timer, todos, markets, plugin
-        var id: String { rawValue }
-        var title: String {
-            switch self {
-            case .clock: "Clock"
-            case .weather: "Weather"
-            case .battery: "Battery"
-            case .nextEvent: "Next event"
-            case .nowPlaying: "Now Playing"
-            case .timer: "Timer"
-            case .todos: "To-do"
-            case .markets: "Markets"
-            case .plugin: "Plugin"
-            }
-        }
-        var symbol: String {
-            switch self {
-            case .clock: "clock"
-            case .weather: "cloud.sun"
-            case .battery: "battery.75percent"
-            case .nextEvent: "calendar"
-            case .nowPlaying: "music.note"
-            case .timer: "timer"
-            case .todos: "checklist"
-            case .markets: "chart.line.uptrend.xyaxis"
-            case .plugin: "puzzlepiece.extension"
-            }
-        }
-    }
-    enum Size: Int, Codable, CaseIterable { case small = 1, medium = 2, large = 4
-        var title: String { self == .small ? "Small" : self == .medium ? "Medium" : "Large" }
-    }
-
-    var id = UUID()
-    var kind: Kind
-    var size: Size
-    /// For plugin widgets: the plugin's file name.
-    var plugin: String? = nil
-}
 
 @MainActor
 final class HomeLayout: ObservableObject {
@@ -60,9 +18,7 @@ final class HomeLayout: ObservableObject {
 
     private init() {
         widgets = UserDefaults.standard.data(forKey: "home.widgets").flatMap { try? JSONDecoder().decode([HomeWidget].self, from: $0) } ?? [
-            HomeWidget(kind: .clock, size: .small), HomeWidget(kind: .weather, size: .small), HomeWidget(kind: .battery, size: .small),
-            HomeWidget(kind: .timer, size: .small), HomeWidget(kind: .nextEvent, size: .medium), HomeWidget(kind: .nowPlaying, size: .medium),
-            HomeWidget(kind: .todos, size: .large),
+            HomeWidget(kind: .nextEvent, size: .medium), HomeWidget(kind: .weather, size: .medium), HomeWidget(kind: .todos, size: .large),
         ]
     }
 
@@ -82,50 +38,70 @@ final class HomeLayout: ObservableObject {
 
 struct HomeView: View {
     @StateObject private var layout = HomeLayout.shared
+    @ObservedObject private var profiles = Profiles.shared
     @ObservedObject private var entitlements = Entitlements.shared
+
+    /// The profile that picks the widgets right now, if it picks any.
+    private var profile: Profile? { profiles.active.flatMap { $0.widgets?.isEmpty == false ? $0 : nil } }
+    private func fits(_ kind: HomeWidget.Kind) -> Bool { HomeWidget.fits(kind, with: layout.widgets.map(\.kind)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Home").sectionTitle()
                 Spacer()
-                if layout.editing {
-                    Menu {
-                        ForEach(HomeWidget.Kind.allCases.filter { $0 != .plugin }) { k in
-                            Button { layout.widgets.append(HomeWidget(kind: k, size: .small)) } label: { Label(k.title, systemImage: k.symbol) }
-                        }
-                        if entitlements.canUse(.pluginSDK) {
-                            Section("Plugins") {
-                                ForEach(PluginHost.shared.plugins) { p in
-                                    Button(p.name) { layout.widgets.append(HomeWidget(kind: .plugin, size: .medium, plugin: p.url.lastPathComponent)) }
-                                }
-                            }
-                        }
-                    } label: { Label("Add widget", systemImage: "plus") }
-                    .menuStyle(.borderlessButton).fixedSize()
-                }
-                if layout.editing { Text("Drag to reorder").font(.system(size: 11)).foregroundStyle(Theme.textSecondary) }
-                Button(layout.editing ? "Done" : "Edit") { withAnimation(Theme.spring) { layout.editing.toggle() } }
-                    .buttonStyle(PurpleButtonStyle(prominent: layout.editing))
+                if let profile {
+                    Text(profile.name).font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                        .help("These widgets come from your \(profile.name) profile. Change them in Settings → Profiles.")
+                } else { editButtons }
             }
             ScrollView {
-                // A four-column grid: small = 1, medium = 2, large = 4 columns.
-                FlowGrid(widgets: layout.widgets) { w in
-                    WidgetCard(widget: w, editing: layout.editing)
-                        // Edit mode: drag a widget onto another to move it there.
-                        .onDrag { layout.editing ? NSItemProvider(object: w.id.uuidString as NSString) : NSItemProvider() }
-                        .onDrop(of: [.text], isTargeted: nil) { providers in
-                            guard layout.editing, let p = providers.first else { return false }
-                            _ = p.loadObject(ofClass: NSString.self) { obj, _ in
-                                guard let s = obj as? String, let id = UUID(uuidString: s) else { return }
-                                DispatchQueue.main.async { withAnimation(Theme.spring) { layout.move(id: id, before: w.id) } }
-                            }
-                            return true
-                        }
-                }
+                if let kinds = profile?.widgets {
+                    FlowGrid(widgets: HomeWidget.arrange(kinds)) { WidgetCard(widget: $0, editing: false) }
+                } else { ownLayout }
             }
         }
         .onAppear { PluginHost.shared.start(); TodayModel.shared.refresh() }
+    }
+
+    @ViewBuilder private var editButtons: some View {
+        if layout.editing {
+            Menu {
+                ForEach(HomeWidget.Kind.allCases.filter { $0 != .plugin }) { k in
+                    Button { layout.widgets.append(HomeWidget(kind: k, size: .small)) } label: { Label(k.title, systemImage: k.symbol) }
+                        .disabled(!fits(k))
+                }
+                if entitlements.canUse(.pluginSDK) {
+                    Section("Plugins") {
+                        ForEach(PluginHost.shared.plugins) { p in
+                            Button(p.name) { layout.widgets.append(HomeWidget(kind: .plugin, size: .medium, plugin: p.url.lastPathComponent)) }
+                                .disabled(!fits(.plugin))
+                        }
+                    }
+                }
+            } label: { Label("Add widget", systemImage: "plus") }
+            .menuStyle(.borderlessButton).fixedSize()
+        }
+        if layout.editing { Text("Up to \(HomeWidget.maxKinds) kinds · drag to reorder").font(.system(size: 11)).foregroundStyle(Theme.textSecondary) }
+        Button(layout.editing ? "Done" : "Edit") { withAnimation(Theme.spring) { layout.editing.toggle() } }
+            .buttonStyle(PurpleButtonStyle(prominent: layout.editing))
+    }
+
+    private var ownLayout: some View {
+        // A four-column grid: small = 1, medium = 2, large = 4 columns.
+        FlowGrid(widgets: layout.widgets) { w in
+            WidgetCard(widget: w, editing: layout.editing)
+                // Edit mode: drag a widget onto another to move it there.
+                .onDrag { layout.editing ? NSItemProvider(object: w.id.uuidString as NSString) : NSItemProvider() }
+                .onDrop(of: [.text], isTargeted: nil) { providers in
+                    guard layout.editing, let p = providers.first else { return false }
+                    _ = p.loadObject(ofClass: NSString.self) { obj, _ in
+                        guard let s = obj as? String, let id = UUID(uuidString: s) else { return }
+                        DispatchQueue.main.async { withAnimation(Theme.spring) { layout.move(id: id, before: w.id) } }
+                    }
+                    return true
+                }
+        }
     }
 }
 

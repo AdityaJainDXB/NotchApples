@@ -3,7 +3,7 @@
 //  Notch Apple
 //
 //  Pro customization:
-//   • Profiles (Work, Study, Gaming…): which tabs show and which theme, switched
+//   • Profiles (Work, Study, Gaming…): which tabs show, which theme and which Home widgets, switched
 //     by the app in front, the time of day, or by hand.
 //   • Per-app rules: hide the notch while an app is in front, or have it open on
 //     a chosen tab when an app comes forward.
@@ -163,6 +163,12 @@ struct ProfilesSettings: View {
     @ObservedObject private var entitlements = Entitlements.shared
     @ObservedObject private var settings = SettingsManager.shared
 
+    private static let starters = [
+        Profile(name: "Work", widgets: [.nextEvent, .timer, .todos]),
+        Profile(name: "Study", widgets: [.timer, .nowPlaying, .todos]),
+        Profile(name: "Gaming", widgets: [.clock, .battery, .nowPlaying]),
+    ]
+
     var body: some View {
         Form {
             Section {
@@ -186,6 +192,15 @@ struct ProfilesSettings: View {
                                     .toggleStyle(.checkbox)
                             }
                         }
+                        Text("Home widgets, up to \(HomeWidget.maxKinds). Pick none to keep your own layout.").font(.caption).foregroundStyle(.secondary)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], alignment: .leading) {
+                            ForEach(HomeWidget.Kind.allCases.filter { $0 != .plugin }) { kind in
+                                Toggle(kind.title, isOn: Binding(get: { p.widgets?.contains(kind) == true },
+                                                                 set: { on in p.widgets = on ? (p.widgets ?? []) + [kind] : p.widgets?.filter { $0 != kind } }))
+                                    .toggleStyle(.checkbox)
+                                    .disabled(!HomeWidget.fits(kind, with: p.widgets ?? []))
+                            }
+                        }
                         HStack {
                             Text("Switch when these apps are in front: \(p.apps.isEmpty ? "none" : p.apps.map(Self.appName).joined(separator: ", "))").font(.caption)
                             Spacer()
@@ -203,14 +218,18 @@ struct ProfilesSettings: View {
                     } label: { Text(p.name).font(.headline) }
                 }
                 HStack {
-                    ForEach(["Work", "Study", "Gaming"], id: \.self) { name in
-                        Button("Add \(name)") { store.profiles.append(Profile(name: name)) }
+                    ForEach(Self.starters) { starter in
+                        Button("Add \(starter.name)") {
+                            var profile = starter
+                            profile.id = UUID()
+                            store.profiles.append(profile)
+                        }
                     }
                 }
             } header: {
                 HStack(spacing: 6) { Text("Profiles"); if !entitlements.canUse(.profiles) { TierBadge(tier: .pro) } }
             } footer: {
-                Text("A profile picks which tabs show and the theme. Automatic switches by the app in front first, then by time of day; otherwise your normal setup is used.")
+                Text("A profile picks which tabs show, the theme and the widgets on Home. Automatic switches by the app in front first, then by time of day; otherwise your normal setup is used.")
             }
             .disabled(!entitlements.canUse(.profiles))
 

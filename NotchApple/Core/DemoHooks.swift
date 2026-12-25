@@ -47,11 +47,7 @@ enum DemoHooks {
             }
             if d.bool(forKey: "demoPeek") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { AppDelegate.current?.notch?.demoPeek() } }
             if d.bool(forKey: "demoHome") {
-                HomeLayout.shared.widgets = [
-                    HomeWidget(kind: .clock, size: .small), HomeWidget(kind: .timer, size: .small),
-                    HomeWidget(kind: .battery, size: .small), HomeWidget(kind: .markets, size: .small),
-                    HomeWidget(kind: .todos, size: .medium), HomeWidget(kind: .markets, size: .medium),
-                ]
+                HomeLayout.shared.widgets = HomeWidget.arrange([.clock, .markets, .todos])
             }
             if let todos = d.string(forKey: "demoTodos") {
                 for t in todos.split(separator: "|").reversed() { TodoStore.shared.add(String(t)) }

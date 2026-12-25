@@ -169,7 +169,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .screenTime: "Pro: see how long you spend in each app, set daily limits, and block distracting apps during Focus sessions. Stays on your Mac."
         case .quickAdd: "Pro: type “Dentist tomorrow 3pm” or “remind me to pay rent on the 1st” and it goes straight into Calendar or Reminders."
         case .markets: "Pro: a watchlist of stocks and crypto with today's change; pin one beside the notch."
-        case .home: "Pro: your own dashboard of widgets in small, medium and large sizes."
+        case .home: "Pro: your own dashboard of up to three widgets."
         case .security: "Require Touch ID / Apple Watch / password to open the notch."
         case .utilities: "Mac stats, Shelf, World clock, Purge, Convert and your app Launcher on one screen. Tap a panel's title to open the full tool; drop files on Shelf right there. While this is on, those six tools leave the tab bar and live only here."
         case .wellbeing: "A breathing exercise, break reminders (eyes, water, stretch, posture) and a bedtime nudge. Free; the reminders keep running while the notch is closed."

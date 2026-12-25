@@ -361,4 +361,31 @@ final class CompanionProtocolTests: XCTestCase {
         XCTAssertTrue(PriceAge.label(asOf: now, now: now, failed: true).stale)
         XCTAssertNotEqual(PriceAge.label(asOf: now.addingTimeInterval(-3 * 86_400), now: now, failed: false).text, PriceAge.label(asOf: now, now: now, failed: false).text)
     }
+
+    // MARK: Home widgets
+
+    func testHomeTakesThreeKindsOfWidget() {
+        XCTAssertTrue(HomeWidget.fits(.todos, with: [.clock, .weather]))
+        XCTAssertFalse(HomeWidget.fits(.todos, with: [.clock, .weather, .battery]))
+        XCTAssertTrue(HomeWidget.fits(.clock, with: [.clock, .weather, .battery]), "a second clock is not a fourth kind")
+    }
+
+    func testProfileWidgetsFillTheirRows() {
+        XCTAssertEqual(HomeWidget.arrange([.clock]).map(\.size), [.large])
+        XCTAssertEqual(HomeWidget.arrange([.clock, .timer]).map(\.size), [.medium, .medium])
+        XCTAssertEqual(HomeWidget.arrange([.clock, .timer, .todos]).map(\.size), [.medium, .medium, .large])
+        XCTAssertEqual(HomeWidget.arrange([.clock, .timer, .todos, .markets]).count, 3)
+        XCTAssertEqual(HomeWidget.arrange([.clock, .timer]).map(\.id), HomeWidget.arrange([.clock, .timer]).map(\.id))
+    }
+
+    /// Profiles and layouts saved by 2.2.93 must still load, or they would be replaced by the defaults.
+    func testSavedProfilesAndLayoutsStillLoad() throws {
+        let profile = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"Work","hiddenTabs":["games"],"apps":["com.apple.dt.Xcode"],"days":[2,3]}]"#
+        let loaded = try JSONDecoder().decode([Profile].self, from: Data(profile.utf8))
+        XCTAssertEqual(loaded.first?.apps, ["com.apple.dt.Xcode"])
+        XCTAssertNil(loaded.first?.widgets)
+        let kinds = ["clock", "weather", "battery", "nextEvent", "nowPlaying", "timer", "todos", "markets", "plugin"]
+        let layout = "[" + kinds.map { #"{"id":"\#(UUID().uuidString)","kind":"\#($0)","size":1}"# }.joined(separator: ",") + "]"
+        XCTAssertEqual(try JSONDecoder().decode([HomeWidget].self, from: Data(layout.utf8)).count, kinds.count)
+    }
 }
