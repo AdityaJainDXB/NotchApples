@@ -23,12 +23,16 @@ struct KlickView: View {
                     ForEach(KlickEngine.packs) { card($0) }
                 }
             }
+            if KlickEngine.packs.contains(where: { !klick.isAvailable($0) }) {
+                Text("Four of the thirteen sounds are made for Pro, so they download once instead of coming with the free app. They cost nothing extra.")
+                    .font(.system(size: 10)).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 10) {
                 Toggle("Key-up sound", isOn: $klick.keyUpSound).toggleStyle(.switch).controlSize(.mini).font(.system(size: 11))
                 TextField("Type here to try it…", text: $tryText).textFieldStyle(.roundedBorder).font(.system(size: 11))
             }
         }
-        .onAppear { klick.refreshPermission() }
+        .onAppear { klick.refreshPermission(); klick.fetchMissing() }
     }
 
     private var header: some View {
@@ -85,7 +89,7 @@ struct KlickView: View {
                 Text(p.name).font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                 Spacer(minLength: 0)
                 if klick.downloading.contains(p.id) { ProgressView().controlSize(.mini) }
-                else if p.remote && !klick.isAvailable(p) { Image(systemName: "icloud.and.arrow.down").font(.system(size: 11)).foregroundStyle(Theme.textSecondary).help("Downloads when you pick it (needs your Pro key and a connection)") }
+                else if p.remote && !klick.isAvailable(p) { Image(systemName: "icloud.and.arrow.down").font(.system(size: 11)).foregroundStyle(Theme.textSecondary).help("Not downloaded yet. Click to try again.") }
                 else if chosen { Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).foregroundStyle(Theme.accentBright) }
             }
             Text(p.blurb).font(.system(size: 10)).foregroundStyle(Theme.textSecondary).lineLimit(2)

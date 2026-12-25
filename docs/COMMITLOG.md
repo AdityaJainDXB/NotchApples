@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: Klick fetches the four sounds that download as soon as the tab opens, and says why they download (#178). Open: not tried with a real key.
 - 24 Dec 2026: Windows Quick Add and To-do no longer fail on "tomorrow"; the parser moved to `quickaddlogic.js` with tests; the handoff says why Dependabot #187, #189 and #190 wait. Open: those three.
 - 24 Dec 2026: before 2.2.93: pence and tiny prices in Markets, "No signal" for flights, an honest Netflix message, the Pro page list completed; Windows Quick Add time zones and snippet folders. Open: see the 24 December section of the handoff.
 - 24 Dec 2026: a voice note with no speech is called "Voice note" instead of having a blank title. Open: nothing new.
