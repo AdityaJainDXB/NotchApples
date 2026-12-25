@@ -21,8 +21,6 @@ export async function valuesFor(text, now = new Date()) {
   return v;
 }
 
-export async function render(text) { return expand(text, await valuesFor(text)); }
-
 /// How well a snippet matches a search, lower is better, null for not at all. Skipped letters count in the name only.
 /// The same rule as the Mac's SnippetMatch.rank.
 export function rank(query, title, text) {
@@ -44,8 +42,17 @@ export function byFolder(snippets) {
   return [...folders].sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
-// Windows pastes only, so the cursor can't be moved yet: the mark is taken out instead of being pasted.
+// {cursor} marks where the typing cursor should end up after a paste.
 export const stripCursor = (text) => String(text).replace(/\{cursor\}/gi, '');
+
+/// The filled-in text without its {cursor} marks, and how many times to press Left to reach the first one. Each part is
+/// filled in on its own, so a {cursor} that came from the clipboard is left as it is. The same rule as the Mac.
+export function place(template, values) {
+  const at = template.search(/\{cursor\}/i);
+  if (at < 0) return { text: expand(template, values), back: 0 };
+  const after = expand(stripCursor(template.slice(at)), values);
+  return { text: expand(template.slice(0, at), values) + after, back: [...new Intl.Segmenter().segment(after)].length };
+}
 
 // Snippets are saved unencrypted, so warn before a secret becomes one. Same rule as the Mac app.
 const luhn = (digits) => [...digits].reverse().reduce((sum, c, i) => sum + (i % 2 ? (c * 2) % 10 + (c > 4 ? 1 : 0) : +c), 0) % 10 === 0;

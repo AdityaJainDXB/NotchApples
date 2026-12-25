@@ -3,11 +3,17 @@
 //! press Ctrl+V for you.
 
 #[tauri::command]
-pub async fn paste_text(text: String) -> Result<(), String> {
+pub async fn paste_text(text: String, back: Option<u32>) -> Result<(), String> {
     crate::clip::clipboard_copy_text(text)?;
-    tauri::async_runtime::spawn_blocking(|| {
+    let back = back.unwrap_or(0);
+    tauri::async_runtime::spawn_blocking(move || {
         #[cfg(windows)]
-        imp::paste();
+        {
+            imp::paste();
+            imp::left(back);
+        }
+        #[cfg(not(windows))]
+        let _ = back;
     })
     .await
     .map_err(|e| e.to_string())
@@ -22,13 +28,6 @@ pub async fn paste_now() -> Result<(), String> {
     })
     .await
     .map_err(|e| e.to_string())
-}
-
-/// Starts Windows voice typing (Win + H) in the focused text field.
-#[tauri::command]
-pub fn dictate() {
-    #[cfg(windows)]
-    imp::win_h();
 }
 
 #[cfg(windows)]
@@ -57,9 +56,14 @@ mod imp {
         }
     }
 
-    pub fn win_h() {
-        use windows::Win32::UI::Input::KeyboardAndMouse::{VK_H, VK_LWIN};
-        let inputs = [key(VK_LWIN, false), key(VK_H, false), key(VK_H, true), key(VK_LWIN, true)];
+    /// Presses Left `times` times, once the paste has landed.
+    pub fn left(times: u32) {
+        use windows::Win32::UI::Input::KeyboardAndMouse::VK_LEFT;
+        if times == 0 {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(120));
+        let inputs: Vec<INPUT> = (0..times).flat_map(|_| [key(VK_LEFT, false), key(VK_LEFT, true)]).collect();
         unsafe {
             SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
         }
