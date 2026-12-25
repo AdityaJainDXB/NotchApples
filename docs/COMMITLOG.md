@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: 2.2.96 (smoother notch): NotchMotion pauses liquid metal and the AI orb while the notch springs open or shut; hovered metal and the Duo outline run at the display refresh rate (no 30/60 fps cap). Open: not timed with Instruments or seen on a real Mac; the CI Mac build is ad-hoc signed.
 - 25 Dec 2026: 2.2.95 release notes and version. Open: try flights with a real FlightAware key, and Netflix in Chrome.
 - 25 Dec 2026: Gates and delays with your own FlightAware key (#177), Netflix skipping in Chrome (#183), licence worker deployed. Open: try both for real, then release.
 - 25 Dec 2026: 2.2.94 release notes and version. Open: the licence worker deploy.

@@ -1018,6 +1018,7 @@ final class NotchWindowController {
         // The collapsed shape is already drawn, so spring open straight away,
         // with the same curve that closing uses.
         hidePeek()
+        NotchMotion.shared.began(duration: 0.6)
         withAnimation(Duo.open) { state.isExpanded = true }
         MenuBarDimmer.shared.show(on: targetScreen, below: panel.level, under: trigger)     // the menu bar of the app you are in fades down
         NotchFeedback.opened()
@@ -1231,6 +1232,7 @@ final class NotchWindowController {
         // The pin keeps the notch open only until it is closed (Esc, the close button, the shortcut). It used to
         // stay on for good, so clicking outside never closed the notch again and people were stuck (2.0.6 fix).
         if SettingsManager.shared.stickyNotch { SettingsManager.shared.stickyNotch = false }
+        NotchMotion.shared.began(duration: 0.4)
         withAnimation(Duo.close) { state.isExpanded = false }
         MenuBarDimmer.shared.hide()
         NotchFeedback.closed()

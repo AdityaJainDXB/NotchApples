@@ -50,7 +50,7 @@ struct BorderBeam: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay {
             if active {
-                TimelineView(.animation(minimumInterval: 1 / 60, paused: !Duo.active)) { tl in
+                TimelineView(.animation(paused: !Duo.active)) { tl in
                     let turn = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .strokeBorder(AngularGradient(gradient: Gradient(stops: [

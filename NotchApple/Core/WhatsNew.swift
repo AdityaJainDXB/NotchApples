@@ -20,6 +20,9 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.96", date: "25 December 2026", headline: "Smoother notch", items: [
+            "- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip"
+        ]),
         ReleaseNote(version: "2.2.95", date: "25 December 2026", headline: "Gates and delays for your flights", items: [
             "- Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before",
             "- Fixed: skipping 10 seconds on Netflix in Chrome, Arc, Brave and Edge",
