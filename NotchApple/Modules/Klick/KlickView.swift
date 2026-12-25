@@ -2,7 +2,7 @@
 //  KlickView.swift
 //  Notch Apple
 //
-//  The Klick tab (Pro): the on / off switch, the eight sounds as cards (click one to choose it and hear it; the chosen
+//  The Klick tab (Pro): the on / off switch, the thirteen sounds as cards (click one to choose it and hear it; the chosen
 //  one has its own volume slider), a key-up option and a box to try it. See KlickEngine.
 //
 

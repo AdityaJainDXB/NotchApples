@@ -8,6 +8,7 @@ The owner said "solve the issues, if it says remove then remove". On both apps u
 
 - **#171, #175 removed:** AI personas, the AI tab's microphone and read-aloud, the ruler and screenshot markup. Saved prompts stay, and so do NotchAI's own voice and the Translator's read-aloud. Saved persona data is left in place, unused.
 - **#173:** Home takes three kinds of widget and starts with three. On the Mac a profile can bring its own; the automatic switching was already there. A larger layout someone already has stays until they edit it. `Profile` and `HomeWidget` are decoded with `try?`, so a new non-optional field would wipe saved profiles; a test guards it. Windows has no profiles.
+- **#173, the Home tab (Mac):** Clipboard, Now Playing and Quick Notes start in Non-Necessities, not on Home, and Home takes three cards. They move for everyone who never placed them; a place someone chose is kept. The date, weather, battery and next-event lines stay.
 - **#174:** the owner chose to keep all 22 themes. Closed.
 - **#178:** Klick stays, all thirteen sounds are in Pro. Opening the tab fetches the four that download. They stay on the server on purpose (`docs/PROTECTING_PAID_FEATURES.md`); do not commit them here.
 - **#179 (Mac):** transcription progress, how sure the recogniser was, and saving a note as Markdown.
@@ -15,8 +16,8 @@ The owner said "solve the issues, if it says remove then remove". On both apps u
 - **#183:** Browser, Launcher and browser video are already three separate modules, and the shelf already reorders by dragging. Nothing more to change there.
 - **Launch crash (Mac), found on the way:** `ClosedLidAwake` waited for `pmset` with `waitUntilExit()`, which runs the main run loop while SwiftUI is drawing. It aborted one of seven launches of a test copy. 2.2.93 has it too.
 - **Not tried:** a real recording (needs the Speech permission), `{cursor}` on a real Windows PC and Mac app, the four sounds with a real key, Netflix skipping.
-- **Still open:** #141 (the Brevo setting, owner), #177 (gates and delays need a paid flight feed), #169 (parent). Close the others once a release has them.
-- **Before release:** release notes, What's New, CHANGELOG and README's "What's new". `docs/TIERS.md` already says 2.2.94.
+- **Still open:** #141 (the Brevo setting, owner), #177 (gates and delays need a paid flight feed), #169 (parent). #183 stays open too if skipping in Netflix must work ("every major site"). Close the others once a release has them.
+- **Before release:** release notes, What's New, CHANGELOG and README's "What's new". `docs/TIERS.md` already says 2.2.94. The "Ask" helper's knowledge text changed, so the licence worker needs a deploy by the owner.
 
 ## 24 December 2026: 2.2.93, and where #169 stands
 

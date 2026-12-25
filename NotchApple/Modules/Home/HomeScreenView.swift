@@ -101,7 +101,9 @@ struct HomeScreenView: View {
                     Spacer()
                     Button("Done") { withAnimation(Theme.spring) { editing = false } }.buttonStyle(PurpleButtonStyle())
                 }
-                if layout.addableToHome.isEmpty {
+                if layout.homeIsFull {
+                    Text("Home holds \(ModuleLayoutLogic.homeLimit) cards. Remove one to add another.").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                } else if layout.addableToHome.isEmpty {
                     Text("Everything that can live on Home is already here.").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 } else {
                     Text("Add to Home").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)

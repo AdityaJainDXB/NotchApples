@@ -120,11 +120,14 @@ struct SnippetsView: View {
                         .padding(4).background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
                     HStack(spacing: 4) {
                         ForEach(Self.fields, id: \.name) { field in
-                            Button(field.name) { insert(field.name) }.help(field.help)
+                            Button { insert(field.name) } label: {
+                                Text(field.name).padding(.horizontal, 7).padding(.vertical, 3).background(Theme.surface, in: Capsule())
+                            }
+                            .help(field.help)
                         }
                     }
                     .buttonStyle(MetalPlainStyle()).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accentBright)
-                    if let note = SnippetSafety.warning(text) ?? clashNote {
+                    ForEach([SnippetSafety.warning(text), clashNote].compactMap { $0 }, id: \.self) { note in
                         Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack {

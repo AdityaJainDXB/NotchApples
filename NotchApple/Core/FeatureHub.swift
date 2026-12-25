@@ -150,7 +150,7 @@ enum FeatureHub {
         case "open":
             let name = parts.dropFirst().first?.lowercased() ?? ""
             let tab = Module.allCases.first { $0.rawValue.lowercased() == name || $0.title.lowercased() == name }
-            if let tab, tab.isTab { AppDelegate.showNotch(tab: tab) } else { delegate?.notch?.expand() }
+            if let tab, tab.isTab || ModuleLayout.shared.nonNecessities.contains(tab) { AppDelegate.showNotch(tab: tab) } else { delegate?.notch?.expand() }
         case "flight":
             // notchapple://flight launches the Plane game; notchapple://flight/pause pauses or resumes it.
             guard SettingsManager.shared.gamesEnabled else { break }
