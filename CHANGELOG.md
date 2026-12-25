@@ -4,6 +4,22 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.94 · Windows 2.2.94 BETA · 25 December 2026 · A tidier Home, simpler snippets
+
+- Fixed: the app could close by itself while starting up
+- Changed: Home holds three cards. Clipboard, Now Playing and Notes start in the Non-Necessities tab unless you placed them on Home yourself; to bring one back, remove a card and add it in Edit Home
+- Changed: the Dashboard shows up to three kinds of widget, and each profile can have its own
+- Changed: the snippet editor fits on one screen, with buttons for the date, time, clipboard and cursor
+- Added: Voice Notes can save a note as a file, and shows how sure it is of the words and, when macOS reports it, how far the transcription has got
+- Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
+- Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay, and NotchAI keeps its own voice mode
+- Removed: the on-screen ruler and screenshot markup
+- Windows: Added: a pasted snippet leaves the typing cursor where you put {cursor}
+- Windows: Changed: the snippet editor fits on one screen, with buttons for the date, time, weekday, clipboard and cursor
+- Windows: Changed: the Dashboard holds up to three widgets; a bigger one you already made stays as it is until you change it
+- Windows: Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
+- Windows: Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay
+
 ### Mac 2.2.93 · Windows 2.2.93 BETA · 24 December 2026 · Clearer Markets, Voice Notes and snippets
 
 - Fixed: the daily Claude Code notification names the model you used most today, not this week's; the AI model lists and Token Trail prices are current

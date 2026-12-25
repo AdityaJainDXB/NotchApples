@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.93</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.94</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,22 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.94 · Windows 2.2.94 BETA · 25 December 2026 · A tidier Home, simpler snippets
+
+- Fixed: the app could close by itself while starting up
+- Changed: Home holds three cards. Clipboard, Now Playing and Notes start in the Non-Necessities tab unless you placed them on Home yourself; to bring one back, remove a card and add it in Edit Home
+- Changed: the Dashboard shows up to three kinds of widget, and each profile can have its own
+- Changed: the snippet editor fits on one screen, with buttons for the date, time, clipboard and cursor
+- Added: Voice Notes can save a note as a file, and shows how sure it is of the words and, when macOS reports it, how far the transcription has got
+- Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
+- Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay, and NotchAI keeps its own voice mode
+- Removed: the on-screen ruler and screenshot markup
+- Windows: Added: a pasted snippet leaves the typing cursor where you put {cursor}
+- Windows: Changed: the snippet editor fits on one screen, with buttons for the date, time, weekday, clipboard and cursor
+- Windows: Changed: the Dashboard holds up to three widgets; a bigger one you already made stays as it is until you change it
+- Windows: Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
+- Windows: Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay
+
 ### Mac 2.2.93 · Windows 2.2.93 BETA · 24 December 2026 · Clearer Markets, Voice Notes and snippets
 
 - Fixed: the daily Claude Code notification names the model you used most today, not this week's; the AI model lists and Token Trail prices are current
@@ -176,15 +192,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 - Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory
 - Fixed: the Browser tab can no longer start a blank page in the background while it is closed
-
-### Mac 2.2.91 · Windows 2.2.91 BETA · 17 December 2026 · Lighter on memory, steadier Do It
-
-- Fixed: with a large Claude Code history, the app no longer reads every changed transcript from the start every five minutes, which used a lot of memory and processor (#154)
-- Changed: a Browser page left in a closed notch is let go after 15 minutes and comes back when you open the tab; a closed Racing game is kept for 10 minutes instead of an hour
-- Fixed: Do It now notices a ticked box or radio button and keeps the answers you give it, two causes of skipped questions (#153)
-- Changed: Do It asks before it closes a window or a tab or quits an app (#146)
-- Windows: Fixed: an update download that does not state its size now stops at 400 MB
-- Windows: Changed: the app is built on newer versions of its libraries (system readings, file search, media controls, file sharing, printer connection)
 
 ## Plugins
 

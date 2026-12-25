@@ -2,7 +2,7 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
-## 25 December 2026: the rest of #169 (branch `claude/issues-169-cuts`, not merged or released)
+## 25 December 2026: 2.2.94, the rest of #169
 
 The owner said "solve the issues, if it says remove then remove". On both apps unless noted:
 
@@ -17,7 +17,7 @@ The owner said "solve the issues, if it says remove then remove". On both apps u
 - **Launch crash (Mac), found on the way:** `ClosedLidAwake` waited for `pmset` with `waitUntilExit()`, which runs the main run loop while SwiftUI is drawing. It aborted one of seven launches of a test copy. 2.2.93 has it too.
 - **Not tried:** a real recording (needs the Speech permission), `{cursor}` on a real Windows PC and Mac app, the four sounds with a real key, Netflix skipping.
 - **Still open:** #141 (the Brevo setting, owner), #177 (gates and delays need a paid flight feed), #169 (parent). #183 stays open too if skipping in Netflix must work ("every major site"). Close the others once a release has them.
-- **Before release:** release notes, What's New, CHANGELOG and README's "What's new". `docs/TIERS.md` already says 2.2.94. The "Ask" helper's knowledge text changed, so the licence worker needs a deploy by the owner.
+- **Waiting on the owner:** the "Ask" helper's knowledge text changed, so the licence worker needs a deploy by the owner.
 
 ## 24 December 2026: 2.2.93, and where #169 stands
 
