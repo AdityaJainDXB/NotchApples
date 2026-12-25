@@ -30,6 +30,25 @@ enum MeetingSummaryLogic {
     }
 
     /// The AI request for an ordinary voice note.
+    /// How far through a recording the transcription is, 0 to 1.
+    static func progress(heardUpTo seconds: TimeInterval, of duration: TimeInterval) -> Double {
+        duration > 0 ? min(1, max(0, seconds / duration)) : 0
+    }
+
+    /// How sure the recogniser was, averaged over the words it scored; nil when it scored none (0 means "no score").
+    static func accuracy(_ confidences: [Float]) -> Double? {
+        let scored = confidences.filter { $0 > 0 }
+        return scored.isEmpty ? nil : Double(scored.reduce(0, +)) / Double(scored.count)
+    }
+
+    /// A voice note as a Markdown file.
+    static func exported(title: String, date: String, summary: String?, transcript: String?) -> String {
+        var parts = ["# \(title)", date]
+        if let summary, !summary.isEmpty { parts.append("## Summary\n\n\(summary)") }
+        if let transcript, !transcript.isEmpty { parts.append("## Transcript\n\n\(transcript)") }
+        return parts.joined(separator: "\n\n") + "\n"
+    }
+
     static func voiceNotePrompt(transcript: String) -> String {
         """
         This is a transcript of a voice note someone recorded for themselves. Reply with exactly three short bullet points (fewer if little was said) that keep the names, numbers and dates they mentioned.

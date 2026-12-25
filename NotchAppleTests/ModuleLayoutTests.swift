@@ -24,12 +24,18 @@ final class ModuleLayoutTests: XCTestCase {
     }
 
     func testDefaults() {
-        XCTAssertEqual(ModuleLayoutLogic.defaultChoice("clipboard", wasOn: true), .homeExpanded)
+        XCTAssertEqual(ModuleLayoutLogic.defaultChoice("clipboard", wasOn: true), .nonNecessities)
         XCTAssertEqual(ModuleLayoutLogic.defaultChoice("clipboard", wasOn: false), .disabled)
         XCTAssertEqual(ModuleLayoutLogic.defaultChoice("timer", wasOn: true), .nonNecessities)
         XCTAssertEqual(ModuleLayoutLogic.defaultChoice("timer", wasOn: false), .disabled)
         XCTAssertEqual(ModuleLayoutLogic.defaultChoice("devices", wasOn: false), .homeExpanded)
         XCTAssertEqual(ModuleLayoutLogic.defaultChoice("claudeUsage", wasOn: false), .disabled)
+    }
+
+    func testAFullHomeTakesNothingNewButKeepsWhatIsThere() {
+        XCTAssertEqual(ModuleLayoutLogic.offered("clipboard", isOnHome: false, homeCount: 3), [.nonNecessities, .disabled])
+        XCTAssertEqual(ModuleLayoutLogic.offered("clipboard", isOnHome: false, homeCount: 2).count, 4)
+        XCTAssertEqual(ModuleLayoutLogic.offered("clipboard", isOnHome: true, homeCount: 5).count, 4)
     }
 
     func testReorderingNeverWritesATabTwice() {
@@ -51,7 +57,7 @@ final class ModuleLayoutTests: XCTestCase {
         XCTAssertEqual(ModuleLayoutLogic.effective("timer", saved: .nonNecessities, isOn: true), .nonNecessities)
         // A saved "own tab" from an older version is no longer allowed: it goes to the group it belongs to.
         XCTAssertEqual(ModuleLayoutLogic.effective("timer", saved: .standalone, isOn: true), .nonNecessities)
-        XCTAssertEqual(ModuleLayoutLogic.effective("clipboard", saved: .standalone, isOn: true), .homeExpanded)
+        XCTAssertEqual(ModuleLayoutLogic.effective("clipboard", saved: .standalone, isOn: true), .nonNecessities)
         XCTAssertEqual(ModuleLayoutLogic.effective("clipboard", saved: .homeExpanded, isOn: true), .homeExpanded)
     }
 
@@ -61,7 +67,7 @@ final class ModuleLayoutTests: XCTestCase {
 
     func testSwitchingAnOldToggleOnPutsItInItsDefaultPlace() {
         XCTAssertEqual(ModuleLayoutLogic.effective("timer", saved: .disabled, isOn: true), .nonNecessities)
-        XCTAssertEqual(ModuleLayoutLogic.effective("notes", saved: nil, isOn: true), .homeExpanded)
+        XCTAssertEqual(ModuleLayoutLogic.effective("notes", saved: nil, isOn: true), .nonNecessities)
     }
 
     func testNativeHomeCardsStayEvenIfTheirOwnSwitchWasNeverOn() {

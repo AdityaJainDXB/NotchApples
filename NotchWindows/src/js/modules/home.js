@@ -1,4 +1,4 @@
-// Home (Pro): your own dashboard of widgets in small, medium and large sizes.
+// Home (Pro): your own dashboard of up to three widgets, in small, medium and large sizes.
 import { el, load, save, fmtClock } from '../store.js';
 import { menu } from '../ui.js';
 import { show } from '../app.js';
@@ -13,16 +13,19 @@ const WIDGETS = {
   focus: { name: 'Focus', async render() { const F = await import('../services/focus.js'); return el('div', {}, el('div', { class: 'big num' }, fmtClock(F.secondsLeft())), el('div', { class: 'small dim' }, `${F.sessionsToday()} sessions today`)); } },
   markets: { name: 'Markets', async render() { const M = await import('../services/markets.js'); const l = M.watchlist().slice(0, 4); await M.loadQuotes(l); return el('div', { class: 'col gap-4' }, ...l.map((s) => { const q = M.quote(s); return el('div', { class: 'hstack small' }, el('span', { class: 'grow' }, s), el('span', { class: q?.changePct >= 0 ? 'ok' : 'bad' }, q ? `${q.changePct.toFixed(1)}%` : '—')); })); } },
 };
+const MAX = 3;   // more than this can't be read at a glance
 const SPAN = { small: 1, medium: 2, large: 3 };
 
 export function render(root) {
   const grid = el('div', { class: 'grid scroll', style: 'grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(96px,auto);flex:1' });
-  const layout = () => load('home.widgets', [{ id: 'clock', size: 'small' }, { id: 'weather', size: 'small' }, { id: 'match', size: 'small' }, { id: 'todo', size: 'medium' }, { id: 'music', size: 'small' }]);
+  const layout = () => load('home.widgets', [{ id: 'weather', size: 'small' }, { id: 'todo', size: 'medium' }, { id: 'music', size: 'large' }]);
   async function paint() {
     const l = layout();
+    add.disabled = l.length >= MAX;
+    add.title = add.disabled ? `Home holds ${MAX} widgets. Remove one to add another.` : '';
     grid.replaceChildren(...l.map((w, i) => {
       const body = el('div', {}, el('div', { class: 'skel', style: 'height:40px' }));
-      const card = el('div', { class: 'card col gap-6', style: `grid-column:span ${SPAN[w.size]}` }, el('div', { class: 'tiny faint' }, WIDGETS[w.id]?.name || w.id), body);
+      const card = el('div', { class: 'card col gap-6', style: `grid-column:span ${SPAN[w.size]}`, title: WIDGETS[w.id]?.name || w.id }, body);
       card.addEventListener('contextmenu', (e) => menu(e, [
         ...Object.keys(SPAN).map((s) => ({ label: `Size: ${s}`, run: () => { const x = layout(); x[i].size = s; save('home.widgets', x); paint(); } })),
         { label: 'Remove', danger: true, run: () => { const x = layout(); x.splice(i, 1); save('home.widgets', x); paint(); } }]));
@@ -31,7 +34,7 @@ export function render(root) {
     }));
   }
   const add = el('select', { class: 'field auto' }, el('option', { value: '' }, '+ Add widget'), ...Object.entries(WIDGETS).map(([id, w]) => el('option', { value: id }, w.name)));
-  add.onchange = () => { if (add.value) { save('home.widgets', [...layout(), { id: add.value, size: 'small' }]); add.value = ''; paint(); } };
+  add.onchange = () => { if (add.value && layout().length < MAX) { save('home.widgets', [...layout(), { id: add.value, size: 'small' }]); add.value = ''; paint(); } };
   root.append(el('div', { class: 'col fill' }, el('div', { class: 'hstack' }, el('div', { class: 'section-title grow' }, 'Home · right-click a widget to resize or remove'), add), grid));
   paint();
   const t = setInterval(paint, 30000);

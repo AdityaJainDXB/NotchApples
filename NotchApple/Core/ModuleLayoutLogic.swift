@@ -40,10 +40,13 @@ enum LayoutChoice: String, CaseIterable, Identifiable {
 enum ModuleLayoutLogic {
     /// Merged into the one Non-Necessities tab by default.
     static let nonNecessities = ["focus", "audio", "snippets", "shortcuts", "timer", "plugins", "voiceNotes", "screenTime", "smartHome"]
-    /// Shown on Home as an accordion that is closed until you click it.
+    /// Can be added to Home as an accordion; they start in Non-Necessities.
     static let homeAccordions = ["clipboard", "nowPlaying", "notes"]
     /// Shown on Home as a small card that is always visible (Claude usage only when you add it).
     static let homeWidgets = ["todo", "devices", "alerts", "claudeUsage"]
+
+    /// Home shows this many cards at most, under the line with the date, weather and battery.
+    static let homeLimit = 3
 
     static var managed: [String] { homeAccordions + homeWidgets + nonNecessities }
 
@@ -58,9 +61,13 @@ enum ModuleLayoutLogic {
                               : [.nonNecessities, .disabled]
     }
 
+    /// The choices offered right now: a full Home takes nothing new, but what is there can stay.
+    static func offered(_ module: String, isOnHome: Bool, homeCount: Int) -> [LayoutChoice] {
+        allowed(module).filter { isOnHome || homeCount < homeLimit || !$0.onHome }
+    }
+
     /// Where a module goes if you never chose. `wasOn` is whether it was switched on before the reorganisation.
     static func defaultChoice(_ module: String, wasOn: Bool) -> LayoutChoice {
-        if homeAccordions.contains(module) { return wasOn ? .homeExpanded : .disabled }
         if module == "claudeUsage" { return wasOn ? .homeExpanded : .disabled }
         if homeWidgets.contains(module) { return .homeExpanded }
         return wasOn ? .nonNecessities : .disabled

@@ -1,9 +1,13 @@
 // Snippets (Pro): saved text you paste into any app with one click.
-import { render as fillVariables, rank, byFolder, stripCursor, secretWarning } from '../services/snippetvars.js';
+import { valuesFor, place, rank, byFolder, stripCursor, secretWarning } from '../services/snippetvars.js';
 import { el, load, save, uid } from '../store.js';
 import { invoke } from '../native.js';
 import { collapse } from '../app.js';
 import { iconBtn, modal, button, empty, toast } from '../ui.js';
+
+// The fields the editor offers as buttons, put in where the cursor is.
+const FIELDS = ['date', 'time', 'weekday', 'clipboard', 'cursor'];
+const HELP = { cursor: 'Where you carry on typing after the paste', clipboard: 'What you last copied' };
 
 export function render(root) {
   const list = el('div', { class: 'col gap-4 scroll', style: 'flex:1' }), search = el('input', { class: 'field', placeholder: 'Search snippets' });
@@ -15,9 +19,11 @@ export function render(root) {
     const known = el('datalist', { id: 'snippet-folders' }, ...names.map((name) => el('option', { value: name })));
     const warn = el('div', { class: 'tiny', style: 'color:orange' }), check = () => { warn.textContent = secretWarning(x.value) || ''; };
     x.oninput = check; check();
-    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [t, f, known, x, warn], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value, folder: f.value.trim() || undefined }]); m.close(); paint(); })] });
+    const insert = (name) => { x.setRangeText(`{${name}}`, x.selectionStart, x.selectionEnd, 'end'); x.focus(); check(); };
+    const fields = el('div', { class: 'hstack', style: 'flex-wrap:wrap;gap:4px' }, ...FIELDS.map((name) => el('button', { class: 'chip clickable', title: HELP[name] || 'Filled in when you paste', onclick: () => insert(name) }, name)));
+    const m = modal(s.title ? 'Edit snippet' : 'New snippet', [el('div', { class: 'hstack' }, t, f), known, x, fields, warn], { actions: [button('Save', () => { if (!x.value) return; save('snippets.items', [...items().filter((i) => i.id !== s.id), { ...s, title: t.value || x.value.slice(0, 30), text: x.value, folder: f.value.trim() || undefined }]); m.close(); paint(); })] });
   };
-  const paste = async (s) => { const text = stripCursor(await fillVariables(s.text)); await collapse(); invoke('paste_text', { text }); };
+  const paste = async (s) => { const placed = place(s.text, await valuesFor(s.text)); await collapse(); invoke('paste_text', placed); };
   function paint() {
     // Best matches first; ties keep the list's own order.
     const l = items().map((s) => [rank(search.value, s.title, s.text), s]).filter(([r]) => r !== null).sort((a, b) => a[0] - b[0]).map(([, s]) => s);

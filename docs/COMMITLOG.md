@@ -2,6 +2,14 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: 2.2.94 release notes and version. Open: the licence worker deploy.
+- 25 Dec 2026: the Mac Home tab takes three cards; Clipboard, Now Playing and Notes start in Non-Necessities, and shortcuts open a feature where it lives (#173); snippet field chips; both snippet warnings show; the site's Klick answer says thirteen sounds. Open: the licence worker needs a deploy for its knowledge text.
+- 25 Dec 2026: removed AI personas, the AI tab's voice buttons, the ruler and screenshot markup on both apps, as #171 and #175 ask; site, README and handoff follow. Open: the site text must go live with the release, not before.
+- 25 Dec 2026: the Mac app no longer aborts at launch when it reads pmset while SwiftUI is drawing. Open: nothing new.
+- 25 Dec 2026: Voice Notes shows how far a transcription has got and how sure it is, and saves a note as Markdown (#179). Open: not tried with a real recording.
+- 25 Dec 2026: snippets have a one-screen editor with buttons for the fields, and Windows puts the cursor at {cursor} (#182); the Rust command for voice typing went with it. Open: not tried on a real PC.
+- 25 Dec 2026: Home takes three kinds of widget and a Mac profile can bring its own (#173). Open: Windows has no profiles.
+- 25 Dec 2026: Klick fetches the four sounds that download as soon as the tab opens, and says why they download (#178). Open: not tried with a real key.
 - 24 Dec 2026: Windows Quick Add and To-do no longer fail on "tomorrow"; the parser moved to `quickaddlogic.js` with tests; the handoff says why Dependabot #187, #189 and #190 wait. Open: those three.
 - 24 Dec 2026: before 2.2.93: pence and tiny prices in Markets, "No signal" for flights, an honest Netflix message, the Pro page list completed; Windows Quick Add time zones and snippet folders. Open: see the 24 December section of the handoff.
 - 24 Dec 2026: a voice note with no speech is called "Voice note" instead of having a blank title. Open: nothing new.

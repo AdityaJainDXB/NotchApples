@@ -29,7 +29,9 @@ final class ModuleLayout: ObservableObject {
         ModuleLayoutLogic.effective(m.rawValue, saved: saved(m), isOn: SettingsManager.shared.isEnabled(m))
     }
 
-    func options(_ m: Module) -> [LayoutChoice] { ModuleLayoutLogic.allowed(m.rawValue) }
+    func options(_ m: Module) -> [LayoutChoice] {
+        ModuleLayoutLogic.offered(m.rawValue, isOnHome: choice(m).onHome, homeCount: homeItems.count)
+    }
 
     /// Moves a module. Off switches the module off; anything else switches it on.
     func set(_ choice: LayoutChoice, for m: Module) {
@@ -108,6 +110,8 @@ final class ModuleLayout: ObservableObject {
         UserDefaults.standard.set(size.rawValue, forKey: Self.sizePrefix + m.rawValue)
         notify()
     }
+
+    var homeIsFull: Bool { homeItems.count >= ModuleLayoutLogic.homeLimit }
 
     /// Modules that can be added to Home but aren't there now.
     var addableToHome: [Module] {

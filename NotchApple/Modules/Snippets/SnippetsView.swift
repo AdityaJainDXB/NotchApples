@@ -115,23 +115,28 @@ struct SnippetsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(editing == nil ? "New snippet" : "Edit snippet").sectionTitle()
                     TextField("Name", text: $title).textFieldStyle(.roundedBorder)
-                    TextField("Folder (optional)", text: $folder).textFieldStyle(.roundedBorder)
-                    HStack {
-                        TextField("Abbreviation, e.g. ;sig", text: $abbreviation).textFieldStyle(.roundedBorder)
-                            .disabled(!Entitlements.shared.canUse(.textExpander))
-                        if !Entitlements.shared.canUse(.textExpander) { TierBadge(tier: .pro).help(Feature.textExpander.benefit) }
-                    }
-                    if let note = clashNote {
-                        Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    }
                     TextEditor(text: $text)
                         .font(.system(size: 12)).scrollContentBackground(.hidden)
                         .padding(4).background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                    if let note = SnippetSafety.warning(text) {
+                    HStack(spacing: 4) {
+                        ForEach(Self.fields, id: \.name) { field in
+                            Button { insert(field.name) } label: {
+                                Text(field.name).padding(.horizontal, 7).padding(.vertical, 3).background(Theme.surface, in: Capsule())
+                            }
+                            .help(field.help)
+                        }
+                    }
+                    .buttonStyle(MetalPlainStyle()).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accentBright)
+                    ForEach([SnippetSafety.warning(text), clashNote].compactMap { $0 }, id: \.self) { note in
                         Text(note).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("{date}, {time} and {clipboard} are filled in; {cursor} sets where you carry on typing.")
-                        .font(.system(size: 10)).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        TextField("Folder", text: $folder).textFieldStyle(.roundedBorder)
+                        TextField(";shortcut", text: $abbreviation).textFieldStyle(.roundedBorder)
+                            .disabled(!Entitlements.shared.canUse(.textExpander))
+                            .help("Type this in any app and it becomes the snippet")
+                        if !Entitlements.shared.canUse(.textExpander) { TierBadge(tier: .pro).help(Feature.textExpander.benefit) }
+                    }
                     HStack {
                         if editing != nil {
                             Button("Cancel") { clear() }.buttonStyle(PurpleButtonStyle(prominent: false))
@@ -149,6 +154,17 @@ struct SnippetsView: View {
             }
             .frame(width: 250)
         }
+    }
+
+    private static let fields = [
+        (name: "date", help: "Today's date"), (name: "time", help: "The time now"),
+        (name: "clipboard", help: "What you last copied"), (name: "cursor", help: "Where you carry on typing after the paste"),
+    ]
+
+    /// Puts {name} where the cursor is in the text box, or at the end when you're typing somewhere else.
+    private func insert(_ name: String) {
+        let box = NSApp.keyWindow?.firstResponder as? NSTextView
+        if let box, !box.isFieldEditor { box.insertText("{\(name)}", replacementRange: box.selectedRange()) } else { text += "{\(name)}" }
     }
 
     private func edit(_ s: Snippet) { editing = s; title = s.title; text = s.text; abbreviation = s.abbreviation ?? ""; folder = s.folder ?? "" }

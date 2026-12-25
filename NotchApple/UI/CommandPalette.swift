@@ -64,8 +64,6 @@ enum CommandPalette {
             PaletteCommand(title: "Copy text from the screen", subtitle: "Tools", symbol: "text.viewfinder") { TextGrab.shared.grab {} },
             PaletteCommand(title: "Take a screenshot", subtitle: "Tools", symbol: "camera.viewfinder") { ScreenCaptureActions.shared.takeScreenshot() },
             PaletteCommand(title: "Start or stop screen recording", subtitle: "Tools", symbol: "record.circle") { ScreenRecorder.shared.toggle() },
-            PaletteCommand(title: "Ruler", subtitle: "Tools · Pro", symbol: "ruler") { ScreenRuler.show() },
-            PaletteCommand(title: "Mark up part of the screen", subtitle: "Tools · Pro", symbol: "pencil.tip.crop.circle") { ScreenMarkup.captureAndMarkUp() },
             PaletteCommand(title: "Ask AI about part of the screen", subtitle: "AI · Pro", symbol: "sparkles") { CaptureManager.shared.captureToAI() },
             PaletteCommand(title: "Browser video: 1.5× speed", subtitle: "Media · Pro", symbol: "speedometer") { BrowserMedia.setSpeed(1.5) },
             PaletteCommand(title: "Browser video: normal speed", subtitle: "Media · Pro", symbol: "speedometer") { BrowserMedia.setSpeed(1) },

@@ -249,6 +249,12 @@ final class KlickEngine: ObservableObject {
     /// Downloads a premium pack with this Mac's token. The server gives it only to a real key.
     private var lastAttempt: [String: Date] = [:]
 
+    /// Fetches the packs that aren't on this Mac yet, so all thirteen are ready before you pick one.
+    func fetchMissing() {
+        guard Entitlements.shared.canUse(Feature.klick) else { return }
+        for p in Self.packs where !isAvailable(p) { fetchRemote(p.id) }
+    }
+
     private func fetchRemote(_ id: String) {
         guard !downloading.contains(id), Date().timeIntervalSince(lastAttempt[id] ?? .distantPast) > 60 else { return }
         lastAttempt[id] = .now

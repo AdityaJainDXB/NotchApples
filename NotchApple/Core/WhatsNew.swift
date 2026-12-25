@@ -20,6 +20,16 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.94", date: "25 December 2026", headline: "A tidier Home, simpler snippets", items: [
+            "- Fixed: the app could close by itself while starting up",
+            "- Changed: Home holds three cards. Clipboard, Now Playing and Notes start in the Non-Necessities tab unless you placed them on Home yourself; to bring one back, remove a card and add it in Edit Home",
+            "- Changed: the Dashboard shows up to three kinds of widget, and each profile can have its own",
+            "- Changed: the snippet editor fits on one screen, with buttons for the date, time, clipboard and cursor",
+            "- Added: Voice Notes can save a note as a file, and shows how sure it is of the words and, when macOS reports it, how far the transcription has got",
+            "- Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try",
+            "- Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay, and NotchAI keeps its own voice mode",
+            "- Removed: the on-screen ruler and screenshot markup"
+        ]),
         ReleaseNote(version: "2.2.93", date: "24 December 2026", headline: "Clearer Markets, Voice Notes and snippets", items: [
             "- Fixed: the daily Claude Code notification names the model you used most today, not this week's; the AI model lists and Token Trail prices are current",
             "- Added: snippet folders, a {cursor} marker, fuzzy search, and a warning before you save something that looks like a password, key or card number",

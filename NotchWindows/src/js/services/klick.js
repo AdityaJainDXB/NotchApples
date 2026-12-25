@@ -49,6 +49,11 @@ export async function fetchRemote(id) {
   finally { downloading.delete(id); changed(); }
 }
 
+/// Fetches the packs that aren't on this PC yet, so all thirteen are ready before you pick one.
+export function fetchMissing() {
+  if (canUse('klick')) PACKS.filter((p) => !available(p.id)).forEach((p) => fetchRemote(p.id));
+}
+
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch {} });

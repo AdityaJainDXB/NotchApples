@@ -108,7 +108,7 @@ const commands = {
     const a = state.apps.find((x) => x.name === app); if (a && what === 'app-volume') a.volume = value; if (a && what === 'app-mute') a.muted = value > 0.5;
   },
   hello_available: () => false, hello_verify: () => true,
-  paste_text: () => {}, paste_now: () => {}, dictate: () => {},
+  paste_text: () => {}, paste_now: () => {},
   read_file_base64: ({ path }) => ({ name: path.split(/[\\/]/).pop(), mime: 'image/png', data: 'iVBORw0KGgo=', size: 8 }),
   plugins_list: () => [{ file: 'example.1m.ps1', name: 'example', interval: 60 }],
   plugins_dir: () => 'C:\\Users\\you\\AppData\\Roaming\\com.notchapple.windows\\Plugins',

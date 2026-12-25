@@ -635,6 +635,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func showNotch(tab: Module) {
         // NSApp.delegate is SwiftUI's adaptor proxy, so use our own reference.
         guard let delegate = AppDelegate.current else { return }
+        var tab = tab
+        if ModuleLayout.shared.nonNecessities.contains(tab) {
+            UserDefaults.standard.set(tab.rawValue, forKey: "nonNecessities.page")
+            tab = .nonNecessities
+        }
         delegate.notchController?.state.selected = tab
         delegate.notchController?.expand()
     }

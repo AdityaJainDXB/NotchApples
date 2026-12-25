@@ -66,11 +66,11 @@ enum Feature: String, CaseIterable, Identifiable {
     // Ultimate: live activities
     case activityStacking
     // Pro: AI
-    case aiCapture, aiHistory, aiFileDrop, personas, slashCommands, webSearch, voice, clipboardAI
+    case aiCapture, aiHistory, aiFileDrop, personas, slashCommands, webSearch, clipboardAI
     // Ultimate: AI
     case automations
     // Pro: productivity
-    case meetingSummaries, meetingNotes, namedTimers, focusProjects, richNotes, remindersSync, clipboardUnlimited, shelfPlus, textExpander, annotate, ruler, currency, commandPalette, bambuMulti
+    case meetingSummaries, meetingNotes, namedTimers, focusProjects, richNotes, remindersSync, clipboardUnlimited, shelfPlus, textExpander, currency, commandPalette, bambuMulti
     // Ultimate: scripting
     case scripting
     // Ultimate: files and agents
@@ -111,8 +111,6 @@ enum Feature: String, CaseIterable, Identifiable {
         case .clipboardUnlimited: "Longer clipboard history"
         case .shelfPlus: "Shelf folders, expiry and sharing"
         case .textExpander: "Text expander"
-        case .annotate: "Screenshot markup"
-        case .ruler: "Screen ruler"
         case .currency: "Unit and currency converter"
         case .commandPalette: "Command palette"
         case .bambuMulti: "More printers"
@@ -147,10 +145,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .aiCapture: "Ask about your screen"
         case .aiHistory: "AI history"
         case .aiFileDrop: "Images and PDFs in AI"
-        case .personas: "Personas and saved prompts"
+        case .personas: "Saved prompts"
         case .slashCommands: "Slash commands"
         case .webSearch: "Web search with sources"
-        case .voice: "Voice input and read aloud"
         case .clipboardAI: "AI on your clipboard"
         case .automations: "AI automations"
         case .audio: "Audio"
@@ -195,8 +192,6 @@ enum Feature: String, CaseIterable, Identifiable {
         case .clipboardUnlimited: "Keep up to 5,000 clipboard items, and ignore apps you choose."
         case .shelfPlus: "Group shelf files into folders, let them expire, and share them in one click."
         case .textExpander: "Type an abbreviation like ;sig anywhere and it becomes your snippet."
-        case .annotate: "Draw arrows, boxes, highlights and text on a screenshot."
-        case .ruler: "Measure anything on screen in points."
         case .currency: "Type 5 km to mi or 100 usd to eur in the calculator."
         case .commandPalette: "One shortcut to search and run everything Notch Apple can do."
         case .bambuMulti: "Watch several Bambu printers in the Printer Status tab, each with its own status."
@@ -207,7 +202,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .proThemes: "Eight more themes, from Aurora to Rose Gold."
         case .customColors: "Your own accent colour and glow."
         case .themeEditor: "Build a theme, then export it or import one from a friend."
-        case .homeLayout: "A dashboard tab of widgets you arrange, in three sizes."
+        case .homeLayout: "A dashboard tab with the three widgets you pick, and different ones for each profile."
         case .profiles: "Work, Study or Gaming setups that switch by app or time of day."
         case .appRules: "Hide the notch in some apps, or open a tab when an app comes forward."
         case .animationStyles: "Snappy, smooth, bouncy or calm animations, at the speed you like."
@@ -231,10 +226,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .aiCapture: "Capture any part of the screen (⌃⌥S) or selected text and ask about it."
         case .aiHistory: "Search, reopen and export past AI conversations."
         case .aiFileDrop: "Drop or paste images and PDFs into the AI tab."
-        case .personas: "Standing instructions for every answer, and your favourite prompts one click away."
+        case .personas: "Your favourite prompts, one click away."
         case .slashCommands: "Type /summarize, /fix, /translate fr: … or /web in the AI box."
         case .webSearch: "Answers that search the web first and cite their sources."
-        case .voice: "Dictate questions and have answers read aloud."
         case .clipboardAI: "Summarise, translate or fix what you copied; the result is copied back."
         case .automations: "Prompts that run on a schedule, like a morning summary of your calendar."
         case .audio: "Per-app volume and output switching."

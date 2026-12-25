@@ -372,16 +372,6 @@ struct ToolsView: View {
                 Text(grab.status ?? "Drag over any text, even in images or videos.")
                     .font(.system(size: 10)).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
-                    Button { notchState.close(); ScreenRuler.show() } label: { Label("Ruler", systemImage: "ruler") }
-                        .disabled(!Entitlements.shared.canUse(.ruler))
-                        .help(Entitlements.shared.canUse(.ruler) ? "Measure anything on screen" : "Pro: \(Feature.ruler.benefit)")
-                    Button { notchState.close(); ScreenMarkup.captureAndMarkUp() } label: { Label("Mark up", systemImage: "pencil.tip.crop.circle") }
-                        .disabled(!Entitlements.shared.canUse(.annotate))
-                        .help(Entitlements.shared.canUse(.annotate) ? "Select part of the screen and draw on it" : "Pro: \(Feature.annotate.benefit)")
-                    if !Entitlements.shared.canUse(.ruler) { TierBadge(tier: .pro) }
-                }
-                .buttonStyle(MetalPlainStyle()).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accentBright)
             }
         }
     }

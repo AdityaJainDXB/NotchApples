@@ -24,4 +24,23 @@ final class MeetingSummaryTests: XCTestCase {
         XCTAssertEqual(MeetingSummaryLogic.checkboxes("- Rent went up\n\n- [ ] Call Sara\n* [x] Pay\n"), "- Rent went up\n\n☐ Call Sara\n☑ Pay")
         XCTAssertTrue(MeetingSummaryLogic.voiceNotePrompt(transcript: "buy milk").hasSuffix("buy milk"))
     }
+
+    func testTranscriptionProgressStaysBetweenZeroAndOne() {
+        XCTAssertEqual(MeetingSummaryLogic.progress(heardUpTo: 15, of: 60), 0.25)
+        XCTAssertEqual(MeetingSummaryLogic.progress(heardUpTo: 61, of: 60), 1)
+        XCTAssertEqual(MeetingSummaryLogic.progress(heardUpTo: 5, of: 0), 0)
+    }
+
+    func testAccuracyIgnoresWordsWithoutAScore() {
+        XCTAssertEqual(MeetingSummaryLogic.accuracy([0.5, 0, 1]), 0.75)
+        XCTAssertNil(MeetingSummaryLogic.accuracy([0, 0]))
+        XCTAssertNil(MeetingSummaryLogic.accuracy([]))
+    }
+
+    func testExportLeavesOutWhatIsMissing() {
+        XCTAssertEqual(MeetingSummaryLogic.exported(title: "Trip", date: "1 May", summary: "- [ ] Book", transcript: "Book it."),
+                       "# Trip\n\n1 May\n\n## Summary\n\n- [ ] Book\n\n## Transcript\n\nBook it.\n")
+        XCTAssertEqual(MeetingSummaryLogic.exported(title: "Trip", date: "1 May", summary: nil, transcript: "Hi."),
+                       "# Trip\n\n1 May\n\n## Transcript\n\nHi.\n")
+    }
 }

@@ -1011,7 +1011,7 @@ private struct ClaudeSettings: View {
         ("globe", "Web search with sources, right in the notch"),
         ("mic.fill", "Voice: talk to it, hear the answer"),
         ("command", "Always one shortcut away, over any app, without switching windows"),
-        ("text.bubble", "Personas and slash commands for quick rewrites, translations and summaries"),
+        ("text.bubble", "Saved prompts and slash commands for quick rewrites, translations and summaries"),
     ]
     @StateObject private var config = AIConfig.shared
     @State private var drafts: [AIProvider: String] = [:]
@@ -1206,7 +1206,7 @@ private struct ClaudeSettings: View {
             } footer: {
                 Text("Keys are stored in a private file on this Mac (only your user account can read it) and sent only to that provider.")
             }
-            PersonasSettings()
+            SavedPromptsSettings()
             AutomationsSettings()
         }
         .formStyle(.grouped)

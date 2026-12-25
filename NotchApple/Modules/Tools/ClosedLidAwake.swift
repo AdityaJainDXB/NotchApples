@@ -134,8 +134,7 @@ final class ClosedLidAwake: ObservableObject {
         p.standardOutput = pipe
         p.standardError = Pipe()
         guard (try? p.run()) != nil else { return "" }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        return String(decoding: data, as: UTF8.self)
+        // No waitUntilExit(): it runs the main run loop, and this is called while SwiftUI is drawing, which crashed the app.
+        return String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     }
 }

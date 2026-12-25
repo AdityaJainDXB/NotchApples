@@ -23,7 +23,9 @@ For Hey Clicky comparison rows: Equivalent and verified · Better or extended ·
 
 23 December 2026 weekly routine: no NotchAI item changed.
 
-**22 December 2026:** no NotchAI feature changed. Issue #169 items 1 (web search, personas, voice) and 2 (built-in AI allowance) touch it and are not started.
+**25 December 2026:** no NotchAI feature changed. The AI tab lost its personas, microphone and read-aloud (#171); NotchAI keeps its own voice mode.
+
+**22 December 2026:** no NotchAI feature changed. Issue #169 items 1 (web search, personas, voice) and 2 (built-in AI allowance) touch it; both are done since.
 
 **17 December 2026 (2.2.91):** no NotchAI feature changed; the backlog below is unchanged.
 

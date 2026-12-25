@@ -84,16 +84,8 @@ export async function listModels(p) {
   return list;
 }
 
-// ---- personas and saved prompts (Pro) ----
+// ---- saved prompts (Pro) ----
 
-export const BUILT_IN_PERSONAS = [
-  { id: 'tutor', name: 'Tutor', instructions: 'Act as a patient tutor: explain step by step, check understanding, and end with one short practice question.' },
-  { id: 'concise', name: 'Concise', instructions: 'Answer as briefly as possible: a sentence or a short list, no preamble.' },
-  { id: 'code', name: 'Code reviewer', instructions: 'Act as a senior engineer reviewing code: point out bugs, risks and simpler alternatives, with corrected snippets.' },
-  { id: 'writing', name: 'Writing coach', instructions: "Help improve writing: keep the author's voice, suggest clearer wording, and explain the main changes briefly." },
-];
-export const personas = () => load('ai.personas', BUILT_IN_PERSONAS);
-export const activePersona = () => (canUse('personas') ? personas().find((p) => p.id === load('ai.activePersona', '')) : null);
 export const savedPrompts = () => load('ai.savedPrompts', [
   { title: 'Summarise my clipboard', text: '/summarize' },
   { title: "Explain like I'm 12", text: "Explain this like I'm 12: " },
@@ -110,8 +102,7 @@ export const effort = () => { const e = load('ai.effort', 'medium'); return EFFO
 export const setEffort = (e) => { if (EFFORTS[e]) save('ai.effort', e); };
 
 export function systemPrompt() {
-  const p = activePersona();
-  return BASE_SYSTEM + EFFORTS[effort()].hint + (p ? `\n\nStanding instructions from the user (persona "${p.name}"): ${p.instructions}` : '');
+  return BASE_SYSTEM + EFFORTS[effort()].hint;
 }
 
 // ---- slash commands (Pro) ----

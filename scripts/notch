@@ -10,7 +10,7 @@
 #   notch note "text"           add a note                               [Ultimate]
 #   notch todo "text"           add a to-do                              [Ultimate]
 #   notch theme "Name"          switch theme                             [Ultimate]
-#   notch palette | grab | ruler | markup                                [Ultimate]
+#   notch palette | grab                                                 [Ultimate]
 #   notch activity <id> …       live activity, see scripts/notch-activity [Ultimate]
 #
 # Copy it onto your PATH:  cp scripts/notch /usr/local/bin/notch
@@ -20,7 +20,7 @@ go() { open -g "notchapple://$1"; }
 cmd="${1:-help}"; shift || true
 case "$cmd" in
   open) go "open/${1:-}" ;;
-  toggle|close|hide|show|palette|grab|ruler|markup|record|screenshot) go "$cmd" ;;
+  toggle|close|hide|show|palette|grab|record|screenshot) go "$cmd" ;;
   timer) [ "${1:-}" = stop ] && go "timer/stop" || go "timer?minutes=${1:-5}" ;;
   stopwatch) [ "${1:-}" = stop ] && go "stopwatch/stop" || go "stopwatch" ;;
   awake) [ "${1:-}" = off ] && go "keepawake/off" || go "keepawake?minutes=${1:-30}" ;;

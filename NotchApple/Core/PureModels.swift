@@ -8,6 +8,67 @@
 
 import Foundation
 
+struct HomeWidget: Codable, Identifiable, Equatable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case clock, weather, battery, nextEvent, nowPlaying, timer, todos, markets, plugin
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .clock: "Clock"
+            case .weather: "Weather"
+            case .battery: "Battery"
+            case .nextEvent: "Next event"
+            case .nowPlaying: "Now Playing"
+            case .timer: "Timer"
+            case .todos: "To-do"
+            case .markets: "Markets"
+            case .plugin: "Plugin"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .clock: "clock"
+            case .weather: "cloud.sun"
+            case .battery: "battery.75percent"
+            case .nextEvent: "calendar"
+            case .nowPlaying: "music.note"
+            case .timer: "timer"
+            case .todos: "checklist"
+            case .markets: "chart.line.uptrend.xyaxis"
+            case .plugin: "puzzlepiece.extension"
+            }
+        }
+    }
+    enum Size: Int, Codable, CaseIterable { case small = 1, medium = 2, large = 4
+        var title: String { self == .small ? "Small" : self == .medium ? "Medium" : "Large" }
+    }
+
+    var id = UUID()
+    var kind: Kind
+    var size: Size
+    /// For plugin widgets: the plugin's file name.
+    var plugin: String? = nil
+
+    /// Three kinds at most, so Home can be read at a glance.
+    static let maxKinds = 3
+
+    /// Whether another widget of this kind fits. A second one of a kind that is already there is fine.
+    static func fits(_ kind: Kind, with kinds: [Kind]) -> Bool {
+        let used = Set(kinds)
+        return used.contains(kind) || used.count < maxKinds
+    }
+
+    /// A profile's kinds laid out to fill whole rows: one across, two side by side, or two with one below.
+    /// The ids follow the position, so SwiftUI keeps the cards between redraws.
+    static func arrange(_ kinds: [Kind]) -> [HomeWidget] {
+        let shown = kinds.prefix(maxKinds)
+        return shown.enumerated().map { i, kind in
+            HomeWidget(id: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, UInt8(i))), kind: kind,
+                       size: shown.count == 2 || (shown.count == 3 && i < 2) ? .medium : .large)
+        }
+    }
+}
+
 struct Profile: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String
@@ -19,6 +80,8 @@ struct Profile: Codable, Identifiable, Equatable {
     var from: Int? = nil
     var to: Int? = nil
     var days: Set<Int> = Set(1...7)
+    /// What Home shows while this profile is on; nil = your own layout. Optional so older profiles still load.
+    var widgets: [HomeWidget.Kind]? = nil
 
     func matchesTime(_ now: Date = .now) -> Bool {
         guard let from, let to else { return false }

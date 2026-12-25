@@ -13,10 +13,9 @@ import Foundation
 enum SlashCommand {
     case mode(AIMode, text: String, note: String)
     case web(String)
-    case persona(String)
     case help
 
-    static let helpText = "/summarize, /explain, /eli5, /fix, /translate fr: text, /code, /web question, /persona name (or off), /help"
+    static let helpText = "/summarize, /explain, /eli5, /fix, /translate fr: text, /code, /web question, /help"
 
     /// nil when the text isn't a command.
     static func parse(_ raw: String) -> SlashCommand? {
@@ -39,7 +38,6 @@ enum SlashCommand {
             }
             return .mode(.translate, text: rest, note: "")
         case "web", "search": return .web(rest)
-        case "persona": return .persona(rest)
         case "help", "?": return .help
         default: return nil
         }

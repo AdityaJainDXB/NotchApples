@@ -848,7 +848,7 @@ fn main() {
             media::media_now, media::media_control,
             audio::audio_state, audio::audio_set,
             hello::hello_available, hello::hello_verify,
-            input::paste_text, input::paste_now, input::dictate,
+            input::paste_text, input::paste_now,
             klick::klick_set,
             doit::doit_screen, doit::doit_click, doit::doit_type, doit::doit_key, doit::doit_scroll, doit::doit_drag, doit::doit_sleep, doit::doit_arm, doit::doit_capture,
             doit::doit_tree, doit::doit_element, doit::doit_menu, doit::doit_target, doit::doit_focus_app, doit::doit_signature,

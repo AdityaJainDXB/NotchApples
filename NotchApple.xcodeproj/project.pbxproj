@@ -666,7 +666,6 @@
 		F4E4DC057112D60E43CDF0E8 /* f1 in Resources */ = {isa = PBXBuildFile; fileRef = B2561F2C94E868FBB42E434C /* f1 */; };
 		F645FA1F8EA68212CBDD7333 /* chess.js in Resources */ = {isa = PBXBuildFile; fileRef = 47B08D0E9864B3CC96B3F02F /* chess.js */; };
 		F69C706F82E9BE388F4D5FD0 /* PrivateGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5815BC064DA00FB0ECA0DD87 /* PrivateGame.swift */; };
-		F6E3BFD260D3182D21C66E29 /* ScreenTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052621B0F73FFEA23C93C8B2 /* ScreenTools.swift */; };
 		F744037944D5E82BADA76A9E /* ModuleLayoutLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8EDB281E38038EB25BFB0D2 /* ModuleLayoutLogic.swift */; };
 		F804974BDB3706ABE17FDD0B /* MeetingSummaryLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1951F9A6444DB9F503B2FD2B /* MeetingSummaryLogic.swift */; };
 		F81CA5214DC3124A8E5F747C /* StatusPulse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E9D8FE54A46B837AE98FAC1 /* StatusPulse.swift */; };
@@ -726,7 +725,6 @@
 		03F5574ACA9594C95D90C1CB /* HabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitsView.swift; sourceTree = "<group>"; };
 		0406E58D7528F932C40B864E /* ThermalWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalWatcher.swift; sourceTree = "<group>"; };
 		04C0A62497E02145E6D99DC6 /* TennisLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TennisLogic.swift; sourceTree = "<group>"; };
-		052621B0F73FFEA23C93C8B2 /* ScreenTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTools.swift; sourceTree = "<group>"; };
 		0597034617E0E4011F1C53B0 /* RadarLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarLogic.swift; sourceTree = "<group>"; };
 		0650E2DE70AE8CA13EB15838 /* CompanionStreamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionStreamTests.swift; sourceTree = "<group>"; };
 		06B519562B43BC0E7646A8A7 /* WellbeingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WellbeingView.swift; sourceTree = "<group>"; };
@@ -2165,7 +2163,6 @@
 				F323D82F0AF46D956EA470CA /* Converter.swift */,
 				D8DBB3C5752467FF9DB74608 /* HumanizerView.swift */,
 				52CE6E000FE00226413E9D0B /* MathEngine.swift */,
-				052621B0F73FFEA23C93C8B2 /* ScreenTools.swift */,
 				0A746B458CB8160AE0D451F8 /* TeleprompterView.swift */,
 				6DC662D269E6349FC6792A11 /* ToolsView.swift */,
 			);
@@ -3086,7 +3083,6 @@
 				B04F3036E9BBE628D875CCA6 /* ScreenRecordingDetector.swift in Sources */,
 				268D96C212911DE3C249ADEE /* ScreenRegionPicker.swift in Sources */,
 				D6AB6D3B477B7BBBEFB85708 /* ScreenTimeView.swift in Sources */,
-				F6E3BFD260D3182D21C66E29 /* ScreenTools.swift in Sources */,
 				B0A049343A21AB11F45495FB /* ScribbleGameView.swift in Sources */,
 				EEDB5DD5A9BC5F7A72305996 /* SecretLogic.swift in Sources */,
 				12C051F6E83B0077BEE52E57 /* SettingsBackup.swift in Sources */,
@@ -3532,7 +3528,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 265;
+				CURRENT_PROJECT_VERSION = 266;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -3548,7 +3544,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.93;
+				MARKETING_VERSION = 2.2.94;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3666,7 +3662,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 265;
+				CURRENT_PROJECT_VERSION = 266;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -3688,7 +3684,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.93;
+				MARKETING_VERSION = 2.2.94;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

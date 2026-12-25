@@ -1,7 +1,7 @@
 // The AI tab, ported from ClaudeChatView.swift and AIExtras.swift: chat with a
 // free or paid model, answers in Markdown, and (Pro) ask about your screen,
-// attach images and PDFs, search the web with sources, personas, slash commands,
-// saved chats, read aloud and voice typing.
+// attach images and PDFs, search the web with sources, slash commands,
+// saved prompts and saved chats.
 
 import * as H from '../services/humanizer.js';
 import { magnet } from '../services/magnet.js';
@@ -18,7 +18,6 @@ export function render(root, opts = {}) {
   let chat = { id: null, messages: [] };   // [{ role, text, model, images, pdf, sources }]
   let attachments = [];                     // [{ kind: 'image'|'pdf', name, mime, data }]
   let web = canUse('webSearch') && load('ai.web', false);
-  let speak = canUse('voice') && load('ai.speak', false);
   let busy = false;
 
   const log = el('div', { class: 'col scroll', style: 'flex:1;gap:10px;padding:2px 4px 2px 0' });
@@ -78,26 +77,16 @@ export function render(root, opts = {}) {
   }, { on: web });
   const shotBtn = iconBtn('📸', 'Ask about your screen (Pro)', () => attachScreen());
   const fileBtn = iconBtn('📎', 'Attach an image or PDF (Pro)', () => pickFile());
-  const voiceBtn = iconBtn('🎙', 'Voice typing (Win + H)', () => {
-    if (!canUse('voice')) return locked('voice');
-    input.focus(); invoke('dictate').catch(() => {});
-  });
-  const speakBtn = iconBtn('🔊', 'Read answers aloud (Pro)', () => {
-    if (!canUse('voice')) return locked('voice');
-    speak = !speak; save('ai.speak', speak); speakBtn.classList.toggle('on', speak);
-    if (!speak) speechSynthesis.cancel();
-  }, { on: speak });
   const moreBtn = iconBtn('⋯', 'More', (e) => menu(e, [
     { label: '🆕  New chat', run: newChat },
     { label: '🕘  Chat history', run: historyDialog },
-    { label: `🎭  Persona: ${AI.activePersona()?.name || 'none'}`, run: personaMenu },
     { label: '⭐  Saved prompts', run: promptsDialog },
     'sep',
     { label: '🔑  Keys and providers', run: () => show('settings', { pane: 'AI' }) },
   ]));
 
   function locked(feature) {
-    toast(`${{ webSearch: 'Web search', voice: 'Voice', aiCapture: 'Asking about your screen', aiFileDrop: 'Attachments', aiHistory: 'Chat history', personas: 'Personas' }[feature] || 'This'} is part of Pro.`);
+    toast(`${{ webSearch: 'Web search', aiCapture: 'Asking about your screen', aiFileDrop: 'Attachments', aiHistory: 'Chat history', personas: 'Saved prompts' }[feature] || 'This'} is part of Pro.`);
   }
 
   function keyHint() {
@@ -123,7 +112,6 @@ export function render(root, opts = {}) {
     const actions = mine ? [] : [
       iconBtn('⧉', 'Copy', () => invoke('clipboard_copy_text', { text: m.text }).then(() => toast('Copied'))),
       iconBtn('⤵', 'Paste into the app you were using', async () => { await collapse(); invoke('paste_text', { text: m.text }); }),
-      iconBtn('🔊', 'Read aloud', () => say(m.text)),
       iconBtn('✍', 'Humanize: rewrite this so it reads like a person wrote it', async () => {
         try { m.text = (await H.humanize(m.text)).text; toast('Humanized'); paint(); } catch (e) { toast(e.message); }
       }),
@@ -150,12 +138,6 @@ export function render(root, opts = {}) {
   function paintChips() {
     const prompts = canUse('personas') ? AI.savedPrompts() : [{ title: 'Summarise my clipboard', text: '/summarize' }, { title: 'What’s on my screen?', text: "What's on my screen?" }];
     chips.replaceChildren(...prompts.slice(0, 6).map((p) => el('button', { class: 'chip clickable', onclick: () => { input.value = p.text; input.focus(); if (!p.text.endsWith(': ') && !p.text.endsWith(' ')) submit(); } }, p.title)));
-  }
-
-  function say(text) {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[#*_`>|]/g, '').slice(0, 4000));
-    speechSynthesis.speak(u);
   }
 
   // ---- attachments ----
@@ -238,7 +220,6 @@ export function render(root, opts = {}) {
         : await AI.send(history);
       chat.messages.push({ role: 'assistant', text: r.text, model: r.model, note: r.note, sources: r.sources });
       if (r.note) notice.textContent = r.note;
-      if (speak) say(r.text);
       chat = AI.saveChat(chat);
     } catch (e) {
       notice.replaceChildren(el('span', { class: 'err' }, e.message));
@@ -277,7 +258,7 @@ export function render(root, opts = {}) {
   });
   sendBtn.addEventListener('click', submit);
 
-  // ---- history, personas, saved prompts (Pro) ----
+  // ---- history and saved prompts (Pro) ----
 
   function historyDialog() {
     if (!canUse('aiHistory')) return locked('aiHistory');
@@ -291,23 +272,6 @@ export function render(root, opts = {}) {
     };
     const m = modal('Chat history', [list]);
     paintList();
-  }
-
-  function personaMenu() {
-    if (!canUse('personas')) return locked('personas');
-    const current = load('ai.activePersona', '');
-    const list = el('div', { class: 'col gap-4' },
-      el('div', { class: `item clickable ${!current ? 'selected' : ''}`, onclick: () => { save('ai.activePersona', ''); m.close(); toast('No persona'); } }, el('div', { class: 'main' }, 'No persona')),
-      ...AI.personas().map((p) => el('div', { class: `item clickable ${current === p.id ? 'selected' : ''}`, onclick: () => { save('ai.activePersona', p.id); m.close(); toast(`Persona: ${p.name}`); } },
-        el('div', { class: 'main' }, el('div', {}, p.name), el('div', { class: 'tiny faint' }, p.instructions)))));
-    const name = el('input', { class: 'field', placeholder: 'New persona name' });
-    const instr = el('textarea', { class: 'field', placeholder: 'Standing instructions, e.g. "Answer like a friendly maths teacher"', style: 'min-height:60px' });
-    const m = modal('Persona', [list, el('div', { class: 'section-title' }, 'Add your own'), name, instr], {
-      actions: [button('Add', () => {
-        if (!name.value.trim() || !instr.value.trim()) return;
-        const p = { id: `p-${Date.now()}`, name: name.value.trim(), instructions: instr.value.trim() };
-        save('ai.personas', [...AI.personas(), p]); save('ai.activePersona', p.id); m.close(); toast(`Persona: ${p.name}`);
-      })] });
   }
 
   function promptsDialog() {
@@ -326,7 +290,7 @@ export function render(root, opts = {}) {
   // ---- layout ----
 
   root.append(el('div', { class: 'col fill', style: 'gap:8px' },
-    el('div', { class: 'hstack' }, el('div', { class: 'spacer' }), webBtn, shotBtn, fileBtn, voiceBtn, speakBtn, moreBtn),
+    el('div', { class: 'hstack' }, el('div', { class: 'spacer' }), webBtn, shotBtn, fileBtn, moreBtn),
     log, slashBox, tray, notice,
     el('div', { class: 'composer' }, input, el('div', { class: 'hstack composer-bar' }, providerPill, modelPill, effortPill, el('div', { class: 'spacer' }), sendBtn))));
 
@@ -339,5 +303,5 @@ export function render(root, opts = {}) {
   setTimeout(() => input.focus(), 50);
 
   const offMag = magnet(root, 'Let go to attach');
-  return () => { unlistenDrop?.(); offMag(); speechSynthesis.cancel(); };
+  return () => { unlistenDrop?.(); offMag(); };
 }
