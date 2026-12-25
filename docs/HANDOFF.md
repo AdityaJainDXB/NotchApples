@@ -2,6 +2,10 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 2.2.96: smoother notch (25 December 2026)
+
+The owner asked for the notch to run "like butter" on every laptop. `UI/NotchMotion.swift` is set for about 0.6 s on open and 0.4 s on close; `LiquidMetalCapsule` and the AI orb pause while it is set. Hovered metal and the Duo outline have no frame-rate cap now. Not measured with Instruments; ask the owner how it feels.
+
 ## 25 December 2026: 2.2.95, flights and Netflix
 
 - **#177:** with the user's own FlightAware AeroAPI key, a tracked flight shows on time or late, gate, terminal and times, on both platforms (`FlightLogic.swift`, `flightlogic.js`, same test cases). Without a key it stays on adsb.lol. On Windows a plane on the ground no longer says "In the air · 0 ft".

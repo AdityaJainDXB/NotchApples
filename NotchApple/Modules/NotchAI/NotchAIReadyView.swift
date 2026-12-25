@@ -87,8 +87,9 @@ struct NotchAIReadyView: View {
     /// The breathing dotted orb.
     private struct Orb: View {
         let reduceMotion: Bool
+        @ObservedObject private var motion = NotchMotion.shared
         var body: some View {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { ctx in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || motion.moving)) { ctx in
                 let t = reduceMotion ? 0.0 : ctx.date.timeIntervalSinceReferenceDate
                 Canvas { g, size in
                     let c = CGPoint(x: size.width / 2, y: size.height / 2)

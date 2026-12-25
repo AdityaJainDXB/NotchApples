@@ -4,6 +4,16 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.96 · Windows 2.2.96 BETA · 25 December 2026 · Smoother notch
+
+**Mac**
+
+- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip
+
+**Windows**
+
+- Windows has no code changes; it moves to 2.2.96 to stay in step with the Mac
+
 ### Mac 2.2.95 · Windows 2.2.95 BETA · 25 December 2026 · Gates and delays for your flights
 
 - Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before

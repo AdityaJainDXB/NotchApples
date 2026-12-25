@@ -151,6 +151,11 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.96 · Windows 2.2.96 BETA · 25 December 2026 · Smoother notch
+
+- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip
+- Windows: no code changes
+
 ### Mac 2.2.95 · Windows 2.2.95 BETA · 25 December 2026 · Gates and delays for your flights
 
 - Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
@@ -174,27 +179,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Windows: Changed: the Dashboard holds up to three widgets; a bigger one you already made stays as it is until you change it
 - Windows: Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
 - Windows: Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay
-
-### Mac 2.2.93 · Windows 2.2.93 BETA · 24 December 2026 · Clearer Markets, Voice Notes and snippets
-
-- Fixed: the daily Claude Code notification names the model you used most today, not this week's; the AI model lists and Token Trail prices are current
-- Added: snippet folders, a {cursor} marker, fuzzy search, and a warning before you save something that looks like a password, key or card number
-- Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
-- Changed: web search answers cite sources with small raised numbers you can click, instead of a long list at the end
-- Added: Notch Apple AI shows how many messages are left today, and running out shows a plain note with a button to use your own key
-- Changed: Markets shows when each price is from and says so when it couldn't update; flights show in the air, on the ground, no signal or couldn't check
-- Changed: Voice Notes has a waveform, editable transcripts and shorter summaries with tick boxes, and says when Apple's servers do the transcribing
-- Changed: Screen Time compares this week with the one before; changing a limit lets it warn you again the same day
-- Changed: six themes come first with a preview as you point at them; all the others are under More themes
-- Fixed: skipping a focus session no longer counts it as done
-- Fixed: browser skip and speed find the right video on more sites
-- Changed: the account screen says exactly what syncs, and shows when a save didn't get through
-- Windows: Fixed: Quick Add and To-do no longer fail on "tomorrow", "today" or a weekday, and "Room 12" is no longer read as a date
-- Windows: Added: Quick Add understands repeats, such as "every Monday" or "every 2nd Tuesday"
-- Windows: Added: fuzzy snippet search, and a warning before you save something that looks like a password, key or card number
-- Windows: Added: Quick Add reads a time in another zone, such as "3pm EST", and shows it on your clock
-- Windows: Added: snippet folders
-- Windows: Changed: the AI model list is current
 
 ## Plugins
 

@@ -44,10 +44,13 @@ struct LiquidMetalCapsule: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Settings → Appearance: 0 theme colour, 1 rainbow, 2 gold, 3 purple, 4 silver, 5 blue, 6 green, 7 red, 8 pink.
     @AppStorage(LiquidMetalSetting.colourKey) private var colour = 0
+    @ObservedObject private var motion = NotchMotion.shared
 
     var body: some View {
         GeometryReader { geo in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { ctx in
+            // Hovered metal follows the screen's own refresh rate (120 Hz on ProMotion); resting metal flows slowly, so 30 fps is
+            // enough there and saves the GPU. Everything holds still while the notch springs open or shut.
+            TimelineView(.animation(minimumInterval: hover ? nil : 1.0 / 30.0, paused: reduceMotion || motion.moving)) { ctx in
                 let t = reduceMotion ? 4.0 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
                 ZStack {
                     // Outlines (modes 2 and 3) are cut out by a mask, so they need the whole rectangle, not just the pill shape.
