@@ -68,7 +68,6 @@
 		169F563939728B794CAD518C /* LicenseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8436033AA85EDE8B497C3BE6 /* LicenseTests.swift */; };
 		177A1AEC9D972E4C15CC5804 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 295575A04EF33302E9D9A7FE /* AppIcon.icns */; };
 		18502910D1E7ADA16732F652 /* RadarLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1847C86013C2B17A1DD2E12A /* RadarLogicTests.swift */; };
-		D67C41516705E28107D6C940 /* FlightLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5DD7954143CAA45A016892 /* FlightLogicTests.swift */; };
 		1991B0E773B918C8002267FC /* NightShiftGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F34C4FF219B86FEF94DB1CF /* NightShiftGameView.swift */; };
 		199222FE4C4927238397B318 /* NotchAITaskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566DBA25809AB6061FCA699D /* NotchAITaskStore.swift */; };
 		1A93A625D4371A2AA20636BF /* RemoteViewClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C648D5996CD26D8E1A46132 /* RemoteViewClient.swift */; };
@@ -174,6 +173,7 @@
 		41EAE8424A153B98E9F676F0 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9BC705D2AB9550EE9339978 /* ModuleRegistry.swift */; };
 		41EDA7D338F14C2BE926E128 /* FriendsLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBEDBA84C93009A8851E98B6 /* FriendsLogic.swift */; };
 		4288F6751F8E367C5801A5BE /* PageChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE864984A3F4F0633B5BE65 /* PageChips.swift */; };
+		42AC92AFF8C7FA60079BCE8F /* FlightLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C937C806A3AC385C6DB87A01 /* FlightLogicTests.swift */; };
 		430792296B037623A8B89EB9 /* SnakeGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6284BA6BCADE6A64DB75D681 /* SnakeGameView.swift */; };
 		4373831D6F1F969D041C60D6 /* NotchAIAgentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6B065FCD066E9B9DC0511A /* NotchAIAgentSupport.swift */; };
 		4397402231128D19451B4D3B /* BreakoutGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A6010DC875A7E233DADA89 /* BreakoutGameView.swift */; };
@@ -406,7 +406,6 @@
 		92FA1F0A869CEDCC1DD5584D /* ChatHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70487D33E613C8A9A0DFA36C /* ChatHistory.swift */; };
 		93156E37B74E8631201539BC /* VoxelWallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A8C57FF1A3C4077242882F /* VoxelWallTests.swift */; };
 		93711D06AFB52CE8586619D2 /* RadarLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0597034617E0E4011F1C53B0 /* RadarLogic.swift */; };
-		94A39E8EF64D0835E09D645A /* FlightLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AEB3870AF87ACE7126A6B24 /* FlightLogic.swift */; };
 		94134084A487BEB193A089C3 /* ctf.js in Resources */ = {isa = PBXBuildFile; fileRef = 22BC3DD953937929570782CA /* ctf.js */; };
 		94A1DAACE593691EEA463858 /* DailyWordGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEB323B15181A7CBF33193DE /* DailyWordGameView.swift */; };
 		94FE896FD0765E79EB83E825 /* NotchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5A54FB338D3A1C23699078 /* NotchRootView.swift */; };
@@ -621,6 +620,7 @@
 		DFC0C10C61F488FC1CE273A4 /* FoldShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E39552D413F32D02D5FFD0 /* FoldShader.swift */; };
 		DFEDE6722BDF5310FD00615D /* DailyTriviaGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6CD970482476F8CC5C56D7E /* DailyTriviaGameView.swift */; };
 		E06CB949FD19F2F0CBC0A6B2 /* BambuCloudLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6150902E8344F80FB20C62 /* BambuCloudLogic.swift */; };
+		E07D7D2357205F81D8C53A52 /* FlightLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7288B26B5B8DFABD68594AB /* FlightLogic.swift */; };
 		E0E40F939970A6AB282C7437 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FC7E64A4478DE0F57D42E4 /* WeatherService.swift */; };
 		E169C6F5EBEE22CEB32E76C5 /* MeetingSummaryLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1951F9A6444DB9F503B2FD2B /* MeetingSummaryLogic.swift */; };
 		E1DCBB9D6401A4D76D47C028 /* EmailGateWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC64B45F3C6CA3BDDB2E35CA /* EmailGateWindow.swift */; };
@@ -643,7 +643,6 @@
 		EA8BCEA5F012BD96146FA293 /* NotchTranslatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D5440E6913CD26F8F12FBAE /* NotchTranslatorView.swift */; };
 		EADE473BE2A43DB53FDBF7CE /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 709B6D7DF73EDC5126DF68D8 /* QuickAddView.swift */; };
 		EADFB965825FD7A0DE5D5731 /* RadarLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0597034617E0E4011F1C53B0 /* RadarLogic.swift */; };
-		579C3548B913F7E27B40186E /* FlightLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AEB3870AF87ACE7126A6B24 /* FlightLogic.swift */; };
 		EB53320B29FB664836E79985 /* WebP2PManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07ED38955AE546C7637D5B9 /* WebP2PManager.swift */; };
 		ECE8E417072A4413FEDA7BBC /* QuickAddLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA9E8EAF6C4B9049A979E51 /* QuickAddLogic.swift */; };
 		EDB3F6D7E8B4BD35C460ED51 /* NotchAIOfficeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 602B2E8A2FA24537681574CC /* NotchAIOfficeReader.swift */; };
@@ -729,7 +728,6 @@
 		0406E58D7528F932C40B864E /* ThermalWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalWatcher.swift; sourceTree = "<group>"; };
 		04C0A62497E02145E6D99DC6 /* TennisLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TennisLogic.swift; sourceTree = "<group>"; };
 		0597034617E0E4011F1C53B0 /* RadarLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarLogic.swift; sourceTree = "<group>"; };
-		6AEB3870AF87ACE7126A6B24 /* FlightLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLogic.swift; sourceTree = "<group>"; };
 		0650E2DE70AE8CA13EB15838 /* CompanionStreamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionStreamTests.swift; sourceTree = "<group>"; };
 		06B519562B43BC0E7646A8A7 /* WellbeingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WellbeingView.swift; sourceTree = "<group>"; };
 		06C437FBA44D1157ED9DBB8E /* NotchAITeachingLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAITeachingLogic.swift; sourceTree = "<group>"; };
@@ -775,7 +773,6 @@
 		18329B6DF3C3AF37BA61B8B4 /* ProjectFocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFocusTests.swift; sourceTree = "<group>"; };
 		184056F8277C5D04D4AEA5F6 /* FullscreenLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullscreenLogicTests.swift; sourceTree = "<group>"; };
 		1847C86013C2B17A1DD2E12A /* RadarLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarLogicTests.swift; sourceTree = "<group>"; };
-		AC5DD7954143CAA45A016892 /* FlightLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLogicTests.swift; sourceTree = "<group>"; };
 		184C7A8AA7E8B37DB1D50EFD /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		188A95C6D177B1517FE74672 /* NotchAIVisualLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIVisualLogic.swift; sourceTree = "<group>"; };
 		191608C86B8A7A6A05121AA3 /* NotchAIConversationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIConversationTests.swift; sourceTree = "<group>"; };
@@ -1155,12 +1152,14 @@
 		C645246BD143BDDE298756F1 /* SpeechProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechProvider.swift; sourceTree = "<group>"; };
 		C7025C2035FDB06C94F94FBF /* NonNecessitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonNecessitiesView.swift; sourceTree = "<group>"; };
 		C7158A7331EE1F3B33444FF7 /* TopBarPrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBarPrefs.swift; sourceTree = "<group>"; };
+		C7288B26B5B8DFABD68594AB /* FlightLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLogic.swift; sourceTree = "<group>"; };
 		C7C02C79EB9558F42EE15425 /* NotchBehavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBehavior.swift; sourceTree = "<group>"; };
 		C85AEAB4DEB03829CF83C705 /* PremiumEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumEntry.swift; sourceTree = "<group>"; };
 		C86E0E03E20CFF1088A55F6E /* ClaudeUsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUsageView.swift; sourceTree = "<group>"; };
 		C8EDB281E38038EB25BFB0D2 /* ModuleLayoutLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleLayoutLogic.swift; sourceTree = "<group>"; };
 		C8FE35A81A2E2DCED5EAE8D1 /* UpdateCadenceLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCadenceLogicTests.swift; sourceTree = "<group>"; };
 		C927992127D59ADABA0C3063 /* KlickView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlickView.swift; sourceTree = "<group>"; };
+		C937C806A3AC385C6DB87A01 /* FlightLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLogicTests.swift; sourceTree = "<group>"; };
 		C9A057ADB1E620AB4CA6F826 /* NotchAIRoutineStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIRoutineStore.swift; sourceTree = "<group>"; };
 		CA4CC69C196304C2C58EEA72 /* NotchAIDrawingAndDiagramTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIDrawingAndDiagramTests.swift; sourceTree = "<group>"; };
 		CA59C313AC0C841D4808F558 /* HabitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitTests.swift; sourceTree = "<group>"; };
@@ -1443,7 +1442,7 @@
 		26DB45DCC02360CD38C22FD3 /* Live */ = {
 			isa = PBXGroup;
 			children = (
-				6AEB3870AF87ACE7126A6B24 /* FlightLogic.swift */,
+				C7288B26B5B8DFABD68594AB /* FlightLogic.swift */,
 				EFADF33A515791B8743E49FB /* LiveView.swift */,
 			);
 			path = Live;
@@ -1677,6 +1676,7 @@
 				8E7717EC924C749DB1265AC2 /* EmojiTests.swift */,
 				71D699ADE6DA2C5CFA3760DD /* EntitlementLogicTests.swift */,
 				9A00DC5F8140430F807521AD /* FileQuarantineTests.swift */,
+				C937C806A3AC385C6DB87A01 /* FlightLogicTests.swift */,
 				691158E02F20C5E16831E6FF /* FriendsTests.swift */,
 				184056F8277C5D04D4AEA5F6 /* FullscreenLogicTests.swift */,
 				B22EB539126F68B13E0CA3CB /* GameEngineTests.swift */,
@@ -1720,7 +1720,6 @@
 				FE7716669BCAAFC4FE0C2B09 /* QuickAddLogicTests.swift */,
 				CD271EAF0A5B1BCB0FD00CF7 /* QuickAnswerTests.swift */,
 				1847C86013C2B17A1DD2E12A /* RadarLogicTests.swift */,
-				AC5DD7954143CAA45A016892 /* FlightLogicTests.swift */,
 				9301105A46F56B2EFEC40245 /* RecentScreenshotsTests.swift */,
 				E14503320310AD4B1E118141 /* ReleaseNotesLogicTests.swift */,
 				C5E5A1E9C17714CF5B1F7E00 /* ReportLogicTests.swift */,
@@ -2876,6 +2875,7 @@
 				CA0E4BF296C64534C899D7F2 /* FileSearchManager.swift in Sources */,
 				68A5D2B46E4A5A70CF45359E /* FileSearchView.swift in Sources */,
 				0B1569487E2F135B049C0FBB /* FileShelf.swift in Sources */,
+				E07D7D2357205F81D8C53A52 /* FlightLogic.swift in Sources */,
 				260DC3E3C52E0B1023D405F4 /* FocusTimer.swift in Sources */,
 				537F255A1D69F77CC3D7AF9E /* FocusView.swift in Sources */,
 				0D4B0F11E881D4BBB4E941AE /* FoldCapture.swift in Sources */,
@@ -3064,7 +3064,6 @@
 				3ABD42B3F5959F5820BD5281 /* QuickAskPanel.swift in Sources */,
 				709E896250FAEFF79F133F38 /* RacingGameView.swift in Sources */,
 				93711D06AFB52CE8586619D2 /* RadarLogic.swift in Sources */,
-				94A39E8EF64D0835E09D645A /* FlightLogic.swift in Sources */,
 				6A1241D5888266447A677633 /* RadarModel.swift in Sources */,
 				9F8F1D24DD4B77A8B3ED11C1 /* RadarView.swift in Sources */,
 				2E8AC19E2ADBD0653272E453 /* RecentScreenshotsLogic.swift in Sources */,
@@ -3262,6 +3261,7 @@
 				1C8CE436E39BF35E4D97CFC9 /* FileChunks.swift in Sources */,
 				47F09F49B4364892AA202601 /* FileQuarantine.swift in Sources */,
 				122B0E918B1C58C2E6F973CA /* FileQuarantineTests.swift in Sources */,
+				42AC92AFF8C7FA60079BCE8F /* FlightLogicTests.swift in Sources */,
 				6BC06407F5C36E7D16E1BE03 /* FriendsLogic.swift in Sources */,
 				C217FFAF78CA31177B4BD619 /* FriendsTests.swift in Sources */,
 				0AE1034BB180F68D46C63D0D /* FullscreenLogic.swift in Sources */,
@@ -3357,9 +3357,7 @@
 				91AE275CB3750107932271A9 /* QuickAnswerLogic.swift in Sources */,
 				7599ED4F616A10F8200382DF /* QuickAnswerTests.swift in Sources */,
 				EADFB965825FD7A0DE5D5731 /* RadarLogic.swift in Sources */,
-				579C3548B913F7E27B40186E /* FlightLogic.swift in Sources */,
 				18502910D1E7ADA16732F652 /* RadarLogicTests.swift in Sources */,
-				D67C41516705E28107D6C940 /* FlightLogicTests.swift in Sources */,
 				D3F8CA6B7677ECDE6DC262CC /* RecentScreenshotsLogic.swift in Sources */,
 				9A79AD5E56E1F3A532212053 /* RecentScreenshotsTests.swift in Sources */,
 				B7B7E4820DCE243CC0A9D546 /* ReleaseNotesLogic.swift in Sources */,
