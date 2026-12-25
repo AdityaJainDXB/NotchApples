@@ -345,12 +345,6 @@ final class ClaudeChatModel: ObservableObject {
         switch command {
         case .help:
             notice = "Commands: \(SlashCommand.helpText)"
-        case .persona(let name):
-            let extras = AIExtras.shared
-            if name.isEmpty || name.lowercased() == "off" { extras.activePersonaID = ""; notice = "Persona off." }
-            else if let p = extras.personas.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) {
-                extras.activePersonaID = p.id.uuidString; notice = "Persona: \(p.name)."
-            } else { notice = "No persona called \(name). Add one in Settings → AI." }
         case .web(let question):
             guard allowed(.webSearch), !question.isEmpty else { return }
             let was = webSearch
@@ -392,7 +386,7 @@ final class ClaudeChatModel: ObservableObject {
         messages.append(reply)
         let replyID = reply.id
         let modeNow = firstOfTask ? mode : nil
-        let system = AIClient.system(for: modeNow) + AIExtras.shared.systemSuffix
+        let system = AIClient.system(for: modeNow)
         let searching = webSearch && Entitlements.shared.canUse(.webSearch)
         if webSearchOnce { webSearch = false; webSearchOnce = false }
 
@@ -459,9 +453,6 @@ final class ClaudeChatModel: ObservableObject {
                         let linked = WebSearch.linkCitations($0.text, sources)
                         $0.text = linked == $0.text ? linked + WebSearch.sourcesMarkdown(sources) : linked
                     }
-                }
-                if AIExtras.shared.speakAnswers, Entitlements.shared.canUse(.voice), let r = messages.first(where: { $0.id == replyID }) {
-                    Speaker.shared.speak(r.text)
                 }
             }
             if let userTurn, let r = messages.first(where: { $0.id == replyID }) {

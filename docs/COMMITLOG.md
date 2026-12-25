@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: removed AI personas, the AI tab's voice buttons, the ruler and screenshot markup on both apps, as #171 and #175 ask; site, README and handoff follow. Open: the site text must go live with the release, not before.
 - 25 Dec 2026: the Mac app no longer aborts at launch when it reads pmset while SwiftUI is drawing. Open: nothing new.
 - 25 Dec 2026: Voice Notes shows how far a transcription has got and how sure it is, and saves a note as Markdown (#179). Open: not tried with a real recording.
 - 25 Dec 2026: snippets have a one-screen editor with buttons for the fields, and Windows puts the cursor at {cursor} (#182); the Rust command for voice typing went with it. Open: not tried on a real PC.

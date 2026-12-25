@@ -48,7 +48,7 @@ final class AIAutomations: ObservableObject {
             var reply = ""
             do {
                 for try await piece in AIClient.stream([ChatMessage(role: .user, text: text)], provider: config.provider, model: config.model,
-                                                       system: AIClient.system(for: nil) + AIExtras.shared.systemSuffix) { reply += piece }
+                                                       system: AIClient.system(for: nil)) { reply += piece }
             } catch {
                 Notifier.post(title: "\(a.name) didn't run", body: error.localizedDescription)
                 return

@@ -1,6 +1,22 @@
-# Handoff (updated 24 December 2026)
+# Handoff (updated 25 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 25 December 2026: the rest of #169 (branch `claude/issues-169-cuts`, not merged or released)
+
+The owner said "solve the issues, if it says remove then remove". On both apps unless noted:
+
+- **#171, #175 removed:** AI personas, the AI tab's microphone and read-aloud, the ruler and screenshot markup. Saved prompts stay, and so do NotchAI's own voice and the Translator's read-aloud. Saved persona data is left in place, unused.
+- **#173:** Home takes three kinds of widget and starts with three. On the Mac a profile can bring its own; the automatic switching was already there. A larger layout someone already has stays until they edit it. `Profile` and `HomeWidget` are decoded with `try?`, so a new non-optional field would wipe saved profiles; a test guards it. Windows has no profiles.
+- **#174:** the owner chose to keep all 22 themes. Closed.
+- **#178:** Klick stays, all thirteen sounds are in Pro. Opening the tab fetches the four that download. They stay on the server on purpose (`docs/PROTECTING_PAID_FEATURES.md`); do not commit them here.
+- **#179 (Mac):** transcription progress, how sure the recogniser was, and saving a note as Markdown.
+- **#182:** a one-screen editor with buttons for the fields, and `{cursor}` on Windows.
+- **#183:** Browser, Launcher and browser video are already three separate modules, and the shelf already reorders by dragging. Nothing more to change there.
+- **Launch crash (Mac), found on the way:** `ClosedLidAwake` waited for `pmset` with `waitUntilExit()`, which runs the main run loop while SwiftUI is drawing. It aborted one of seven launches of a test copy. 2.2.93 has it too.
+- **Not tried:** a real recording (needs the Speech permission), `{cursor}` on a real Windows PC and Mac app, the four sounds with a real key, Netflix skipping.
+- **Still open:** #141 (the Brevo setting, owner), #177 (gates and delays need a paid flight feed), #169 (parent). Close the others once a release has them.
+- **Before release:** release notes, What's New, CHANGELOG and README's "What's new". `docs/TIERS.md` already says 2.2.94.
 
 ## 24 December 2026: 2.2.93, and where #169 stands
 
@@ -9,7 +25,7 @@ PRs #170, #191, #192 and #193 and the private repository's PR #3 are merged. 2.2
 - **Correction:** Markets, Voice Notes, Screen Time, Klick and flight status are in this repository (`Modules/Markets`, `Modules/Pro`, `Modules/Klick`, `Modules/Live`). The issues that call them private are wrong.
 - **Done in this round:** #171 citations, #172 allowance (the worker already sent `x-ai-remaining`; no server change), #174 six themes first (`ThemeID.featured`; none removed), #176, #177 states, #179, #180, #183 finding the video, #184 skipped sessions, #185 save status, #186 Pro page list.
 - **No gate or delay for flights:** the free adsb.lol feed only has position, height and speed. Gates and delays need a paid flight data source.
-- **Left:** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 a rule for what counts as ambiguous, #182 the editor redesign and {cursor} on Windows, #171 personas and voice. #141 still waits on the Brevo setting.
+- **Left then (see 25 December above):** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 a rule for what counts as ambiguous, #182 the editor redesign and {cursor} on Windows, #171 personas and voice. #141 still waits on the Brevo setting.
 - **Dependabot:** #187 passes its own tests but does not update `src-tauri/Cargo.lock`, so a `--locked` build of the app fails; update that file with it. #189 needs a Windows build, and the `release` environment only allows `main` and release tags, so a build started on a Dependabot branch is refused. #190 changes the release workflows; merge it between releases.
 - **Windows parser:** Quick Add's parsing moved to `services/quickaddlogic.js` so Node can test it. Before, "tomorrow", "today" and weekdays threw an error in Quick Add and To-do.
 - **Not tried:** snippet paste and {cursor}, Netflix skipping (it needs page scripts; Chrome is thought to run AppleScript JavaScript apart from the page, where the Netflix player is not visible, so there it says to skip in the Netflix window), and a microphone recording.

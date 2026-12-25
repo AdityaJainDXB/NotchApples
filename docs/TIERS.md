@@ -58,8 +58,8 @@
 | 33 | Choose provider, bring your own key | PRO | Pro | FREE (the free tier needs your own key, so choosing the provider has to be free) |
 | 34 | On-device model (Ollama / Apple Intelligence) | PRO | Pro | FREE (it's the free-of-cost path) |
 | 35 | Ask about screen / selected text (⌃⌥S) | PRO | Pro | PRO |
-| 36 | Voice input + spoken answers | PRO | — | PRO |
-| 37 | Personas and saved prompts | PRO | — | PRO |
+| 36 | Voice input + spoken answers | PRO | — | Removed from the AI tab in 2.2.94 (#171); NotchAI keeps its voice mode |
+| 37 | Saved prompts | PRO | — | PRO (personas removed in 2.2.94, #171) |
 | 38 | Clipboard quick actions | PRO | Partial | PRO |
 | 39 | History search and export | PRO | Pro | PRO |
 | 40 | Image/file drop | PRO | Pro | PRO |
@@ -81,8 +81,8 @@
 | 55 | Shelf expiry, folders, quick share | PRO | Partial | PRO |
 | 56 | App launcher grid | PRO | Free ⚠️ | PRO (moves from free) |
 | 57 | Text snippets | PRO | Free ⚠️ | PRO (moves from free) |
-| 58 | Screenshot/record + annotate | PRO | Free (no annotate) ⚠️ | FREE capture (kept); annotate PRO |
-| 59 | Color picker and ruler | PRO | Partial (free) | Picker FREE; ruler PRO |
+| 58 | Screenshot/record + annotate | PRO | Free (no annotate) ⚠️ | FREE capture (kept); annotate removed in 2.2.94 (#175) |
+| 59 | Color picker and ruler | PRO | Partial (free) | Picker FREE; ruler removed in 2.2.94 (#175) |
 | 60 | Converter and calculator | PRO | Partial (free) | Existing FREE; currency PRO |
 | 61 | OCR any region | PRO | Partial (inside AI capture) | PRO |
 | 62 | Window snapping | PRO | Free ⚠️ | FREE (kept) |

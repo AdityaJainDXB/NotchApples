@@ -239,7 +239,7 @@ Notch Apple is free, and the free tier is complete. Two one-time upgrades add mo
 | AI about your screen (⌃⌥S), selected text, images and PDFs; AI History | | ✓ | ✓ |
 | Messenger, Audio, Voice Notes, Screen Time, Quick Add, Launcher, Snippets, Mirror, Focus | | ✓ | ✓ |
 | Meeting alerts, download progress, rain alerts, lyrics, sync across Macs | | ✓ | ✓ |
-| Home, profiles, per-app rules, command palette, text expander, markup, web search, personas, voice, Markets, flight status, more themes | | ✓ | ✓ |
+| Home, profiles, per-app rules, command palette, text expander, web search, Markets, flight status, more themes | | ✓ | ✓ |
 | Live Activities API, two activities at once, AI automations, plugin SDK and gallery, scripting, notes sync, beta channel, priority support | | | ✓ |
 
 The full feature-by-feature plan is in [docs/TIERS.md](docs/TIERS.md).

@@ -138,7 +138,7 @@ enum FeatureHub {
     /// notchapple://open/<tab>, toggle, close, hide, show, timer?minutes=5, stopwatch, focus/start, focus/stop,
     /// keepawake?minutes=30, keepawake/off, snippet?name=…, record, screenshot, activate?key=…,
     /// activity?id=…&title=…&text=…&symbol=…&progress=…&color=…&seconds=… and activity/end?id=… (Ultimate),
-    /// ask?q=…, palette, grab, ruler, markup, note?text=…, todo?text=…, theme?name=… (Ultimate scripting)
+    /// ask?q=…, palette, grab, note?text=…, todo?text=…, theme?name=… (Ultimate scripting)
     static func handle(_ url: URL) {
         guard url.scheme == "notchapple" else { return }
         let parts = ([url.host ?? ""] + url.pathComponents.filter { $0 != "/" }).filter { !$0.isEmpty }
@@ -196,7 +196,7 @@ enum FeatureHub {
                 store.manual = name.lowercased() == "auto" ? "auto" : (store.profiles.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.id.uuidString ?? store.manual)
             }
         // Scripting (Ultimate): see scripts/notch.
-        case "ask", "palette", "grab", "ruler", "markup", "note", "todo", "theme", "mic", "dnd":
+        case "ask", "palette", "grab", "note", "todo", "theme", "mic", "dnd":
             guard Entitlements.shared.canUse(.scripting) else {
                 Notifier.post(title: "Scripting needs Ultimate", body: Feature.scripting.benefit); return
             }
@@ -214,9 +214,6 @@ enum FeatureHub {
                 // Muting is harmless; turning the microphone back on asks first.
                 if !MicMute.shared.isMuted || URLHandler.confirm("Turn the microphone back on?", detail: "A link or app asked Notch Apple to do this.") { MicMute.shared.toggle() }
             case "dnd": DNDToggle.toggle()
-            case "ruler": ScreenRuler.show()
-            case "markup":
-                if URLHandler.confirm("Capture the screen to mark it up?", detail: "A link or app asked Notch Apple to do this.") { ScreenMarkup.captureAndMarkUp() }
             // Notes and to-dos stay unconfirmed (they are what scripts use them for), but one link cannot add a wall of text that syncs.
             case "note": if let t = query["text"] { NotesStore.shared.add(String(t.prefix(500))) }
             case "todo": if let t = query["text"] { TodoStore.shared.add(String(t.prefix(500))) }

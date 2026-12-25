@@ -3,13 +3,10 @@
 //  Notch Apple
 //
 //  Pro additions to the AI tab:
-//   • Personas: a standing instruction ("explain like a tutor", "be brief") added to every answer.
 //   • Saved prompts: questions you ask often, one click away.
-//   • Slash commands: /summarize, /explain, /eli5, /fix, /translate fr: …, /code, /web, /persona, /help.
+//   • Slash commands: /summarize, /explain, /eli5, /fix, /translate fr: …, /code, /web, /help.
 //   • Web search: the question goes to DuckDuckGo, the top results are given to the model,
 //     and the answer lists them as sources.
-//   • Voice: dictate a question (Apple's speech recognition, on this Mac when supported)
-//     and have answers read aloud.
 //   • Clipboard actions: summarise, translate or fix the copied text; the result is copied back.
 //
 
@@ -18,20 +15,7 @@ import AVFoundation
 import Speech
 import SwiftUI
 
-// MARK: - Personas and saved prompts
-
-struct Persona: Codable, Identifiable, Hashable {
-    var id = UUID()
-    var name: String
-    var instructions: String
-
-    static let builtIn: [Persona] = [
-        Persona(name: "Tutor", instructions: "Act as a patient tutor: explain step by step, check understanding, and end with one short practice question."),
-        Persona(name: "Concise", instructions: "Answer as briefly as possible: a sentence or a short list, no preamble."),
-        Persona(name: "Code reviewer", instructions: "Act as a senior engineer reviewing code: point out bugs, risks and simpler alternatives, with corrected snippets."),
-        Persona(name: "Writing coach", instructions: "Help improve writing: keep the author's voice, suggest clearer wording, and explain the main changes briefly."),
-    ]
-}
+// MARK: - Saved prompts
 
 struct SavedPrompt: Codable, Identifiable, Hashable {
     var id = UUID()
@@ -43,28 +27,13 @@ struct SavedPrompt: Codable, Identifiable, Hashable {
 final class AIExtras: ObservableObject {
     static let shared = AIExtras()
 
-    @Published var personas: [Persona] { didSet { save(personas, "ai.personas") } }
     @Published var prompts: [SavedPrompt] { didSet { save(prompts, "ai.savedPrompts") } }
-    @AppStorage("ai.activePersona") var activePersonaID = ""
-    @AppStorage("ai.speakAnswers") var speakAnswers = false
 
     private init() {
-        personas = Self.load("ai.personas") ?? Persona.builtIn
         prompts = Self.load("ai.savedPrompts") ?? [
             SavedPrompt(title: "Summarise my clipboard", text: "/summarize"),
             SavedPrompt(title: "Explain like I'm 12", text: "Explain this like I'm 12: "),
         ]
-    }
-
-    var activePersona: Persona? {
-        guard Entitlements.shared.canUse(.personas) else { return nil }
-        return personas.first { $0.id.uuidString == activePersonaID }
-    }
-
-    /// Added to the system prompt for every answer.
-    var systemSuffix: String {
-        guard let p = activePersona else { return "" }
-        return "\n\nStanding instructions from the user (persona \"\(p.name)\"): \(p.instructions)"
     }
 
     private func save<T: Encodable>(_ value: T, _ key: String) { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
@@ -73,7 +42,7 @@ final class AIExtras: ObservableObject {
     }
 }
 
-// MARK: - Voice in, voice out
+// MARK: - Dictation (NotchAI and the Racing game)
 
 @MainActor
 final class VoiceInput: ObservableObject {
@@ -134,34 +103,6 @@ final class VoiceInput: ObservableObject {
     }
 }
 
-@MainActor
-final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    static let shared = Speaker()
-    @Published private(set) var isSpeaking = false
-    private let synth = AVSpeechSynthesizer()
-
-    override init() { super.init(); synth.delegate = self }
-
-    func toggle(_ markdown: String) { isSpeaking ? stop() : speak(markdown) }
-
-    func speak(_ markdown: String) {
-        stop()
-        // Read the words, not the Markdown and LaTeX.
-        let plain = MathText.plain(markdown)
-            .replacingOccurrences(of: #"\[[⁰¹²³⁴⁵⁶⁷⁸⁹]+\]\([^)]*\)"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: "```[\\s\\S]*?```", with: " (code) ", options: .regularExpression)
-            .replacingOccurrences(of: "[*_#`>|]", with: "", options: .regularExpression)
-        synth.speak(AVSpeechUtterance(string: plain))
-        isSpeaking = true
-    }
-
-    func stop() { synth.stopSpeaking(at: .immediate); isSpeaking = false }
-
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
-    }
-}
-
 // MARK: - Clipboard actions
 
 @MainActor
@@ -210,31 +151,14 @@ enum ClipboardAI {
 
 // MARK: - UI
 
-/// The AI tab's toolbar menu: persona, saved prompts, web search, voice, read aloud.
+/// The AI tab's toolbar: saved prompts and web search.
 struct AIExtrasBar: View {
     @ObservedObject var model: ClaudeChatModel
     @ObservedObject private var extras = AIExtras.shared
-    @ObservedObject private var voice = VoiceInput.shared
-    @ObservedObject private var speaker = Speaker.shared
     @ObservedObject private var entitlements = Entitlements.shared
 
     var body: some View {
         HStack(spacing: 4) {
-            Menu {
-                Button(extras.activePersona == nil ? "✓ No persona" : "No persona") { extras.activePersonaID = "" }
-                ForEach(extras.personas) { p in
-                    Button((extras.activePersona?.id == p.id ? "✓ " : "") + p.name) {
-                        if model.allowed(.personas) { extras.activePersonaID = p.id.uuidString }
-                    }
-                }
-                Divider()
-                Button("Edit personas and prompts…") { AppDelegate.openSettingsWindow(tab: .claude) }
-            } label: {
-                Image(systemName: extras.activePersona == nil ? "person.crop.circle" : "person.crop.circle.fill")
-            }
-            .menuStyle(.borderlessButton).fixedSize()
-            .help(extras.activePersona.map { "Persona: \($0.name)" } ?? "Persona (Pro)")
-
             Menu {
                 ForEach(extras.prompts) { p in
                     Button(p.title) {
@@ -261,67 +185,17 @@ struct AIExtrasBar: View {
             .foregroundStyle(model.webSearch ? Theme.accentBright : Theme.textSecondary)
             .help(model.webSearch ? "Web search on: answers cite their sources" : "Search the web for the next answers (Pro)")
             .accessibilityLabel("Web search")
-
-            Button {
-                guard model.allowed(.voice) else { return }
-                voice.toggle { text in model.draft = text }
-            } label: { Image(systemName: voice.isListening ? "mic.fill" : "mic") }
-            .buttonStyle(MetalPlainStyle())
-            .foregroundStyle(voice.isListening ? .red : Theme.textSecondary)
-            .help(voice.isListening ? "Stop dictating" : "Dictate your question (Pro)")
-            .accessibilityLabel(voice.isListening ? "Stop dictating" : "Dictate")
-
-            Button {
-                guard model.allowed(.voice), let a = model.lastAnswer else { return }
-                speaker.toggle(a.text)
-            } label: { Image(systemName: speaker.isSpeaking ? "speaker.slash.fill" : "speaker.wave.2") }
-            .buttonStyle(MetalPlainStyle()).foregroundStyle(Theme.textSecondary)
-            .disabled(model.lastAnswer == nil)
-            .help(speaker.isSpeaking ? "Stop reading" : "Read the answer aloud (Pro)")
-            .accessibilityLabel(speaker.isSpeaking ? "Stop reading" : "Read aloud")
         }
         .font(.system(size: 13))
-        .onChange(of: voice.problem) { _, p in if let p { model.error = p } }
     }
 }
 
-/// Settings → AI: personas and saved prompts (Pro).
-struct PersonasSettings: View {
+/// Settings → AI: saved prompts (Pro).
+struct SavedPromptsSettings: View {
     @ObservedObject private var extras = AIExtras.shared
     @ObservedObject private var entitlements = Entitlements.shared
-    @State private var name = ""
-    @State private var instructions = ""
 
     var body: some View {
-        Section {
-            ForEach($extras.personas) { $p in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        TextField("Name", text: $p.name).font(.headline)
-                        Button(role: .destructive) { extras.personas.removeAll { $0.id == p.id } } label: { Image(systemName: "trash") }
-                            .buttonStyle(.borderless).metalHover()
-                    }
-                    TextField("Instructions", text: $p.instructions, axis: .vertical).lineLimit(1...4).font(.callout)
-                }
-            }
-            HStack {
-                TextField("New persona name", text: $name)
-                TextField("What it should do", text: $instructions)
-                Button("Add") {
-                    extras.personas.append(Persona(name: name, instructions: instructions)); name = ""; instructions = ""
-                }.disabled(name.isEmpty || instructions.isEmpty)
-            }
-            Toggle("Read every answer aloud", isOn: $extras.speakAnswers)
-        } header: {
-            HStack(spacing: 6) {
-                Text("Personas")
-                if !entitlements.canUse(.personas) { TierBadge(tier: .pro) }
-            }
-        } footer: {
-            Text("Pick a persona from the person icon in the AI tab; its instructions are added to every answer. Slash commands: \(SlashCommand.helpText).")
-        }
-        .disabled(!entitlements.canUse(.personas))
-
         Section {
             ForEach($extras.prompts) { $p in
                 HStack {
@@ -333,9 +207,12 @@ struct PersonasSettings: View {
             }
             Button("Add a prompt") { extras.prompts.append(SavedPrompt(title: "New prompt", text: "")) }
         } header: {
-            Text("Saved prompts")
+            HStack(spacing: 6) {
+                Text("Saved prompts")
+                if !entitlements.canUse(.personas) { TierBadge(tier: .pro) }
+            }
         } footer: {
-            Text("A prompt ending in a space or colon is put in the box for you to finish; anything else is sent straight away.")
+            Text("A prompt ending in a space or colon is put in the box for you to finish; anything else is sent straight away. Slash commands: \(SlashCommand.helpText).")
         }
         .disabled(!entitlements.canUse(.personas))
     }
