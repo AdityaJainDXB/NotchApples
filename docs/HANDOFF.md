@@ -2,6 +2,16 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 25 December 2026: 2.2.95, flights and Netflix
+
+- **#177:** with the user's own FlightAware AeroAPI key, a tracked flight shows on time or late, gate, terminal and times, on both platforms (`FlightLogic.swift`, `flightlogic.js`, same test cases). Without a key it stays on adsb.lol. On Windows a plane on the ground no longer says "In the air · 0 ft".
+  - **Never mix the feeds.** FlightAware's personal licence (July 2026, "Shall Not" 12) forbids using its data with, or as a backfill to, another live flight feed. With a key set, the tracker never asks adsb.lol, not even after an error.
+  - **Lookups cost money** ($0.005 each, $5 free a month), so each computer stops at 30 a day. An admin key has no cap.
+  - **Owner's decision, 25 December:** ship it as part of Pro. The same licence is for personal use only ("Shall Not" 1); the key is the user's own. FlightAware has not been asked.
+- **#183:** in Chrome, Arc, Brave and Edge, skipping on Netflix now presses Netflix's own 10-second button, because its player is out of reach there. Safari still uses the player.
+- **Not tried:** a real FlightAware key, and real Netflix. Netflix was tested on a stand-in page under Chrome's script isolation.
+- **#141** needs no code: Brevo, Settings, Security, Authorised IPs, "Deactivate for API keys" (owner), then test "Lost my key?".
+
 ## 25 December 2026: 2.2.94, the rest of #169
 
 The owner said "solve the issues, if it says remove then remove". On both apps unless noted:
@@ -16,8 +26,8 @@ The owner said "solve the issues, if it says remove then remove". On both apps u
 - **#183:** Browser, Launcher and browser video are already three separate modules, and the shelf already reorders by dragging. Nothing more to change there.
 - **Launch crash (Mac), found on the way:** `ClosedLidAwake` waited for `pmset` with `waitUntilExit()`, which runs the main run loop while SwiftUI is drawing. It aborted one of seven launches of a test copy. 2.2.93 has it too.
 - **Not tried:** a real recording (needs the Speech permission), `{cursor}` on a real Windows PC and Mac app, the four sounds with a real key, Netflix skipping.
-- **Still open:** #141 (the Brevo setting, owner), #177 (gates and delays need a paid flight feed), #169 (parent). #183 stays open too if skipping in Netflix must work ("every major site"). Close the others once a release has them.
-- **Waiting on the owner:** the "Ask" helper's knowledge text changed, so the licence worker needs a deploy by the owner.
+- **Still open:** #141 (the Brevo setting, owner), #177 (built since, see the top; needs a try with a real key), #169 (parent). #183 (Netflix skipping built since; needs a try on real Netflix in Chrome). Close the others once a release has them.
+- **Licence worker deployed on 25 December, at the owner's request:** `49bce47d` (was `7f0bba35`; `wrangler rollback` returns to it). Settings and secrets unchanged.
 
 ## 24 December 2026: 2.2.93, and where #169 stands
 
@@ -25,7 +35,7 @@ PRs #170, #191, #192 and #193 and the private repository's PR #3 are merged. 2.2
 
 - **Correction:** Markets, Voice Notes, Screen Time, Klick and flight status are in this repository (`Modules/Markets`, `Modules/Pro`, `Modules/Klick`, `Modules/Live`). The issues that call them private are wrong.
 - **Done in this round:** #171 citations, #172 allowance (the worker already sent `x-ai-remaining`; no server change), #174 six themes first (`ThemeID.featured`; none removed), #176, #177 states, #179, #180, #183 finding the video, #184 skipped sessions, #185 save status, #186 Pro page list.
-- **No gate or delay for flights:** the free adsb.lol feed only has position, height and speed. Gates and delays need a paid flight data source.
+- **No gate or delay for flights:** the free adsb.lol feed only has position, height and speed. Gates and delays now come from the user's own FlightAware key (see the top).
 - **Left then (see 25 December above):** #173 dashboard and profiles, #175 ruler and markup, #178 whether the four downloaded Klick sounds should be bundled, #181 a rule for what counts as ambiguous, #182 the editor redesign and {cursor} on Windows, #171 personas and voice. #141 still waits on the Brevo setting.
 - **Dependabot:** #187 passes its own tests but does not update `src-tauri/Cargo.lock`, so a `--locked` build of the app fails; update that file with it. #189 needs a Windows build, and the `release` environment only allows `main` and release tags, so a build started on a Dependabot branch is refused. #190 changes the release workflows; merge it between releases.
 - **Windows parser:** Quick Add's parsing moved to `services/quickaddlogic.js` so Node can test it. Before, "tomorrow", "today" and weekdays threw an error in Quick Add and To-do.

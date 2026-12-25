@@ -2757,7 +2757,7 @@ dependencies = [
 
 [[package]]
 name = "notch-apple"
-version = "2.2.94"
+version = "2.2.95"
 dependencies = [
  "any_ascii",
  "arboard",

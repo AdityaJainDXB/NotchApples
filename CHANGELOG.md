@@ -4,6 +4,14 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.95 · Windows 2.2.95 BETA · 25 December 2026 · Gates and delays for your flights
+
+- Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
+- Fixed: skipping 10 seconds on Netflix in Chrome, Arc, Brave and Edge
+- Changed: Settings lists FlightAware among the services the app talks to, if you add a key
+- Windows: Added: a flight you track can show its gate, terminal, times and delay, and a pinned flight shows the gate or delay on the pill (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
+- Windows: Fixed: a plane on the ground no longer says "In the air · 0 ft"
+
 ### Mac 2.2.94 · Windows 2.2.94 BETA · 25 December 2026 · A tidier Home, simpler snippets
 
 - Fixed: the app could close by itself while starting up

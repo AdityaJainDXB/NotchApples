@@ -43,7 +43,7 @@ export const FEATURES = {
   meetingAlert: {"title": "Meeting alerts", "detail": "A heads-up before meetings, with a Join button.", "tier": 1},
   downloadProgress: {"title": "Download progress", "detail": "Watch downloads fill up beside the notch.", "tier": 1},
   markets: {"title": "Markets", "detail": "Stocks and crypto with today's change; pin one beside the notch.", "tier": 1},
-  flightStatus: {"title": "Live flight status", "detail": "Altitude and speed of a flight in the air, beside the notch.", "tier": 1},
+  flightStatus: {"title": "Live flight status", "detail": "A flight you follow, beside the notch: height and speed, or gate and delay with your own FlightAware key.", "tier": 1},
   multiMatch: {"title": "More teams", "detail": "Follow up to five more teams; live scores take turns beside the notch.", "tier": 1},
   activityStacking: {"title": "Two activities at once", "detail": "Show two live activities at once, one in each ear.", "tier": 2},
   aiCapture: {"title": "Ask about your screen", "detail": "Attach a screenshot to an AI question, or ask about what's on screen.", "tier": 1},
