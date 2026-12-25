@@ -20,6 +20,11 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.95", date: "25 December 2026", headline: "Gates and delays for your flights", items: [
+            "- Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before",
+            "- Fixed: skipping 10 seconds on Netflix in Chrome, Arc, Brave and Edge",
+            "- Changed: Settings lists FlightAware among the services the app talks to, if you add a key"
+        ]),
         ReleaseNote(version: "2.2.94", date: "25 December 2026", headline: "A tidier Home, simpler snippets", items: [
             "- Fixed: the app could close by itself while starting up",
             "- Changed: Home holds three cards. Clipboard, Now Playing and Notes start in the Non-Necessities tab unless you placed them on Home yourself; to bring one back, remove a card and add it in Edit Home",

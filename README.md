@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.94</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.95</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,14 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.95 · Windows 2.2.95 BETA · 25 December 2026 · Gates and delays for your flights
+
+- Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
+- Fixed: skipping 10 seconds on Netflix in Chrome, Arc, Brave and Edge
+- Changed: Settings lists FlightAware among the services the app talks to, if you add a key
+- Windows: Added: a flight you track can show its gate, terminal, times and delay, and a pinned flight shows the gate or delay on the pill (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
+- Windows: Fixed: a plane on the ground no longer says "In the air · 0 ft"
+
 ### Mac 2.2.94 · Windows 2.2.94 BETA · 25 December 2026 · A tidier Home, simpler snippets
 
 - Fixed: the app could close by itself while starting up
@@ -187,11 +195,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Windows: Added: Quick Add reads a time in another zone, such as "3pm EST", and shows it on your clock
 - Windows: Added: snippet folders
 - Windows: Changed: the AI model list is current
-
-### Mac 2.2.92 · Windows 2.2.92 BETA · 23 December 2026 · Small memory fixes
-
-- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory
-- Fixed: the Browser tab can no longer start a blank page in the background while it is closed
 
 ## Plugins
 

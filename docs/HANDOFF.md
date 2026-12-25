@@ -2,12 +2,12 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
-## 25 December 2026: flights and Netflix (branch `claude/flights-netflix`, not released)
+## 25 December 2026: 2.2.95, flights and Netflix
 
 - **#177:** with the user's own FlightAware AeroAPI key, a tracked flight shows on time or late, gate, terminal and times, on both platforms (`FlightLogic.swift`, `flightlogic.js`, same test cases). Without a key it stays on adsb.lol. On Windows a plane on the ground no longer says "In the air · 0 ft".
   - **Never mix the feeds.** FlightAware's personal licence (July 2026, "Shall Not" 12) forbids using its data with, or as a backfill to, another live flight feed. With a key set, the tracker never asks adsb.lol, not even after an error.
   - **Lookups cost money** ($0.005 each, $5 free a month), so each computer stops at 30 a day. An admin key has no cap.
-  - **For the owner to judge:** the same licence is for personal use only ("Shall Not" 1). The key is the user's own, but the feature sits in a paid tier.
+  - **Owner's decision, 25 December:** ship it as part of Pro. The same licence is for personal use only ("Shall Not" 1); the key is the user's own. FlightAware has not been asked.
 - **#183:** in Chrome, Arc, Brave and Edge, skipping on Netflix now presses Netflix's own 10-second button, because its player is out of reach there. Safari still uses the player.
 - **Not tried:** a real FlightAware key, and real Netflix. Netflix was tested on a stand-in page under Chrome's script isolation.
 - **#141** needs no code: Brevo, Settings, Security, Authorised IPs, "Deactivate for API keys" (owner), then test "Lost my key?".

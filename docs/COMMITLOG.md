@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: 2.2.95 release notes and version. Open: try flights with a real FlightAware key, and Netflix in Chrome.
 - 25 Dec 2026: Gates and delays with your own FlightAware key (#177), Netflix skipping in Chrome (#183), licence worker deployed. Open: try both for real, then release.
 - 25 Dec 2026: 2.2.94 release notes and version. Open: the licence worker deploy.
 - 25 Dec 2026: the Mac Home tab takes three cards; Clipboard, Now Playing and Notes start in Non-Necessities, and shortcuts open a feature where it lives (#173); snippet field chips; both snippet warnings show; the site's Klick answer says thirteen sounds. Open: the licence worker needs a deploy for its knowledge text.
