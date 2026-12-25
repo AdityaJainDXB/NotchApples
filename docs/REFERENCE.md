@@ -100,7 +100,7 @@ Up to five at a time; the most recently updated one shows (two with **Two activi
   - Todoist and Bambu Lab cloud, only if you connect them
   - open.er-api.com for currency rates, only when you convert a currency (Pro)
   - DuckDuckGo, only when you turn on web search in the AI tab (Pro): just your question
-  - CoinGecko and Yahoo Finance for Markets (Pro), ADSB.lol for live flight status (Pro) and the Flight Radar tab: only the symbols and flight numbers you add, and your location rounded to about 1 km while the Flight Radar tab is open
+  - CoinGecko and Yahoo Finance for Markets (Pro), ADSB.lol for live flight status (Pro) and the Flight Radar tab, or FlightAware for flight status if you add your own key: only the symbols and flight numbers you add, and your location rounded to about 1 km while the Flight Radar tab is open
   - Apple's speech recognition when you dictate (on this Mac when your Mac supports it)
   - your plugins, which run whatever their scripts do (you install them)
   - GitHub, only when you choose to send feedback, a bug report or a crash report (you review it and submit it yourself)

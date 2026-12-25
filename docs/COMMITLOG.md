@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 25 Dec 2026: Gates and delays with your own FlightAware key (#177), Netflix skipping in Chrome (#183), licence worker deployed. Open: try both for real, then release.
 - 25 Dec 2026: 2.2.94 release notes and version. Open: the licence worker deploy.
 - 25 Dec 2026: the Mac Home tab takes three cards; Clipboard, Now Playing and Notes start in Non-Necessities, and shortcuts open a feature where it lives (#173); snippet field chips; both snippet warnings show; the site's Klick answer says thirteen sounds. Open: the licence worker needs a deploy for its knowledge text.
 - 25 Dec 2026: removed AI personas, the AI tab's voice buttons, the ruler and screenshot markup on both apps, as #171 and #175 ask; site, README and handoff follow. Open: the site text must go live with the release, not before.

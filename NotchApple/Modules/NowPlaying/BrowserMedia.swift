@@ -61,12 +61,28 @@ enum BrowserMedia {
     }
 
     static func setSpeed(_ rate: Double) -> String { run("m.playbackRate=\(rate);return m.playbackRate+'×'") }
-    static func skip(_ seconds: Double) -> String { 
-        // Netflix stops with an error if a page script moves the video itself, so it goes through Netflix's own player.
-        run("const by=\(seconds);const n=window.netflix;const p=n&&n.appContext&&n.appContext.state.playerApp.getAPI().videoPlayer;"
+
+    /// Netflix stops with an error if a page script moves the video itself, so it goes through Netflix's own player. Safari
+    /// lets us call that player. Chrome and the others keep it out of reach, so there it presses Netflix's own 10-second
+    /// button, which is only on the page while the controls are showing: "wake" means they were just asked to appear.
+    static func skipScript(forward: Bool) -> String {
+        "const by=\(forward ? 10 : -10);const n=window.netflix;const p=n&&n.appContext&&n.appContext.state.playerApp.getAPI().videoPlayer;"
             + "if(p){const s=p.getVideoPlayerBySessionId(p.getAllPlayerSessionIds()[0]);s.seek(Math.max(0,s.getCurrentTime()+by*1000));return 'ok'}"
-            + "if(location.hostname.endsWith('netflix.com'))return 'Skip in the Netflix window: this browser keeps its player private';"
-            + "const end=isFinite(m.duration)?m.duration:Infinity;m.currentTime=Math.min(end,Math.max(0,m.currentTime+by));return 'ok'")
+            + "if(location.hostname.endsWith('netflix.com')){const b=document.querySelector(\"[data-uia='control-\(forward ? "forward10" : "back10")']\");"
+            + "if(b){b.click();return 'ok'}const t=document.querySelector(\"[data-uia='player']\");"
+            + "if(t)t.dispatchEvent(new MouseEvent('pointermove',{bubbles:true,clientX:100+Math.random()*200,clientY:300}));return 'wake'}"
+            + "const end=isFinite(m.duration)?m.duration:Infinity;m.currentTime=Math.min(end,Math.max(0,m.currentTime+by));return 'ok'"
+    }
+
+    /// Skips 10 seconds either way.
+    @discardableResult
+    static func skip(forward: Bool) async -> String {
+        for _ in 0..<6 {
+            let result = run(skipScript(forward: forward))
+            if result != "wake" { return result }
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        return "Couldn't reach Netflix's skip button. Use the arrow keys in its window"
     }
 }
 
@@ -79,8 +95,8 @@ struct BrowserMediaBar: View {
         HStack(spacing: 6) {
             Image(systemName: "safari").foregroundStyle(Theme.textSecondary)
             if entitlements.canUse(.browserMedia) {
-                IconButton(systemImage: "gobackward.10", help: "Back 10 seconds in the browser") { status = BrowserMedia.skip(-10) }
-                IconButton(systemImage: "goforward.10", help: "Forward 10 seconds in the browser") { status = BrowserMedia.skip(10) }
+                IconButton(systemImage: "gobackward.10", help: "Back 10 seconds in the browser") { Task { status = await BrowserMedia.skip(forward: false) } }
+                IconButton(systemImage: "goforward.10", help: "Forward 10 seconds in the browser") { Task { status = await BrowserMedia.skip(forward: true) } }
                 Menu {
                     ForEach(BrowserMedia.speeds, id: \.self) { s in Button("\(s.formatted())×") { status = BrowserMedia.setSpeed(s) } }
                 } label: { Label(status?.hasSuffix("×") == true ? status! : "Speed", systemImage: "speedometer").font(.system(size: 11)) }

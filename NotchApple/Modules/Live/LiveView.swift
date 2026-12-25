@@ -184,7 +184,10 @@ struct LiveView: View {
     @ObservedObject private var entitlements = Entitlements.shared
     @State private var newCode = ""
     @State private var newLabel = ""
+    @State private var addingKey = false
+    @State private var newKey = ""
 
+    private var hasFlight: Bool { tracked.contains { TrackingLinks.resolve($0.code).kind == "Flight" } }
     private var tracked: [TrackedItem] { (try? JSONDecoder().decode([TrackedItem].self, from: trackedData)) ?? [] }
 
     var body: some View {
@@ -200,7 +203,7 @@ struct LiveView: View {
                     ScrollView {
                         VStack(spacing: 6) {
                             if tracked.isEmpty {
-                                Text("Add a flight like EK202 or a parcel number.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary).padding(.top, 12)
+                                Text("Add a flight like EK202 or a parcel number. This follows one flight; Flight Radar shows every plane around you.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary).padding(.top, 12)
                             }
                             ForEach(tracked) { item in
                                 let link = TrackingLinks.resolve(item.code)
@@ -210,14 +213,14 @@ struct LiveView: View {
                                         Text(item.label.isEmpty ? item.code : item.label).font(.system(size: 12, weight: .medium)).foregroundStyle(.white).lineLimit(1)
                                         Text("\(link.kind) · \(item.code)").font(.system(size: 10)).foregroundStyle(Theme.textSecondary).lineLimit(1)
                                         if link.kind == "Flight", let s = flights.describe(item.code) {
-                                            Text(s.text).font(.system(size: 11, weight: .semibold)).foregroundStyle(s.colour).lineLimit(1)
+                                            Text(s.text).font(.system(size: 11, weight: .semibold)).foregroundStyle(s.colour).lineLimit(2).help(s.note ?? "")
                                         }
                                     }
                                     Spacer()
                                     if link.kind == "Flight" {
                                         if entitlements.canUse(.flightStatus) {
                                             IconButton(systemImage: flights.pinned.uppercased() == item.code.uppercased() ? "pin.fill" : "pin",
-                                                       help: "Show this flight beside the notch while it's in the air") {
+                                                       help: flights.hasKey ? "Show this flight's gate or delay beside the notch" : "Show this flight beside the notch while it's in the air") {
                                                 flights.pinned = flights.pinned.uppercased() == item.code.uppercased() ? "" : item.code
                                                 flights.check(item.code, force: true)
                                             }
@@ -234,12 +237,45 @@ struct LiveView: View {
                             }
                         }
                     }
+                    if hasFlight, entitlements.canUse(.flightStatus) { flightSource }
                 }
             }
         }
-        .onAppear {
-            for item in tracked where TrackingLinks.resolve(item.code).kind == "Flight" { flights.check(item.code) }
+        .onAppear(perform: checkFlights)
+    }
+
+    /// Where flight status comes from, and the way to add or remove your own FlightAware key.
+    @ViewBuilder private var flightSource: some View {
+        HStack(spacing: 6) {
+            if flights.hasKey {
+                Text("Gates and delays from FlightAware").foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Button("Remove key") { flights.setKey(""); checkFlights() }.buttonStyle(.plain).foregroundStyle(Theme.accentBright)
+            } else if addingKey {
+                SecureField("FlightAware AeroAPI key", text: $newKey).textFieldStyle(.roundedBorder).onSubmit(saveKey)
+                    .help("Kept on this Mac and sent only to FlightAware")
+                Button("Save", action: saveKey).buttonStyle(.plain).foregroundStyle(Theme.accentBright)
+                Button("Cancel") { newKey = ""; addingKey = false }.buttonStyle(.plain).foregroundStyle(Theme.textSecondary)
+            } else {
+                Text("For gates and delays, add your own FlightAware key. Personal use is free up to $5 a month.").foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Link("Get a key", destination: URL(string: "https://www.flightaware.com/commercial/aeroapi/")!).foregroundStyle(Theme.accentBright)
+                Button("Add key") { addingKey = true }.buttonStyle(.plain).foregroundStyle(Theme.accentBright)
+            }
         }
+        .font(.system(size: 10))
+    }
+
+    private func saveKey() {
+        guard !newKey.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        flights.setKey(newKey)
+        newKey = ""
+        addingKey = false
+        checkFlights()
+    }
+
+    private func checkFlights() {
+        for item in tracked where TrackingLinks.resolve(item.code).kind == "Flight" { flights.check(item.code) }
     }
 
     private func add() {
@@ -248,6 +284,7 @@ struct LiveView: View {
         save([TrackedItem(code: code, label: newLabel)] + tracked)
         newCode = ""
         newLabel = ""
+        checkFlights()
     }
 
     private func save(_ items: [TrackedItem]) { trackedData = (try? JSONEncoder().encode(items)) ?? Data() }
@@ -258,6 +295,8 @@ struct LiveView: View {
 /// Where a flight is right now, from ADSB.lol's free public feed of aircraft
 /// transponders (no key). Only the flight's call sign is sent. Pin a flight to
 /// see its altitude and speed beside the notch while it's in the air.
+/// With your own FlightAware key it's gate, times and delay instead. FlightAware's personal licence doesn't allow mixing
+/// its data with another live feed, so it's one or the other, never both.
 @MainActor
 final class FlightWatcher: ObservableObject {
     static let shared = FlightWatcher()
@@ -275,6 +314,11 @@ final class FlightWatcher: ObservableObject {
     /// Flights whose last check didn't get through.
     @Published private(set) var failed: Set<String> = []
     private var lastFetch: [String: Date] = [:]
+
+    /// What FlightAware said about a flight. `info` is nil when it knows no such flight.
+    private struct Report { var info: FlightInfo?; var seen: Date?; var error: String?; var next: Date }
+    @Published private var reports: [String: Report] = [:]
+    @Published private(set) var hasKey = KeychainHelper.get(.flightAwareKey) != nil
 
     /// IATA airline code → ICAO, because transponders broadcast ICAO call signs (EK202 → UAE202).
     static let airlines: [String: String] = [
@@ -297,6 +341,7 @@ final class FlightWatcher: ObservableObject {
     func check(_ flight: String, force: Bool = false) {
         guard Entitlements.shared.canUse(.flightStatus) else { return }
         let key = flight.uppercased()
+        if hasKey { return checkFlightAware(key, force: force) }
         guard force || Date.now.timeIntervalSince(lastFetch[key] ?? .distantPast) > 90 else { return }
         lastFetch[key] = .now
         let cs = Self.callsign(flight)
@@ -305,6 +350,7 @@ final class FlightWatcher: ObservableObject {
                   let (data, r) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15)),
                   (r as? HTTPURLResponse)?.statusCode == 200,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { failed.insert(key); return }
+            guard !hasKey else { return }
             failed.remove(key)
             let ac = (json["ac"] as? [[String: Any]])?.first
             let alt = ac?["alt_baro"] as? Int ?? (ac?["alt_baro"] as? Double).map { Int($0) }
@@ -314,26 +360,94 @@ final class FlightWatcher: ObservableObject {
         }
     }
 
+    func setKey(_ text: String) {
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if key.isEmpty { KeychainHelper.delete(.flightAwareKey) } else { KeychainHelper.set(key, for: .flightAwareKey) }
+        hasKey = !key.isEmpty
+        reports = [:]; status = [:]; failed = []; lastFetch = [:]
+        LiveActivityCenter.shared.recompute()
+    }
+
+    /// Counts today's lookups (FlightAware's day is UTC). An admin key has no cap.
+    private func lookupAllowed() -> Bool {
+        let day = Int(Date.now.timeIntervalSince1970 / 86400), d = UserDefaults.standard
+        let used = d.integer(forKey: "flights.lookupDay") == day ? d.integer(forKey: "flights.lookups") : 0
+        guard used < FlightLogic.dailyLookups || Entitlements.shared.tier == .admin else { return false }
+        d.set(day, forKey: "flights.lookupDay")
+        d.set(used + 1, forKey: "flights.lookups")
+        return true
+    }
+
+    private func checkFlightAware(_ flight: String, force: Bool) {
+        let now = Date.now, old = reports[flight]
+        if let old, now < (force ? min(old.next, (lastFetch[flight] ?? .distantPast) + 60) : old.next) { return }
+        guard let key = KeychainHelper.get(.flightAwareKey) else { return }
+        let fail = { (why: String, wait: TimeInterval) in
+            self.reports[flight] = Report(info: old?.info, seen: old?.seen, error: why, next: now + wait)
+        }
+        guard lookupAllowed() else { return fail("Checked \(FlightLogic.dailyLookups) times today. More tomorrow", 3600) }
+        lastFetch[flight] = now
+        reports[flight] = Report(info: old?.info, seen: old?.seen, error: old?.error, next: now + 60)   // so a second caller doesn't pay for the same lookup
+
+        var url = URLComponents(string: "https://aeroapi.flightaware.com/aeroapi/flights/")!
+        url.path += Self.callsign(flight)
+        let iso = ISO8601DateFormatter()
+        url.queryItems = ["ident_type": "designator", "max_pages": "1", "start": iso.string(from: now - 24 * 3600), "end": iso.string(from: now + 47 * 3600)]
+            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        guard let address = url.url else { return fail(FlightLogic.problem(0), 6 * 3600) }
+        var request = URLRequest(url: address, timeoutInterval: 15)
+        request.setValue(key, forHTTPHeaderField: "x-apikey")
+        Task {
+            let answer = try? await URLSession.shared.data(for: request)
+            guard KeychainHelper.get(.flightAwareKey) == key else { return }        // the key changed while this was on its way
+            let code = (answer?.1 as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 200, let data = answer?.0, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                let info = FlightLogic.pick(json["flights"] as? [[String: Any]] ?? [], now: now).map(FlightLogic.info)
+                reports[flight] = Report(info: info, seen: now, error: nil, next: now + FlightLogic.wait(info, now: now))
+            } else {
+                // A refused key won't start working by itself; anything else is worth another go.
+                fail(FlightLogic.problem(code), code == 401 || code == 403 ? 6 * 3600 : 15 * 60)
+            }
+            LiveActivityCenter.shared.recompute()
+        }
+    }
+
     /// Heartbeat: keep the pinned flight fresh (every 90 s).
     func refreshIfDue() { if !pinned.isEmpty { check(pinned) } }
 
     var liveActivity: LiveActivity? {
-        guard Entitlements.shared.canUse(.flightStatus), !pinned.isEmpty,
-              let s = status[pinned.uppercased()], s.airborne else { return nil }
+        guard Entitlements.shared.canUse(.flightStatus), !pinned.isEmpty else { return nil }
+        if hasKey {
+            guard let i = reports[pinned.uppercased()]?.info else { return nil }
+            let today = abs((i.departs ?? .distantPast).timeIntervalSinceNow) < 6 * 3600
+            guard i.state == .inAir || (today && [.scheduled, .cancelled, .diverted].contains(i.state)) else { return nil }
+            let bad = i.state == .cancelled || i.state == .diverted
+            return LiveActivity(symbol: "airplane", label: "\(pinned.uppercased()) \(FlightLogic.short(i))", tint: bad ? .systemRed : i.isLate ? .systemOrange : .systemGreen)
+        }
+        guard let s = status[pinned.uppercased()], s.airborne else { return nil }
         let alt = s.altitude.map { $0 >= 1000 ? "\($0 / 1000)k ft" : "\($0) ft" } ?? ""
         return LiveActivity(symbol: "airplane", label: "\(pinned.uppercased()) \(alt)", tint: .systemCyan)
     }
 
-    func describe(_ flight: String) -> (text: String, colour: Color)? {
+    func describe(_ flight: String) -> (text: String, colour: Color, note: String?)? {
         let key = flight.uppercased()
+        if hasKey {
+            guard let r = reports[key] else { return nil }
+            guard let seen = r.seen else { return r.error.map { ($0, .orange, nil) } }
+            guard let i = r.info else { return ("FlightAware has no flight with this number in the next two days", Theme.textSecondary, r.error) }
+            let w = FlightLogic.words(i, now: .now)
+            let age = r.error == nil ? "" : " · as of \(FlightLogic.clock(seen, nil, now: .now) ?? "")"
+            let colour: Color = i.state == .cancelled || i.state == .diverted ? .red : i.isLate || i.state == .untracked ? .orange : .green
+            return ("\(w.head) · \(w.detail)\(age)", colour, r.error)
+        }
         if failed.contains(key) {
             let last = status[key].map { ", last seen \($0.checked.formatted(date: .omitted, time: .shortened))" } ?? ""
-            return ("Couldn't check\(last)", .orange)
+            return ("Couldn't check\(last)", .orange, nil)
         }
         guard let s = status[key] else { return nil }
-        guard s.heard else { return ("No signal: not flying, or out of range", Theme.textSecondary) }
-        guard s.airborne else { return ("On the ground", .yellow) }
+        guard s.heard else { return ("No signal: not flying, or out of range", Theme.textSecondary, nil) }
+        guard s.airborne else { return ("On the ground", .yellow, nil) }
         let parts = ["In the air", s.altitude.map { "\($0.formatted()) ft" }, s.speed.map { "\($0) kt" }]
-        return (parts.compactMap { $0 }.joined(separator: " · "), .green)
+        return (parts.compactMap { $0 }.joined(separator: " · "), .green, nil)
     }
 }

@@ -33,6 +33,7 @@ enum KeychainHelper {
         case productKeyHash = "license.productKeyHash"
         case licenseKey = "license.key"
         case todoistToken = "todoist.token"
+        case flightAwareKey = "flightaware.apiKey"
         case companionPhones = "companion.phones"
         case friendsIdentity = "friends.identity"
         case friendsVaultKey = "friends.vaultKey"

@@ -220,7 +220,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .meetingAlert: "A heads-up before meetings, with a Join button."
         case .downloadProgress: "Watch downloads fill up beside the notch."
         case .markets: "Stocks and crypto with today's change; pin one beside the notch."
-        case .flightStatus: "Altitude and speed of a flight in the air, beside the notch."
+        case .flightStatus: "A flight you follow, beside the notch: height and speed, or gate and delay with your own FlightAware key."
         case .multiMatch: "Follow up to five more teams; live scores take turns beside the notch."
         case .activityStacking: "Show two live activities at once, one in each ear."
         case .aiCapture: "Capture any part of the screen (⌃⌥S) or selected text and ask about it."
