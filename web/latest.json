@@ -1,18 +1,18 @@
 {
-  "version": "2.2.96",
-  "title": "Notch Apple 2.2.96",
-  "notes": "## Notch Apple 2.2.96\n\n- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip\n",
-  "published": "2026-12-25T09:55:10Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.96/NotchApple-2.2.96.dmg",
-  "dmgSize": 37569107,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.96",
+  "version": "2.2.97",
+  "title": "Notch Apple 2.2.97 · Steadier chat rooms, helpers and flights",
+  "notes": "## Notch Apple 2.2.97\n\n- Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size\n- Fixed: the app could close by itself when a connected AI tool or the local voice engine quit unexpectedly\n- Fixed: removing an iPhone, or switching the iPhone companion off, now ends its live screen view straight away\n- Fixed: long Claude answers in the AI tab were cut short after heavy thinking, and a custom Temperature setting made Claude chats fail\n",
+  "published": "2026-12-27T06:51:37Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.97/NotchApple-2.2.97.dmg",
+  "dmgSize": 37469554,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.97",
   "stars": 4,
   "windows": {
-    "version": "2.2.96",
-    "notes": "",
-    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.96/Notch.apple_2.2.96_x64-setup.exe",
-    "sha256": "37cdec09055867565b7370c54719bd7be4c751c5468e4ec0afb8ccc55ea6c19c",
-    "size": 11483658,
-    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.96"
+    "version": "2.2.97",
+    "notes": "## Notch Apple for Windows 2.2.97 (BETA)\n\n- Fixed: after you add or remove a FlightAware key, a slow answer from the other flight feed can no longer show up\n- Changed: your FlightAware key is never sent on if the server redirects to another site\n",
+    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.97/Notch.apple_2.2.97_x64-setup.exe",
+    "sha256": "2bc0c2e61267c90d2613c043fa6b598b0ed300c9d849b76fdd1f900f1748cc1f",
+    "size": 11484387,
+    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.97"
   }
 }
