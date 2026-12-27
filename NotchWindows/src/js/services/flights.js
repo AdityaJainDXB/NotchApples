@@ -51,7 +51,7 @@ async function checkFlightAware(code, force) {
     if (!r.ok) return keep({ error: L.problem(r.status), next: now + (r.status === 401 || r.status === 403 ? 6 * 3600_000 : 15 * 60_000) });
     const f = L.pick(r.json().flights || [], now), info = f && L.info(f);
     return keep({ info, seen: now, next: now + L.wait(info, now) });
-  } catch { return keep({ error: L.problem(0), next: now + 15 * 60_000 }); }
+  } catch { if (key !== flightKey()) return null; return keep({ error: L.problem(0), next: now + 15 * 60_000 }); }
 }
 
 /// The line under a tracked flight: { text, tone }.
@@ -75,11 +75,12 @@ export async function check(code, force = false) {
   const cs = callsign(code);
   try {
     const j = await getJSON(`https://api.adsb.lol/v2/callsign/${encodeURIComponent(cs)}`, { timeout: 12000 });
+    if (flightKey()) return flightStatus(code);     // a key was added while this was on its way: never mix the feeds
     const ac = (j.ac || [])[0];
     status.set(code.toUpperCase(), ac
       ? { airborne: ac.alt_baro !== 'ground', alt: typeof ac.alt_baro === 'number' ? ac.alt_baro : 0, speed: Math.round(ac.gs || 0), lat: ac.lat, lon: ac.lon, type: ac.t, at: Date.now() }
       : { airborne: false, notFound: true, at: Date.now() });
-  } catch { status.set(code.toUpperCase(), { error: "Couldn't check", at: Date.now() }); }
+  } catch { if (flightKey()) return flightStatus(code); status.set(code.toUpperCase(), { error: "Couldn't check", at: Date.now() }); }
   refresh();
   return status.get(code.toUpperCase());
 }

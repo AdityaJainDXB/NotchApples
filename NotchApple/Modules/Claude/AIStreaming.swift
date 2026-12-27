@@ -189,8 +189,7 @@ extension AIClient {
                 content.append(["type": "text", "text": msg.text])
                 return ["role": msg.role.rawValue, "content": content]
             }
-            var body: [String: Any] = ["model": model, "max_tokens": 4096, "stream": true, "system": system, "messages": messages]
-            if let t = temperature { body["temperature"] = min(t, 1) }
+            var body: [String: Any] = ["model": model, "max_tokens": 8192, "stream": true, "system": system, "messages": messages]   // thinking counts against this; current Claude models refuse a custom temperature
             r.httpBody = try JSONSerialization.data(withJSONObject: body)
             return r
 

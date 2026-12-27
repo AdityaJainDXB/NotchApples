@@ -69,7 +69,7 @@ pub fn needs_strict(body: &Option<String>, headers: &Option<HashMap<String, Stri
     body.as_deref().map_or(false, |b| !b.is_empty())
         || headers.as_ref().map_or(false, |h| h.keys().any(|k| {
             let k = k.to_ascii_lowercase();
-            ["authorization", "cookie", "x-csrf-token", "x-api-key", "api-key"].contains(&k.as_str()) || k.contains("token") || k.contains("secret")
+            ["authorization", "cookie", "x-csrf-token", "x-api-key", "x-apikey", "api-key"].contains(&k.as_str()) || k.contains("token") || k.contains("secret")
         }))
 }
 

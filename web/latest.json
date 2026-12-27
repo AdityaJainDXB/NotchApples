@@ -1,18 +1,18 @@
 {
-  "version": "2.2.92",
-  "title": "Notch Apple 2.2.92 · Small memory fixes",
-  "notes": "## Notch Apple 2.2.92\n\n- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory\n- Fixed: the Browser tab can no longer start a blank page in the background while it is closed\n",
-  "published": "2026-12-23T16:25:01Z",
-  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.92/NotchApple-2.2.92.dmg",
-  "dmgSize": 37307132,
-  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.92",
+  "version": "2.2.96",
+  "title": "Notch Apple 2.2.96",
+  "notes": "## Notch Apple 2.2.96\n\n- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip\n",
+  "published": "2026-12-25T09:55:10Z",
+  "dmg": "https://github.com/AdityaJainDXB/NotchApples/releases/download/v2.2.96/NotchApple-2.2.96.dmg",
+  "dmgSize": 37569107,
+  "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/v2.2.96",
   "stars": 4,
   "windows": {
-    "version": "2.2.92",
-    "notes": "## Notch Apple for Windows 2.2.92 (BETA)\n\n- Fixed: closing the Flight Simulator no longer leaves parts of the game held in memory\n",
-    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.92/Notch.apple_2.2.92_x64-setup.exe",
-    "sha256": "963cc1aee320276b332b02dff45f4ad2e11a3b8266886700b0e33d7f1dc2e243",
-    "size": 11501319,
-    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.92"
+    "version": "2.2.96",
+    "notes": "",
+    "url": "https://github.com/AdityaJainDXB/NotchApples/releases/download/win-v2.2.96/Notch.apple_2.2.96_x64-setup.exe",
+    "sha256": "37cdec09055867565b7370c54719bd7be4c751c5468e4ec0afb8ccc55ea6c19c",
+    "size": 11483658,
+    "page": "https://github.com/AdityaJainDXB/NotchApples/releases/tag/win-v2.2.96"
   }
 }

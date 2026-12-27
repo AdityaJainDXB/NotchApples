@@ -4,6 +4,20 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.97 · Windows 2.2.97 BETA · 27 December 2026 · Steadier chat rooms, helpers and flights
+
+**Mac**
+
+- Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size
+- Fixed: the app could close by itself when a connected AI tool or the local voice engine quit unexpectedly
+- Fixed: removing an iPhone, or switching the iPhone companion off, now ends its live screen view straight away
+- Fixed: long Claude answers in the AI tab were cut short after heavy thinking, and a custom Temperature setting made Claude chats fail
+
+**Windows**
+
+- Fixed: after you add or remove a FlightAware key, a slow answer from the other flight feed can no longer show up
+- Changed: your FlightAware key is never sent on if the server redirects to another site
+
 ### Mac 2.2.96 · Windows 2.2.96 BETA · 25 December 2026 · Smoother notch
 
 **Mac**

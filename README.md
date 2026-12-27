@@ -77,7 +77,7 @@ Pick your computer. The Mac button opens the latest stable release, where you pi
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.95</b></a>
+      <a href="https://github.com/AdityaJainDXB/NotchApples/releases/latest"><b>⬇️&nbsp; Download for Mac<br>(.dmg) · 2.2.97</b></a>
     </td>
     <td align="center">
       <a href="https://github.com/AdityaJainDXB/NotchApples/releases/download/windows-latest/NotchApple-Windows-Setup.exe"><b>⬇️&nbsp; Download for Windows<br>(.exe) · BETA</b></a>
@@ -151,6 +151,15 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.97 · Windows 2.2.97 BETA · 27 December 2026 · Steadier chat rooms, helpers and flights
+
+- Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size
+- Fixed: the app could close by itself when a connected AI tool or the local voice engine quit unexpectedly
+- Fixed: removing an iPhone, or switching the iPhone companion off, now ends its live screen view straight away
+- Fixed: long Claude answers in the AI tab were cut short after heavy thinking, and a custom Temperature setting made Claude chats fail
+- Windows: Fixed: after you add or remove a FlightAware key, a slow answer from the other flight feed can no longer show up
+- Windows: Changed: your FlightAware key is never sent on if the server redirects to another site
+
 ### Mac 2.2.96 · Windows 2.2.96 BETA · 25 December 2026 · Smoother notch
 
 - Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip
@@ -163,22 +172,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 - Changed: Settings lists FlightAware among the services the app talks to, if you add a key
 - Windows: Added: a flight you track can show its gate, terminal, times and delay, and a pinned flight shows the gate or delay on the pill (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
 - Windows: Fixed: a plane on the ground no longer says "In the air · 0 ft"
-
-### Mac 2.2.94 · Windows 2.2.94 BETA · 25 December 2026 · A tidier Home, simpler snippets
-
-- Fixed: the app could close by itself while starting up
-- Changed: Home holds three cards. Clipboard, Now Playing and Notes start in the Non-Necessities tab unless you placed them on Home yourself; to bring one back, remove a card and add it in Edit Home
-- Changed: the Dashboard shows up to three kinds of widget, and each profile can have its own
-- Changed: the snippet editor fits on one screen, with buttons for the date, time, clipboard and cursor
-- Added: Voice Notes can save a note as a file, and shows how sure it is of the words and, when macOS reports it, how far the transcription has got
-- Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
-- Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay, and NotchAI keeps its own voice mode
-- Removed: the on-screen ruler and screenshot markup
-- Windows: Added: a pasted snippet leaves the typing cursor where you put {cursor}
-- Windows: Changed: the snippet editor fits on one screen, with buttons for the date, time, weekday, clipboard and cursor
-- Windows: Changed: the Dashboard holds up to three widgets; a bigger one you already made stays as it is until you change it
-- Windows: Changed: Klick downloads its four extra sounds when you open the tab, so all thirteen are there to try
-- Windows: Removed: AI personas and the AI tab's microphone and read-aloud buttons. Saved prompts stay
 
 ## Plugins
 

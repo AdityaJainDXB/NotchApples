@@ -72,7 +72,7 @@ final class CompanionServer: ObservableObject {
 
     func apply() {
         listener?.cancel(); listener = nil; listening = false
-        guard enabled, allowed else { return }
+        guard enabled, allowed else { RemoteViewHub.shared.stopAll("The iPhone companion was switched off on the Mac."); return }
         do {
             let params = NWParameters.tcp
             params.includePeerToPeer = false
@@ -127,6 +127,7 @@ final class CompanionServer: ObservableObject {
     func remove(_ phone: PairedPhone) {
         phones.removeAll { $0.id == phone.id }
         save()
+        for s in RemoteViewHub.shared.sessions where s.phoneID == phone.id { s.stop("This iPhone was removed on the Mac.") }
     }
 
     private func save() {

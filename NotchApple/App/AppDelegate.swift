@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppDelegate.current = self
+        signal(SIGPIPE, SIG_IGN)        // writing to a helper that has exited (MCP, Piper) must be an error, not the end of the app
         HostedAI.auth = LiveAIAuth()
         PremiumRegistry.load()          // the Ultimate modules, present only in official builds
         SandboxMigration.runIfNeeded()

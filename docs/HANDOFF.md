@@ -1,6 +1,15 @@
-# Handoff (updated 25 December 2026)
+# Handoff (updated 27 December 2026)
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
+
+## 27 December 2026 weekly routine (2.2.97)
+
+Audit of the changes since 23 December plus the Mac Core and Modules. Fixed in 2.2.97: chat-room `chunk` count overflow (WebP2PManager), `SIGPIPE` ignored at launch (MCP and Piper helpers), MCP read handler cleared at EOF, companion sessions end when a phone is removed or the companion is switched off, Claude streaming `max_tokens` 8192 and no `temperature`, Windows flight feeds can no longer mix after a key change, `x-apikey` added to the strict redirect list.
+
+- **MEDIUM, not changed:** spreadsheet column/row overflow (`NotchAIOfficeReader.swift:311`, `ConvertData.swift:115-140`); Bambu `double()` accepts NaN/1e300 (`BambuStatusLogic.swift:153`); `KeychainHelper.load()` returns `[:]` on any read error so the next `set` can wipe `secrets.json`; `NotchAITaskStore` and `MCPStore` overwrite an undecodable file; `RemoteView.swift:168-191` can leave an `SCStream` running; `ClosedLidAwake` kills a stale pid as root; `RequiredSetup.swift:74` `waitUntilExit()` on main; synchronous AppleScript on main (Notifications reply, agent browser tools, BrowserMedia); two-viewer limit race; Removing a pinned flight does not unpin it (paid lookups continue); Windows pinned flight can keep showing "Added" until redraw; Mac FlightAware request uses `URLSession.shared` (no redirect guard, possible `Cache.db` copy).
+- **Owner to confirm:** `UpdateSigning.requireSignature` is still false; Bambu access codes fall back to UserDefaults if secrets.json cannot be written.
+- #177 and #183 stay open until tried with a real FlightAware key and real Netflix. Dependabot: `rustls-webpki` HIGH still comes only via `rumqttc`.
+- `scripts/gate-site.sh` was flaky under load this run (consent and image-load tests); passed on a quiet run.
 
 ## 2.2.96: smoother notch (25 December 2026)
 

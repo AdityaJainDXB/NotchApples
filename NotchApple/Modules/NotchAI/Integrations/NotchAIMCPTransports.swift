@@ -75,7 +75,11 @@ final class StdioMCPTransport: MCPTransport, @unchecked Sendable {
         process.standardInput = input
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
-        output.fileHandleForReading.readabilityHandler = { [weak self] h in self?.received(h.availableData) }
+        output.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let d = h.availableData
+            if d.isEmpty { h.readabilityHandler = nil; return }   // the helper closed its output: stop being called with nothing
+            self?.received(d)
+        }
         process.terminationHandler = { [weak self] _ in self?.failAll(MCPError.badResponse("the connector program stopped")) }
         try process.run()
     }

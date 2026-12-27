@@ -254,6 +254,7 @@ final class WebP2PManager: ObservableObject {
             play.receive(p, from: env.senderID)
         case .chunk:
             guard !isMe, !seenIDs.contains(env.id), let fid = env.fid, let n = env.fn, let i = env.fi, let bytes = env.fileData, let name = RoomFiles.cleanName(env.fileName) else { return }
+            guard n >= 2, n <= RoomFiles.maxChunks, i >= 0, i < n else { return }   // a made-up count must not reach the size notice
             seenIDs.insert(env.id)
             for dropped in fileParts.expire() { notice("\"\(dropped)\" didn't arrive completely, so it was dropped. Ask them to send it again.") }
             let startedWaiting = fileParts.parts["\(env.senderID)|\(fid)"] == nil

@@ -20,6 +20,12 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.97", date: "27 December 2026", headline: "Steadier chat rooms, helpers and flights", items: [
+            "- Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size",
+            "- Fixed: the app could close by itself when a connected AI tool or the local voice engine quit unexpectedly",
+            "- Fixed: removing an iPhone, or switching the iPhone companion off, now ends its live screen view straight away",
+            "- Fixed: long Claude answers in the AI tab were cut short after heavy thinking, and a custom Temperature setting made Claude chats fail"
+        ]),
         ReleaseNote(version: "2.2.96", date: "25 December 2026", headline: "Smoother notch", items: [
             "- Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip"
         ]),
