@@ -149,7 +149,7 @@ enum BambuStatusLogic {
     }
 
     static func temperatureLabel(_ value: Double?) -> String {
-        guard let value else { return "—" }
+        guard let value, value.isFinite, abs(value) < 1_000_000 else { return "—" }
         return "\(Int(value.rounded()))°"
     }
 
@@ -272,8 +272,12 @@ enum BambuStatusLogic {
     }
 
     private static func double(_ any: Any?) -> Double? {
-        if let n = any as? NSNumber { return n.doubleValue }
-        if let s = any as? String { return Double(s) }
-        return nil
+        // A printer message with NaN or a huge number would crash `Int(value.rounded())` in temperatureLabel.
+        let raw: Double?
+        if let n = any as? NSNumber { raw = n.doubleValue }
+        else if let s = any as? String { raw = Double(s) }
+        else { raw = nil }
+        guard let v = raw, v.isFinite, abs(v) < 10_000 else { return nil }
+        return v
     }
 }
