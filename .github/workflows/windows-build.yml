@@ -53,7 +53,7 @@ jobs:
         run: ./scripts/run-pairdrop-core-tests.sh
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        uses: Swatinem/rust-cache@40880b8e0c0c94957362ab1608d2c2b424e2f026 # v2
         with:
           workspaces: NotchWindows/src-tauri
           # Tagged releases only read the cache. Saving a new ~600 MB copy on every release filled the 10 GB limit.
@@ -97,7 +97,7 @@ jobs:
 
       - name: Attach to the versioned release
         if: startsWith(github.ref, 'refs/tags/win-v')
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           # Never become the repo's "latest" release: the Mac app looks for a
           # release with a .dmg, and a Windows one has none for it to install.
@@ -113,7 +113,7 @@ jobs:
       # this workflow. Assets with the same name are replaced each time.
       - name: Update the one-click "windows-latest" download
         if: startsWith(github.ref, 'refs/tags/win-v')
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: windows-latest
           make_latest: false
