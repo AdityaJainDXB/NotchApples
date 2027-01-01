@@ -352,7 +352,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSWorkspace.shared.notificationCenter.publisher(for: name)
                 .sink { _ in
                     GlobalHotkeyManager.shared.reregisterAll()
-                    Task { @MainActor in HelloAnimation.show() }
+                    Task { @MainActor in NewYearAnimation.schedule(); HelloAnimation.show() }
                     Task { @MainActor in await Entitlements.shared.checkRevocationIfDue(force: true) }
                 }
                 .store(in: &cancellables)

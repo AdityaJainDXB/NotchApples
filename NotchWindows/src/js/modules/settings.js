@@ -160,6 +160,14 @@ function helloCard() {
     el('div', { class: 'hstack', style: 'padding-top:6px' }, button('Play it now', () => G().then((g) => { g.setName(nameBox.value); g.show(true); }))));
 }
 
+function newYearCard() {
+  const N = () => import('../services/newyear.js');
+  return card('New Year',
+    setting('Celebrate the New Year', 'Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and the new year, over the whole screen for 15 seconds. It plays at midnight if Notch Apple is open, otherwise the first time you open your PC in the first week of January, once a year. Your clicks go through it.',
+      toggle(load('newyear.on', true) !== false, (v) => N().then((n) => n.setOn(v)))),
+    el('div', { class: 'hstack', style: 'padding-top:6px' }, button('Play it now', () => N().then((n) => n.playNow()))));
+}
+
 function General(repaint, opts) {
   const auto = toggle(false, (v) => invoke('set_autostart', { on: v }).catch((e) => toast(e.message, { error: true })));
   invoke('get_autostart').then((on) => { auto.querySelector('input').checked = on; });
@@ -169,6 +177,7 @@ function General(repaint, opts) {
       setting('Start with Windows', 'Notch Apple opens quietly when you sign in.', auto),
       el('div', { class: 'tiny dim', style: 'padding-top:6px' }, 'Updates now have their own section.')),
     helloCard(),
+    newYearCard(),
     card('The notch',
       setting('Position', 'Where the pill sits on the top edge.', segmented([{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' }], pref('ui.position'), (v) => setPref('ui.position', v))),
       setting('Size', canUse('notchResize') ? '' : 'Small and Large are part of Pro.', sizeSel),

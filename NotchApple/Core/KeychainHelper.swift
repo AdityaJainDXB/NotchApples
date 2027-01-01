@@ -95,6 +95,8 @@ enum KeychainHelper {
 
     private static func update(_ change: (inout [String: Data]) -> Void) -> Bool {
         lock.lock(); defer { lock.unlock() }
+        // The file is there but cannot be read right now: saving would replace every key with just this one, so don't.
+        if FileManager.default.fileExists(atPath: fileURL.path), (try? Data(contentsOf: fileURL)) == nil { return false }
         var dict = load()
         change(&dict)
         guard let data = try? JSONEncoder().encode(dict) else { return false }

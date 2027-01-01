@@ -2,6 +2,15 @@
 
 For the next agent (or person) picking this up. Read `CLAUDE.md` first: its release, README and safety rules apply. Facts below were true when written; check them (`gh release list`, `gh run list`, `gh pr list`) before relying on them. Things that are already pushed and finished are not listed here; they are in the Releases page, `CHANGELOG.md` and git history.
 
+## 1 January 2027: 2.2.98, the New Year update
+
+The owner asked for a New Year pop-up with an animation, better effect shaders, and a 15-second clip. See `docs/NEW_YEAR.md`.
+
+- **The pop-up:** `NotchWindows/src/js/newyear/` (scene.js, play.js, play.html) is shared by both apps. Mac window: `NewYearAnimation.swift`; rules: `NewYearLogic.swift` and `services/newyear.js` (same tests). Once a year, 1 to 7 January, or live at midnight.
+- **Shaders:** `LiquidMetalCore.h` (the filled capsule is now lit by a real slope), `VoxelWall.metal` and its WebGL twin `voxelwall-gl.js`. The Windows liquid metal is the bundled metal-fx library and was left alone.
+- **Fixed from the 27 December list:** spreadsheet columns in `NotchAIOfficeReader`, Bambu `double()`, `KeychainHelper` saving over an unreadable file, `NotchAITaskStore` and `MCPStore`. The rest of that list is still open, `ConvertData.swift` included.
+- **Not tried:** the pop-up inside the installed Mac app or on a real Windows PC. It was run in WebKit (a test window) and in Chrome.
+
 ## 27 December 2026 weekly routine (2.2.97)
 
 Audit of the changes since 23 December plus the Mac Core and Modules. Fixed in 2.2.97: chat-room `chunk` count overflow (WebP2PManager), `SIGPIPE` ignored at launch (MCP and Piper helpers), MCP read handler cleared at EOF, companion sessions end when a phone is removed or the companion is switched off, Claude streaming `max_tokens` 8192 and no `temperature`, Windows flight feeds can no longer mix after a key change, `x-apikey` added to the strict redirect list.

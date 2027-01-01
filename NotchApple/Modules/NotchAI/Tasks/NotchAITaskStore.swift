@@ -33,7 +33,7 @@ final class NotchAITaskStore: ObservableObject {
         url = dir.appendingPathComponent("notchai-tasks.json")
         if let data = try? Data(contentsOf: url), let decoded = try? Self.decoder.decode([NotchAITask].self, from: data) {
             tasks = decoded.map { TaskLogic.recover($0) }       // a task that was mid-run is paused, never repeated
-        }
+        } else { UnreadableFile.keepCopy(of: url) }
         let tools: [TaskTool] = [FetchPageTool(), FetchSearchHitTool(), AskModelTool(), ReadFileTool(allowedPath: { await MainActor.run { ResearchAgent.shared.pickedFile?.path } }),
                                  SearchWebTool(), SearchDocumentTool(), AgentAskTool(), ReadScreenTool(), SpeakTool(), BrowserOpenTool(), BrowserReadTool(),
                                  ComputerTaskTool(), PlanRequestTool(), RunPlanTool(), AnswerRequestTool()]

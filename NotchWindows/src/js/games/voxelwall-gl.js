@@ -47,7 +47,10 @@ vec3 vwField(vec2 uv, float t, vec4 bands, float scene, float intensity, vec3 co
     vec3 up = cross(fwd, right);
     float fov = city ? 0.95 : 1.35;
     vec3 rd = normalize(fwd + uv.x * right * fov + uv.y * up * fov);
-    vec3 sky = mix(colA * 0.08, colB * 0.12, smoothstep(-0.3, 0.6, uv.y)) + 0.015;
+    // The sky glows at the horizon, brighter with the bass, and the haze takes the same colour.
+    vec3 sun = normalize(vec3(0.45, 0.16, 1.0));
+    float glow = pow(max(dot(rd, sun), 0.0), 7.0);
+    vec3 sky = mix(colA * 0.08, colB * 0.12, smoothstep(-0.3, 0.6, uv.y)) + 0.015 + mix(colA, colB, 0.65) * glow * (0.20 + 0.30 * bands.x * intensity);
     if (rd.y > -0.01) return sky;
 
     vec2 cell = floor(ro.xz);
@@ -56,6 +59,7 @@ vec3 vwField(vec2 uv, float t, vec4 bands, float scene, float intensity, vec3 co
     vec2 tMax = ((cell + max(stepv, 0.0)) - ro.xz) / rd.xz;
     float tPrev = 0.0;
     int axis = 0;
+    float hPrev = 0.0;
     for (int i = 0; i < 160; i++) {
         float h = vwHeight(cell, t, bands, scene, intensity);
         float tNext = min(tMax.x, tMax.y);
@@ -67,23 +71,33 @@ vec3 vwField(vec2 uv, float t, vec4 bands, float scene, float intensity, vec3 co
             float k = h / (city ? 6.0 : 6.5);
             vec3 base = vwPalette(k, colA, colB);
             vec3 col;
+            float fine = exp(-th * 0.035);                               // seams fade out far away instead of flickering
             if (side) {
                 float seam = smoothstep(0.0, 0.06, fract(p.y * 2.0)) * smoothstep(0.0, 0.06, 1.0 - fract(p.y * 2.0));
                 float edge = axis == 0 ? fract(p.z) : fract(p.x);
                 float vline = smoothstep(0.0, 0.05, edge) * smoothstep(0.0, 0.05, 1.0 - edge);
-                col = base * (axis == 0 ? 0.42 : 0.62) * (0.55 + 0.45 * seam * vline);
-                if (city && vwHash(vec2(floor((axis == 0 ? p.z : p.x) * 2.0), floor(p.y * 2.0)) + cell * 7.0) > 0.82 - bands.w * 0.3) col += colB * 0.5;   // lit windows
+                col = base * (axis == 0 ? 0.42 : 0.62) * (0.55 + 0.45 * mix(0.8, seam * vline, fine));
+                col *= 0.45 + 0.55 * smoothstep(0.0, 1.6, p.y - hPrev);         // darker in the corner where it meets the next column
+                col += colB * (axis == 0 ? 0.05 : 0.12) * smoothstep(0.35, 0.0, h - p.y) * (1.0 + bands.y * intensity);   // light catches the top edge
+                if (city && vwHash(vec2(floor((axis == 0 ? p.z : p.x) * 2.0), floor(p.y * 2.0)) + cell * 7.0) > 0.82 - bands.w * 0.3) col += mix(colB, vec3(1.0), 0.25) * (0.35 + 0.5 * vwHash(cell + floor(p.y * 2.0)));   // lit windows, not all the same
             } else {
                 vec2 f = fract(p.xz);
                 float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-                col = base * (0.85 + 0.35 * k) * (0.6 + 0.4 * smoothstep(0.0, 0.07, edge));
+                col = base * (0.85 + 0.35 * k) * (0.6 + 0.4 * mix(0.9, smoothstep(0.0, 0.07, edge), fine));
+                // Soft shade from taller neighbours, and the sky mirrored in the polished tops.
+                vec4 near = vec4(vwHeight(cell - vec2(1, 0), t, bands, scene, intensity), vwHeight(cell + vec2(1, 0), t, bands, scene, intensity), vwHeight(cell - vec2(0, 1), t, bands, scene, intensity), vwHeight(cell + vec2(0, 1), t, bands, scene, intensity)) - h;
+                vec4 shade = clamp(near, 0.0, 2.0) * 0.22 * clamp(1.0 - vec4(f.x, 1.0 - f.x, f.y, 1.0 - f.y) * 1.3, 0.0, 1.0);
+                col *= 1.0 - min(shade.x + shade.y + shade.z + shade.w, 0.7);
+                vec3 up2 = normalize(vec3((vwHash(cell) - 0.5) * 0.10, 1.0, (vwHash(cell + 3.7) - 0.5) * 0.10));
+                col += mix(colB, vec3(1.0), 0.45) * pow(max(dot(reflect(rd, up2), sun), 0.0), 26.0) * 0.9;
                 float sparkle = step(0.9, vwHash(cell + floor(t * 6.0))) * smoothstep(0.55, 0.9, k) * bands.w * intensity;
                 col += vec3(1.0) * sparkle * 1.4;
             }
             float fog = exp(-th * 0.022);
-            return mix(sky, col, fog);
+            return mix(sky, col, fog * (1.0 - 0.18 * exp(-p.y * 0.9)));       // a little mist in the valleys
         }
         tPrev = tNext;
+        hPrev = h;
         if (tMax.x < tMax.y) { tMax.x += tDelta.x; cell.x += stepv.x; axis = 0; }
         else { tMax.y += tDelta.y; cell.y += stepv.y; axis = 1; }
         if (tPrev > 120.0) break;
@@ -104,10 +118,13 @@ vec3 vwTunnel(vec2 uv, float t, vec4 bands, float intensity, vec3 colA, vec3 col
     float lit = smoothstep(0.55 - pulse * 0.4, 1.0, bump);
     vec2 f = vec2(fract(along), fract(z * 2.0));
     float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-    vec3 col = vwPalette(0.25 + bump * 0.75 * (0.6 + pulse), colA, colB) * (0.35 + 0.65 * smoothstep(0.0, 0.08, edge));
-    col += colB * lit * (0.25 + bands.w * intensity * 0.8);
+    float fine = smoothstep(0.03, 0.22, r);                              // far blocks melt together instead of flickering
+    vec3 col = vwPalette(0.25 + bump * 0.75 * (0.6 + pulse), colA, colB) * (0.35 + 0.65 * mix(0.7, smoothstep(0.0, 0.08, edge), fine));
+    col += mix(colB, vec3(1.0), 0.2 * lit) * lit * (0.30 + bands.w * intensity * 0.9) * (0.7 + 0.5 * smoothstep(0.0, 0.3, edge));
+    float ring = exp(-pow(fract(z * 0.08 - t * 0.55) * 9.0 - 1.2, 2.0));         // a ring of light runs down the tunnel with the bass
+    col += mix(colA, colB, 0.5) * ring * (0.10 + 0.7 * bands.x * intensity);
     float depthFade = smoothstep(0.0, 0.45, r);
-    return col * depthFade + colA * 0.25 * (1.0 - depthFade) * (0.5 + bands.x);
+    return col * depthFade + mix(colA, colB, 0.4) * (0.25 * (1.0 - depthFade) + 0.35 * exp(-r * 16.0)) * (0.5 + bands.x);
 }
 
 `;
@@ -118,7 +135,8 @@ ${FUNCS}
 void main(){vec2 size=R;vec2 position=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
 vec2 uv=(position-size*0.5)/size.y;uv.y=-uv.y;
 vec3 rgb=(S>1.5&&S<2.5)?vwTunnel(uv,T,B,1.0,A,C):vwField(uv,T,B,S,1.0,A,C);
-float vig=smoothstep(1.25,0.35,length(uv*vec2(0.85,1.1)));rgb*=0.55+0.45*vig;o=vec4(clamp(rgb,0.,1.),1.);}`;
+float vig=smoothstep(1.25,0.35,length(uv*vec2(0.85,1.1)));rgb*=0.55+0.45*vig;
+rgb=max(rgb,0.);rgb=rgb*(1.+rgb*.18)/(1.+rgb*.34)*1.10+(vwHash(position+fract(T)*61.)-.5)/255.;o=vec4(clamp(rgb,0.,1.),1.);}`;
 const VS = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 

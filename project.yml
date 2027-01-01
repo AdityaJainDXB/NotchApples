@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.2.97"
+    MARKETING_VERSION: "2.2.98"
     CURRENT_PROJECT_VERSION: "268"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
@@ -34,6 +34,10 @@ targets:
         buildPhase: resources
       # The mascot greeting (a character moves across the notch when the Mac wakes) is shared with the Windows app.
       - path: NotchWindows/src/js/mascots.js
+        buildPhase: resources
+      # The New Year animation (WebGL) is shared with the Windows app.
+      - path: NotchWindows/src/js/newyear
+        type: folder
         buildPhase: resources
       # The Plane game's engine is shared with the Windows app.
       - path: NotchWindows/src/js/games/plane-sim.js
@@ -146,6 +150,7 @@ targets:
       - path: NotchAppleTests
         excludes:
           - SettingsSearchTests.swift
+      - NotchApple/Core/NewYearLogic.swift
       - NotchApple/Modules/Claude/MathText.swift
       - NotchApple/Modules/Claude/AIModes.swift
       - NotchApple/Modules/Claude/AIProviders.swift

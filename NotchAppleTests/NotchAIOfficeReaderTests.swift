@@ -91,6 +91,7 @@ final class NotchAIOfficeReaderTests: XCTestCase {
         XCTAssertEqual(OfficeReader.columnIndex("AA3"), 26)
         XCTAssertEqual(OfficeReader.columnIndex("AB12"), 27)
         XCTAssertEqual(OfficeReader.columnIndex("12"), 0)
+        XCTAssertEqual(OfficeReader.columnIndex(String(repeating: "Z", count: 40)), 16_383)   // a damaged file, not a crash
     }
 
     // MARK: Bad input

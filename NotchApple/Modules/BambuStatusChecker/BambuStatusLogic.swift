@@ -272,8 +272,7 @@ enum BambuStatusLogic {
     }
 
     private static func double(_ any: Any?) -> Double? {
-        if let n = any as? NSNumber { return n.doubleValue }
-        if let s = any as? String { return Double(s) }
-        return nil
+        let v = (any as? NSNumber)?.doubleValue ?? (any as? String).flatMap { Double($0) }
+        return v.flatMap { $0.isFinite && abs($0) < 1e6 ? $0 : nil }      // "nan" or 1e300 would crash when it is rounded for the card
     }
 }

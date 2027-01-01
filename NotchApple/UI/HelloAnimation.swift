@@ -21,6 +21,7 @@ enum HelloAnimation {
 
     /// At launch: ask for the name the first time, then say hello.
     static func start() {
+        NewYearAnimation.schedule()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             if isOn && !UserDefaults.standard.bool(forKey: askedKey) { askName() }
             show()
@@ -48,6 +49,7 @@ enum HelloAnimation {
 
     /// Plays the hello (at most once every 20 seconds, and never while the notch is hidden or the hello is off).
     static func show(force: Bool = false) {
+        if !force, NewYearAnimation.playIfDue() { lastShown = Date(); return }   // once, in the first days of January
         // "Play it now" in Settings (force) always plays: it is a test, so a hidden notch, Meeting Mode or the 20-second gap don't stop it.
         guard isOn || force, force || (!SettingsManager.shared.isNotchHidden && !MeetingMode.shared.active && Date().timeIntervalSince(lastShown) > 20),
               let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else { return }
