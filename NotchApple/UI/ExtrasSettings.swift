@@ -15,6 +15,7 @@ struct ExtrasSettings: View {
     @State private var confirmAddHooks = false
     @State private var hookMessage: String?
     @AppStorage(HelloAnimation.onKey) private var helloOn = true
+    @AppStorage(NewYearAnimation.onKey) private var newYearOn = true
     @AppStorage(ThermalWatcher.key) private var heatWarning = true
     @AppStorage(MeetingMode.key) private var meetingMode = true
     @AppStorage(CapturePrivacy.key) private var hideFromCapture = false
@@ -52,6 +53,10 @@ struct ExtrasSettings: View {
                 }.disabled(!helloOn || !helloCharacter.hasPrefix("f1"))
                 Button("Play it now") { HelloAnimation.show(force: true) }.disabled(!helloOn)
             } header: { Text("Hello from the notch") } footer: { Text("When Notch Apple starts and when your Mac wakes up, the notch opens and says hello with your name: written by hand, Mac style, or by a character that moves across the notch their own way.") }
+            Section {
+                Toggle("Celebrate the New Year", isOn: $newYearOn)
+                Button("Play it now") { NewYearAnimation.playNow() }
+            } header: { Text("New Year") } footer: { Text("Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and the new year, over the whole screen for 15 seconds. It plays at midnight if Notch Apple is open, otherwise the first time you open your Mac in the first week of January, once a year. Your clicks go through it, and it stays away in Meeting Mode or while the notch is hidden.") }
             Section {
                 Toggle("Dim the menu bar while the notch is open", isOn: $dimMenuBar)
             } header: { Text("Menu bar") } footer: { Text("When the notch opens, the menu bar of the app you are in (File, Edit, View, Go, Window, Help) fades down so the notch is what you look at. Only the menu bar strip dims: your windows are untouched and you can still click the menus. It needs no permission.") }

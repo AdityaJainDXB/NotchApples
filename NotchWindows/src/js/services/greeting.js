@@ -5,6 +5,7 @@
 
 import { load, save } from '../store.js';
 import { invoke, hasTauri } from '../native.js';
+import * as newyear from './newyear.js';
 
 /// The same list as js/mascots.js (a test keeps them equal), plus the handwriting.
 export const CHARACTERS = [
@@ -35,6 +36,7 @@ let last = 0;
 
 /// Plays the greeting (at most once every 20 seconds unless `force`, and never while it is off).
 export async function show(force = false) {
+  if (!force && newyear.playIfDue()) { last = Date.now(); return; }   // once, in the first days of January
   if (!hasTauri || !isOn()) return;
   if (!force && Date.now() - last < 20000) return;
   last = Date.now();
@@ -47,5 +49,5 @@ export function start() {
   // Windows doesn't tell a web page that the PC woke up, but timers stop while it sleeps: a gap of over 30 seconds between two
   // 5-second ticks means it was asleep (a lid opened, or Start, or a key pressed).
   let tick = Date.now();
-  setInterval(() => { const now = Date.now(); if (now - tick > 30000) show(); tick = now; }, 5000);
+  setInterval(() => { const now = Date.now(); if (now - tick > 30000) show(); tick = now; newyear.tick(); }, 5000);
 }

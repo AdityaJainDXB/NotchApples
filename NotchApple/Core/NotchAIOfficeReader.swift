@@ -309,6 +309,7 @@ enum OfficeReader {
         for u in ref.uppercased().unicodeScalars {
             guard u.value >= 65, u.value <= 90 else { break }
             n = n * 26 + Int(u.value - 64)
+            if n > 16_384 { return 16_383 }       // Excel's last column (XFD): a damaged file must not overflow or make a giant row
         }
         return max(0, n - 1)
     }

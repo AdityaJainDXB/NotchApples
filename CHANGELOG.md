@@ -4,6 +4,21 @@ Every Notch Apple release, newest first. The latest few are also on the [README]
 
 > **About old versions:** Mac releases before 1.34.10 and Windows releases before 1.31.0 were removed from the Releases page to keep it short. Their notes stay below, and the code for every version is in the repository's history.
 
+### Mac 2.2.98 · Windows 2.2.98 BETA · 1 January 2027 · Happy New Year
+
+**Mac**
+
+- New: a New Year celebration. Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and a golden 2027 with your name, then flows back into the notch. It plays once, the first time you open Notch Apple or your Mac in the first week of January, and live at midnight next time. Turn it off or play it again in Settings → Notch Extras
+- Changed: liquid metal looks like real liquid. It now has a surface that bulges and ripples and reflects soft lights, and the outline of the closed notch has the fine coloured edges of polished chrome
+- Changed: Music Wall has more depth: a glowing horizon that follows the bass, soft shadows between the blocks, shiny tops, and no flicker in the distance
+- Fixed: a damaged spreadsheet or a strange reading from a Bambu printer could crash the app
+- Fixed: saved keys, AI connectors and AI tasks are no longer at risk of being overwritten when their file cannot be read
+
+**Windows**
+
+- New: a New Year celebration. Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and a golden 2027 with your name, then flows back into the notch. It plays once, the first time you open Notch Apple or wake your PC in the first week of January, and live at midnight next time. Turn it off or play it again in Settings
+- Changed: Music Wall has more depth: a glowing horizon that follows the bass, soft shadows between the blocks, shiny tops, and no flicker in the distance
+
 ### Mac 2.2.97 · Windows 2.2.97 BETA · 27 December 2026 · Steadier chat rooms, helpers and flights
 
 **Mac**

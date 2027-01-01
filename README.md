@@ -151,6 +151,15 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 ## What's new
 
+### Mac 2.2.98 · Windows 2.2.98 BETA · 1 January 2027 · Happy New Year
+
+- New: a New Year celebration. Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and a golden 2027 with your name, then flows back into the notch. It plays once, the first time you open Notch Apple or your Mac in the first week of January, and live at midnight next time. Turn it off or play it again in Settings → Notch Extras
+- Changed: liquid metal looks like real liquid. It now has a surface that bulges and ripples and reflects soft lights, and the outline of the closed notch has the fine coloured edges of polished chrome
+- Changed: Music Wall has more depth: a glowing horizon that follows the bass, soft shadows between the blocks, shiny tops, and no flicker in the distance
+- Fixed: a damaged spreadsheet or a strange reading from a Bambu printer could crash the app
+- Fixed: saved keys, AI connectors and AI tasks are no longer at risk of being overwritten when their file cannot be read
+- Windows: the New Year celebration and the Music Wall changes too
+
 ### Mac 2.2.97 · Windows 2.2.97 BETA · 27 December 2026 · Steadier chat rooms, helpers and flights
 
 - Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size
@@ -164,14 +173,6 @@ More screenshots of the capture overlay, the AI answer, the settings and the Win
 
 - Changed: the notch opens and closes more smoothly on every Mac. Effects that loop (liquid metal, the AI orb) hold still for the moment the notch springs open or shut, hovered liquid metal and the glowing outlines now move at your screen's full refresh rate (120 Hz on ProMotion MacBooks), and resting liquid metal uses less of the graphics chip
 - Windows: no code changes
-
-### Mac 2.2.95 · Windows 2.2.95 BETA · 25 December 2026 · Gates and delays for your flights
-
-- Added: a flight you track can show its gate, terminal, times and delay, and pinned flights show the gate or delay beside the notch (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
-- Fixed: skipping 10 seconds on Netflix in Chrome, Arc, Brave and Edge
-- Changed: Settings lists FlightAware among the services the app talks to, if you add a key
-- Windows: Added: a flight you track can show its gate, terminal, times and delay, and a pinned flight shows the gate or delay on the pill (Pro). It needs your own FlightAware key, which you add in Parcels & Flights; without one it shows height and speed as before
-- Windows: Fixed: a plane on the ground no longer says "In the air · 0 ft"
 
 ## Plugins
 

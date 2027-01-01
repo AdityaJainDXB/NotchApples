@@ -20,6 +20,13 @@ struct ReleaseNote: Identifiable {
 
 enum WhatsNew {
     static let releases: [ReleaseNote] = [
+        ReleaseNote(version: "2.2.98", date: "1 January 2027", headline: "Happy New Year", items: [
+            "- New: a New Year celebration. Gold drips out of the notch, counts down 3, 2, 1, and bursts into fireworks and a golden 2027 with your name, then flows back into the notch. It plays once, the first time you open Notch Apple or your Mac in the first week of January, and live at midnight next time. Turn it off or play it again in Settings → Notch Extras",
+            "- Changed: liquid metal looks like real liquid. It now has a surface that bulges and ripples and reflects soft lights, and the outline of the closed notch has the fine coloured edges of polished chrome",
+            "- Changed: Music Wall has more depth: a glowing horizon that follows the bass, soft shadows between the blocks, shiny tops, and no flicker in the distance",
+            "- Fixed: a damaged spreadsheet or a strange reading from a Bambu printer could crash the app",
+            "- Fixed: saved keys, AI connectors and AI tasks are no longer at risk of being overwritten when their file cannot be read"
+        ]),
         ReleaseNote(version: "2.2.97", date: "27 December 2026", headline: "Steadier chat rooms, helpers and flights", items: [
             "- Fixed: someone in a chat room could close everyone else's Notch Apple by sending a made-up file size",
             "- Fixed: the app could close by itself when a connected AI tool or the local voice engine quit unexpectedly",

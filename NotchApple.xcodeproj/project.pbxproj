@@ -91,6 +91,7 @@
 		1F47FD4F38BE4A81EFF56C58 /* NotchAIOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2423D108CDE5F6BD54334EB /* NotchAIOAuth.swift */; };
 		1F53E5CFEC0D07871784A1D2 /* eagle-ride.js in Resources */ = {isa = PBXBuildFile; fileRef = 5335866028CCCA64B2560D3E /* eagle-ride.js */; };
 		1F98FFB41D7259515F74B7F0 /* HomeScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E4553119DFE4964812B5DD8 /* HomeScreenView.swift */; };
+		1FB64A7BC589E70BE19AC9CE /* NewYearTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59980269B2716AF9A4700CF3 /* NewYearTests.swift */; };
 		1FC29FA540EA342E75C6FB1B /* CardsLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04639220ABBD701F4F5AB0A /* CardsLogicTests.swift */; };
 		2006B2451159E4A12E70E69B /* plane-sim.js in Resources */ = {isa = PBXBuildFile; fileRef = DC8C118088B36E22640A6C5F /* plane-sim.js */; };
 		21586C0BF170E4B586EF009A /* ModuleOrganizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4894C776E7909EF42A1F97E9 /* ModuleOrganizer.swift */; };
@@ -211,6 +212,7 @@
 		4EDBB7FC8DD45731886C0746 /* EagleRideGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4258877FB506A1DE0F81BD38 /* EagleRideGameView.swift */; };
 		4EE43B47C35CAFE3515E63D6 /* NotchAIDictationLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982D940C5EE446B9F0AF3F6B /* NotchAIDictationLogic.swift */; };
 		4F3206332D56F0A6B0295ADB /* CompanionServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0918F482C2DF3A150F375D22 /* CompanionServer.swift */; };
+		4F3F54DD2F2E01FD0CEC9B27 /* UnreadableFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98B70EC93F451405008CA65 /* UnreadableFile.swift */; };
 		4F8945FFF59B50DD983D51A3 /* ScreenCaptureActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBF8382AEA6C022EC53D433C /* ScreenCaptureActions.swift */; };
 		4FC9841CB1364996A1E4D349 /* ConvertEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9421252B3647F418E2F023A2 /* ConvertEngine.swift */; };
 		4FDD201056401D9B0D0BDA0C /* trivia.js in Resources */ = {isa = PBXBuildFile; fileRef = ABC5932929FD1B6531B3A198 /* trivia.js */; };
@@ -274,6 +276,7 @@
 		6411DBA270E4594DD6E7E500 /* SmartHomeLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A4B06A001F63424485AE1E /* SmartHomeLogic.swift */; };
 		6417411E18C8510A01E94E24 /* CustomProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6990C97BC4CC845C430404C /* CustomProviderTests.swift */; };
 		64BEA71FB75D9034B0C9B2F1 /* NotchAIVoiceEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D7DFF34145FC76E3CDCBD7A /* NotchAIVoiceEngineTests.swift */; };
+		6564BB46EBF90FD19005C64F /* NewYearLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8B25303969DAD30D459335 /* NewYearLogic.swift */; };
 		65B56909C9ECB5DE034BB543 /* NotchAITaskTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00C15D268B3400D0DB5DF87 /* NotchAITaskTests.swift */; };
 		65E49B470932813D55A3B43D /* UpdateFeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E2CDCE2AD3600E816DD832 /* UpdateFeedTests.swift */; };
 		665D37222F33D194EE9EB74E /* ClaudeUsageLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7765304556C50213C9EC28B5 /* ClaudeUsageLogic.swift */; };
@@ -489,6 +492,7 @@
 		B0AC885FD38FB70F71567AD7 /* AIDetectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38256C722D5D29ED102121E /* AIDetectorView.swift */; };
 		B161A2F89644EA0B46F5BF87 /* NotchAITools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34C127AC2A7984A57F92883 /* NotchAITools.swift */; };
 		B1A06B6D0ED69867365EC2AF /* PluginPinning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D0C556292784B35ACD5779 /* PluginPinning.swift */; };
+		B1A7EEDB1CF2B2B0038A08BF /* NewYearLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8B25303969DAD30D459335 /* NewYearLogic.swift */; };
 		B1AF23B59772849977B2E69C /* PluginsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 908CD072D0A46C818B89DD0D /* PluginsView.swift */; };
 		B1D5C73DA5343AEC67AEA413 /* ReleaseNotesLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97239C5312CEE57CDB5E326B /* ReleaseNotesLogic.swift */; };
 		B2E2F500190CD038CCC17DC1 /* MathEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526D84DF56B341F78C517FDE /* MathEngineTests.swift */; };
@@ -613,6 +617,7 @@
 		DCE9CF6CAF6F38227D18150F /* F1Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466B2516F7D15E3C623784BC /* F1Model.swift */; };
 		DD77808AC84C93F4ED44E0D6 /* BoardGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 565FBD6851D4877BC775D95B /* BoardGames.swift */; };
 		DD9148F5585BAB4679D8E965 /* NotchAIVoiceLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA733A97D7EDB8049686608A /* NotchAIVoiceLogic.swift */; };
+		DD9D450E418733AB3A4361E3 /* newyear in Resources */ = {isa = PBXBuildFile; fileRef = EDFFCDC50D34502D485E2064 /* newyear */; };
 		DDDDB7E81AB5751C2D7A3F80 /* ShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33BEEDB2663AD6544E5061C7 /* ShortcutsView.swift */; };
 		DE77C3549F770D06FD785330 /* ThreeCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED53B0C1CD18E5886610F36E /* ThreeCardTests.swift */; };
 		DE787D98D8EB9B7B2E4CB705 /* F1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EFD1D83C7FB4561E3A2CC27 /* F1View.swift */; };
@@ -635,6 +640,7 @@
 		E4A8691B9E40E9A1159E0192 /* ScreenContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F604E21800ABE4562C45CE31 /* ScreenContextTests.swift */; };
 		E4C7AF50DFDFF1294A1D65E3 /* SystemExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8F449DF06A0234C90957EC /* SystemExtras.swift */; };
 		E520C0932205D238B274BCE2 /* DoItView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E110D84068F1FF553B96B6E /* DoItView.swift */; };
+		E61B956DF91801C8561E5BAF /* NewYearAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AB1626EFBA3569CD63CD0 /* NewYearAnimation.swift */; };
 		E6AB0BB519CF8FCA9D604EC8 /* SystemStatsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0261C9487F10782B8FFD351 /* SystemStatsReader.swift */; };
 		E7029682EAC6B561E5AFF3E9 /* GeminiFallbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10EB7314C2DFD8AAF92A92A /* GeminiFallbackTests.swift */; };
 		E939E90FAF6BDF621DD802D5 /* NotchBehavior.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C02C79EB9558F42EE15425 /* NotchBehavior.swift */; };
@@ -780,6 +786,7 @@
 		1940B20688933C3A74510BE8 /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
 		194AE15F63853B715420206A /* NotchAIVoiceEngines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIVoiceEngines.swift; sourceTree = "<group>"; };
 		1951F9A6444DB9F503B2FD2B /* MeetingSummaryLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingSummaryLogic.swift; sourceTree = "<group>"; };
+		1A8B25303969DAD30D459335 /* NewYearLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewYearLogic.swift; sourceTree = "<group>"; };
 		1AA637D9531681F5007585BF /* ClaudeUsagePaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUsagePaceTests.swift; sourceTree = "<group>"; };
 		1AD68AAB70138C11AD1C119D /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
 		1AD83FE945F918CCA120DE27 /* NotchAITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAITests.swift; sourceTree = "<group>"; };
@@ -914,6 +921,7 @@
 		572FFE43DE13E5E3A4C818F2 /* ModuleLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleLayout.swift; sourceTree = "<group>"; };
 		5792CE85AA6CB6DC3BEA6960 /* NotchAIAgentLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIAgentLogic.swift; sourceTree = "<group>"; };
 		5815BC064DA00FB0ECA0DD87 /* PrivateGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateGame.swift; sourceTree = "<group>"; };
+		59980269B2716AF9A4700CF3 /* NewYearTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewYearTests.swift; sourceTree = "<group>"; };
 		59BC3F5D6F85A5FDFC39D94F /* ClipboardLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardLink.swift; sourceTree = "<group>"; };
 		5A7687E5F02BA5A9C7ECCC75 /* WellbeingLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WellbeingLogic.swift; sourceTree = "<group>"; };
 		5C151FE67E6474F51CD20219 /* HotCornerLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotCornerLogic.swift; sourceTree = "<group>"; };
@@ -998,6 +1006,7 @@
 		7FA95D922A40D6601CCC213A /* AppAudioTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAudioTap.swift; sourceTree = "<group>"; };
 		7FDE01CD471675041FCD4DD9 /* NotchAIRoutinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIRoutinesView.swift; sourceTree = "<group>"; };
 		7FE82F3C55958F6C18C387BC /* NotchAIDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIDocuments.swift; sourceTree = "<group>"; };
+		806AB1626EFBA3569CD63CD0 /* NewYearAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewYearAnimation.swift; sourceTree = "<group>"; };
 		81150E6B4F5BE3E2EB5CE1A1 /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		813CF5ACE0591AF47CA5C5F6 /* MeetingNotesLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingNotesLogic.swift; sourceTree = "<group>"; };
 		817DDCD453E4AD4BA5A96101 /* OllamaDiagnosticsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OllamaDiagnosticsLogic.swift; sourceTree = "<group>"; };
@@ -1086,6 +1095,7 @@
 		A796045509A3D302FB95EF4A /* NotchAIDocumentAndSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIDocumentAndSearchTests.swift; sourceTree = "<group>"; };
 		A867CACABB3FC748CD5D0638 /* LinksShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinksShelf.swift; sourceTree = "<group>"; };
 		A86F7ABE9C93935F6764DF17 /* SecretLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretLogic.swift; sourceTree = "<group>"; };
+		A98B70EC93F451405008CA65 /* UnreadableFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnreadableFile.swift; sourceTree = "<group>"; };
 		A9E160C9C8DBBE561F7DD2AD /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
 		AA066AA071F83565E1CF81EC /* NotchAITeachingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAITeachingTests.swift; sourceTree = "<group>"; };
 		AA8FAA626F890D87BEF5F238 /* UtilitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilitiesView.swift; sourceTree = "<group>"; };
@@ -1250,6 +1260,7 @@
 		ED43344457B89969F8103870 /* AIExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIExtras.swift; sourceTree = "<group>"; };
 		ED4360216F9C51D0A876996E /* NotchAIVoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIVoiceView.swift; sourceTree = "<group>"; };
 		ED53B0C1CD18E5886610F36E /* ThreeCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeCardTests.swift; sourceTree = "<group>"; };
+		EDFFCDC50D34502D485E2064 /* newyear */ = {isa = PBXFileReference; lastKnownFileType = folder; name = newyear; path = NotchWindows/src/js/newyear; sourceTree = SOURCE_ROOT; };
 		EE1E2B240A1BA666531C905A /* GamesMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesMenuTests.swift; sourceTree = "<group>"; };
 		EE3DF37ECFE22BA6B80763D9 /* TennisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TennisView.swift; sourceTree = "<group>"; };
 		EE57913A6BF1A082CB823276 /* NotchAIConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchAIConversationView.swift; sourceTree = "<group>"; };
@@ -1566,6 +1577,7 @@
 				321AEDF869EDFDD140BAC7F0 /* ModuleContentView.swift */,
 				4894C776E7909EF42A1F97E9 /* ModuleOrganizer.swift */,
 				B790EEB4462E110FE4001DEE /* Motion.swift */,
+				806AB1626EFBA3569CD63CD0 /* NewYearAnimation.swift */,
 				DA504390801D2F46F32707CD /* NotchMotion.swift */,
 				F07E1B78F23E06B22957659F /* NotchPlacementEditor.swift */,
 				1C5A54FB338D3A1C23699078 /* NotchRootView.swift */,
@@ -1697,6 +1709,7 @@
 				772CBD2EBA6BACD49192A470 /* MeetingSummaryTests.swift */,
 				FAD8B98D0C5A260C98386133 /* ModuleLayoutTests.swift */,
 				0F548E2157A119D180EAC46E /* NamedTimerTests.swift */,
+				59980269B2716AF9A4700CF3 /* NewYearTests.swift */,
 				A33E0BDD7BDBF8D4407EB8A4 /* NotchAIAgentSupportTests.swift */,
 				D5B8AC40B0D3E3430768607B /* NotchAIAgentTests.swift */,
 				191608C86B8A7A6A05121AA3 /* NotchAIConversationTests.swift */,
@@ -1828,6 +1841,7 @@
 				C8EDB281E38038EB25BFB0D2 /* ModuleLayoutLogic.swift */,
 				E9BC705D2AB9550EE9339978 /* ModuleRegistry.swift */,
 				869FA0DCFB5761CB6BB319C2 /* NamedTimerLogic.swift */,
+				1A8B25303969DAD30D459335 /* NewYearLogic.swift */,
 				5792CE85AA6CB6DC3BEA6960 /* NotchAIAgentLogic.swift */,
 				CA6B065FCD066E9B9DC0511A /* NotchAIAgentSupport.swift */,
 				2A26B80A8364506087C3B028 /* NotchAIConnectorCatalog.swift */,
@@ -1889,6 +1903,7 @@
 				9F05BAECF9EDAF2F5A745F05 /* TodoLogic.swift */,
 				B0C674605BA6B03937B3BC94 /* TokenTrailLogic.swift */,
 				755B22C2370E85554D2C56DF /* TourLogic.swift */,
+				A98B70EC93F451405008CA65 /* UnreadableFile.swift */,
 				223DF7525EF47087BAD0DD8B /* UpdateCadenceLogic.swift */,
 				91C60D5E0497858899252D40 /* UpdateChecker.swift */,
 				1CB3E4938594C70774215625 /* UpdateFeedLogic.swift */,
@@ -1963,6 +1978,7 @@
 			isa = PBXGroup;
 			children = (
 				F3AFED57764B805B3A659A96 /* mascots.js */,
+				EDFFCDC50D34502D485E2064 /* newyear */,
 				2468DBE40C82375AF42F0C6E /* games */,
 			);
 			path = js;
@@ -2741,6 +2757,7 @@
 				2F27B29ABFD1084E8B37A8A4 /* klick in Resources */,
 				8C329389C8C1FAE5D6CD17CA /* leaderboard.js in Resources */,
 				1D9F417218462C6873B13217 /* mascots.js in Resources */,
+				DD9D450E418733AB3A4361E3 /* newyear in Resources */,
 				1515E3E2B42DF6C13489EF86 /* nightshift-logic.js in Resources */,
 				5FC8FBC7D5A465315FB27591 /* nightshift.js in Resources */,
 				14BB6F024439C7EDE0DCBD2C /* nowplaying.js in Resources */,
@@ -2964,6 +2981,8 @@
 				24F83028F1AEB920C645968B /* MusicSleepTimer.swift in Sources */,
 				C66AB6DBBE6A8C411CA73585 /* NamedTimerLogic.swift in Sources */,
 				2CBA8151266305CFFA637D9F /* NamedTimers.swift in Sources */,
+				E61B956DF91801C8561E5BAF /* NewYearAnimation.swift in Sources */,
+				6564BB46EBF90FD19005C64F /* NewYearLogic.swift in Sources */,
 				1991B0E773B918C8002267FC /* NightShiftGameView.swift in Sources */,
 				BBAC304513C3A28C3306A3C6 /* NonNecessitiesView.swift in Sources */,
 				CBF01E65E59AFCA5A27010DF /* NotchAIAgentLogic.swift in Sources */,
@@ -3155,6 +3174,7 @@
 				A7D1F48F2AC33272CBC6837F /* TrustSettings.swift in Sources */,
 				777EE2CF4832CD05B28ECAA6 /* TwoPlayerGames.swift in Sources */,
 				1CEE83D2920A754B4BB7ABF0 /* UndoToast.swift in Sources */,
+				4F3F54DD2F2E01FD0CEC9B27 /* UnreadableFile.swift in Sources */,
 				28B64F942027DAED884BDCAC /* UpdateCadenceLogic.swift in Sources */,
 				6A45649B04783F57F515062D /* UpdateChecker.swift in Sources */,
 				C0F51A45A30EFE4AE68F92F5 /* UpdateFeedLogic.swift in Sources */,
@@ -3303,6 +3323,8 @@
 				C7E011E3E6578C0F925D2E4D /* ModuleLayoutTests.swift in Sources */,
 				B49D7DD495557CD121470026 /* NamedTimerLogic.swift in Sources */,
 				035650D735E7B4C68380B632 /* NamedTimerTests.swift in Sources */,
+				B1A7EEDB1CF2B2B0038A08BF /* NewYearLogic.swift in Sources */,
+				1FB64A7BC589E70BE19AC9CE /* NewYearTests.swift in Sources */,
 				0443DCC9888EE720B7CE7E1F /* NotchAIAgentLogic.swift in Sources */,
 				687A68084BCE91BF6B315E5A /* NotchAIAgentSupport.swift in Sources */,
 				4AF8917675D581D77994D413 /* NotchAIAgentSupportTests.swift in Sources */,
@@ -3556,7 +3578,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.97;
+				MARKETING_VERSION = 2.2.98;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3696,7 +3718,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.97;
+				MARKETING_VERSION = 2.2.98;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

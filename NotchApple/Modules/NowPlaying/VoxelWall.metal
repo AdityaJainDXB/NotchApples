@@ -61,7 +61,10 @@ static float3 vwField(float2 uv, float t, float4 bands, float scene, float inten
     float3 up = cross(fwd, right);
     float fov = city ? 0.95 : 1.35;
     float3 rd = normalize(fwd + uv.x * right * fov + uv.y * up * fov);
-    float3 sky = mix(colA * 0.08, colB * 0.12, smoothstep(-0.3, 0.6, uv.y)) + 0.015;
+    // The sky glows at the horizon, brighter with the bass, and the haze takes the same colour.
+    float3 sun = normalize(float3(0.45, 0.16, 1.0));
+    float glow = pow(max(dot(rd, sun), 0.0), 7.0);
+    float3 sky = mix(colA * 0.08, colB * 0.12, smoothstep(-0.3, 0.6, uv.y)) + 0.015 + mix(colA, colB, 0.65) * glow * (0.20 + 0.30 * bands.x * intensity);
     if (rd.y > -0.01) return sky;
 
     float2 cell = floor(ro.xz);
@@ -70,6 +73,7 @@ static float3 vwField(float2 uv, float t, float4 bands, float scene, float inten
     float2 tMax = ((cell + max(stepv, 0.0)) - ro.xz) / rd.xz;
     float tPrev = 0.0;
     int axis = 0;
+    float hPrev = 0.0;
     for (int i = 0; i < 160; i++) {
         float h = vwHeight(cell, t, bands, scene, intensity);
         float tNext = min(tMax.x, tMax.y);
@@ -81,23 +85,33 @@ static float3 vwField(float2 uv, float t, float4 bands, float scene, float inten
             float k = h / (city ? 6.0 : 6.5);
             float3 base = vwPalette(k, colA, colB);
             float3 col;
+            float fine = exp(-th * 0.035);                               // seams fade out far away instead of flickering
             if (side) {
                 float seam = smoothstep(0.0, 0.06, fract(p.y * 2.0)) * smoothstep(0.0, 0.06, 1.0 - fract(p.y * 2.0));
                 float edge = axis == 0 ? fract(p.z) : fract(p.x);
                 float vline = smoothstep(0.0, 0.05, edge) * smoothstep(0.0, 0.05, 1.0 - edge);
-                col = base * (axis == 0 ? 0.42 : 0.62) * (0.55 + 0.45 * seam * vline);
-                if (city && vwHash(float2(floor((axis == 0 ? p.z : p.x) * 2.0), floor(p.y * 2.0)) + cell * 7.0) > 0.82 - bands.w * 0.3) col += colB * 0.5;   // lit windows
+                col = base * (axis == 0 ? 0.42 : 0.62) * (0.55 + 0.45 * mix(0.8, seam * vline, fine));
+                col *= 0.45 + 0.55 * smoothstep(0.0, 1.6, p.y - hPrev);         // darker in the corner where it meets the next column
+                col += colB * (axis == 0 ? 0.05 : 0.12) * smoothstep(0.35, 0.0, h - p.y) * (1.0 + bands.y * intensity);   // light catches the top edge
+                if (city && vwHash(float2(floor((axis == 0 ? p.z : p.x) * 2.0), floor(p.y * 2.0)) + cell * 7.0) > 0.82 - bands.w * 0.3) col += mix(colB, float3(1.0), 0.25) * (0.35 + 0.5 * vwHash(cell + floor(p.y * 2.0)));   // lit windows, not all the same
             } else {
                 float2 f = fract(p.xz);
                 float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-                col = base * (0.85 + 0.35 * k) * (0.6 + 0.4 * smoothstep(0.0, 0.07, edge));
+                col = base * (0.85 + 0.35 * k) * (0.6 + 0.4 * mix(0.9, smoothstep(0.0, 0.07, edge), fine));
+                // Soft shade from taller neighbours, and the sky mirrored in the polished tops.
+                float4 near = float4(vwHeight(cell - float2(1, 0), t, bands, scene, intensity), vwHeight(cell + float2(1, 0), t, bands, scene, intensity), vwHeight(cell - float2(0, 1), t, bands, scene, intensity), vwHeight(cell + float2(0, 1), t, bands, scene, intensity)) - h;
+                float4 shade = clamp(near, 0.0, 2.0) * 0.22 * clamp(1.0 - float4(f.x, 1.0 - f.x, f.y, 1.0 - f.y) * 1.3, 0.0, 1.0);
+                col *= 1.0 - min(shade.x + shade.y + shade.z + shade.w, 0.7);
+                float3 up2 = normalize(float3((vwHash(cell) - 0.5) * 0.10, 1.0, (vwHash(cell + 3.7) - 0.5) * 0.10));
+                col += mix(colB, float3(1.0), 0.45) * pow(max(dot(reflect(rd, up2), sun), 0.0), 26.0) * 0.9;
                 float sparkle = step(0.9, vwHash(cell + floor(t * 6.0))) * smoothstep(0.55, 0.9, k) * bands.w * intensity;
                 col += float3(1.0) * sparkle * 1.4;
             }
             float fog = exp(-th * 0.022);
-            return mix(sky, col, fog);
+            return mix(sky, col, fog * (1.0 - 0.18 * exp(-p.y * 0.9)));       // a little mist in the valleys
         }
         tPrev = tNext;
+        hPrev = h;
         if (tMax.x < tMax.y) { tMax.x += tDelta.x; cell.x += stepv.x; axis = 0; }
         else { tMax.y += tDelta.y; cell.y += stepv.y; axis = 1; }
         if (tPrev > 120.0) break;
@@ -118,10 +132,13 @@ static float3 vwTunnel(float2 uv, float t, float4 bands, float intensity, float3
     float lit = smoothstep(0.55 - pulse * 0.4, 1.0, bump);
     float2 f = float2(fract(along), fract(z * 2.0));
     float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-    float3 col = vwPalette(0.25 + bump * 0.75 * (0.6 + pulse), colA, colB) * (0.35 + 0.65 * smoothstep(0.0, 0.08, edge));
-    col += colB * lit * (0.25 + bands.w * intensity * 0.8);
+    float fine = smoothstep(0.03, 0.22, r);                              // far blocks melt together instead of flickering
+    float3 col = vwPalette(0.25 + bump * 0.75 * (0.6 + pulse), colA, colB) * (0.35 + 0.65 * mix(0.7, smoothstep(0.0, 0.08, edge), fine));
+    col += mix(colB, float3(1.0), 0.2 * lit) * lit * (0.30 + bands.w * intensity * 0.9) * (0.7 + 0.5 * smoothstep(0.0, 0.3, edge));
+    float ring = exp(-pow(fract(z * 0.08 - t * 0.55) * 9.0 - 1.2, 2.0));         // a ring of light runs down the tunnel with the bass
+    col += mix(colA, colB, 0.5) * ring * (0.10 + 0.7 * bands.x * intensity);
     float depthFade = smoothstep(0.0, 0.45, r);
-    return col * depthFade + colA * 0.25 * (1.0 - depthFade) * (0.5 + bands.x);
+    return col * depthFade + mix(colA, colB, 0.4) * (0.25 * (1.0 - depthFade) + 0.35 * exp(-r * 16.0)) * (0.5 + bands.x);
 }
 
 [[ stitchable ]] half4 voxelWall(float2 position, half4 color, float2 size, float time, float4 bands, float scene, float intensity, half4 a, half4 b) {
@@ -132,6 +149,8 @@ static float3 vwTunnel(float2 uv, float t, float4 bands, float intensity, float3
                                              : vwField(uv, time, bands, scene, intensity, colA, colB);
     float vignette = smoothstep(1.25, 0.35, length(uv * float2(0.85, 1.1)));
     rgb *= 0.55 + 0.45 * vignette;
+    // Bright light rolls off softly and keeps its colour; fine noise hides stripes in the dark.
+    rgb = max(rgb, 0.0); rgb = rgb * (1.0 + rgb * 0.18) / (1.0 + rgb * 0.34) * 1.10 + (vwHash(position + fract(time) * 61.0) - 0.5) / 255.0;
     return half4(half3(clamp(rgb, 0.0, 1.0)), 1.0h);
 }
 

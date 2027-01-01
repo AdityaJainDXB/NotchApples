@@ -41,7 +41,7 @@ final class MCPStore: ObservableObject {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Notch apple", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("notchai-connectors.json")
-        if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode([MCPServerConfig].self, from: data) { servers = saved }
+        if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode([MCPServerConfig].self, from: data) { servers = saved } else { UnreadableFile.keepCopy(of: url) }
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.disconnectAll() }
         }

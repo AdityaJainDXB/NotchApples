@@ -692,6 +692,45 @@ async fn greeting_show(app: AppHandle, id: String, name: String, notch_height: f
     Ok(())
 }
 
+/// The New Year animation: a transparent, click-through window over the whole main screen (see src/js/newyear). It closes itself.
+/// `boom_at` is midnight in milliseconds since 1970, or 0 to play straight away.
+#[tauri::command]
+async fn newyear_show(app: AppHandle, year: i32, name: String, boom_at: f64) -> Result<(), String> {
+    let monitor = app.primary_monitor().ok().flatten().ok_or("no monitor")?;
+    let scale = monitor.scale_factor();
+    let screen = monitor.size().to_logical::<f64>(scale);
+    let origin = monitor.position().to_logical::<f64>(scale);
+    if let Some(old) = app.get_webview_window("newyear") {
+        let _ = old.close();
+    }
+    let params = serde_json::json!({ "year": year, "name": name, "notchWidth": 200, "notchHeight": 34, "boomAt": boom_at });
+    // One pixel short of the screen, so Windows does not take it for a full-screen game and silence notifications.
+    let window = WebviewWindowBuilder::new(&app, "newyear", WebviewUrl::App("js/newyear/play.html".into()))
+        .title("Notch Apple: Happy New Year")
+        .inner_size(screen.width, screen.height - 1.0)
+        .position(origin.x, origin.y)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focused(false)
+        .focusable(false)
+        .visible_on_all_workspaces(true)
+        .initialization_script(format!("window.NOTCH_NEWYEAR = {};", params))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let _ = window.set_ignore_cursor_events(true);
+    // 15 seconds of animation, a few for the page to get ready, and up to 7 more before midnight.
+    let wait = if boom_at > 0.0 { 25 } else { 19 };
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
+        let _ = window.close();
+    });
+    Ok(())
+}
+
 /// Closes the greeting window early (for example when the notch is hidden).
 #[tauri::command]
 fn greeting_hide(app: AppHandle) {
@@ -840,7 +879,7 @@ fn main() {
             awake::set_keep_awake, awake::keep_awake_state,
             system_stats, top_processes, transliterate, capture_screen,
             installed_apps, path_info, launch_app, open_path, reveal_path, open_url,
-            pick_app, pick_folder, pick_file, open_browser, browser_place, browser_hide, browser_close, browser_nav, lyrics_overlay_show, lyrics_overlay_hide, widget_show, widget_hide, voxel_show, voxel_hide, desertheat_open, levels::voxel_levels, greeting_show, greeting_hide, privategame::private_game_save, privategame::private_game_open, privategame::private_game_remove,
+            pick_app, pick_folder, pick_file, open_browser, browser_place, browser_hide, browser_close, browser_nav, lyrics_overlay_show, lyrics_overlay_hide, widget_show, widget_hide, voxel_show, voxel_hide, desertheat_open, levels::voxel_levels, greeting_show, greeting_hide, newyear_show, privategame::private_game_save, privategame::private_game_open, privategame::private_game_remove,
             index::search_files, index::set_search_folders, index::search_status,
             icons::icons,
             watch::screen_time, watch::set_edge_trigger, watch::privacy_now, watch::foreground_now, watch::minimize_external,

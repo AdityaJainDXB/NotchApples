@@ -2,6 +2,7 @@
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 1 Jan 2027: 2.2.98 (New Year): a shared WebGL New Year animation as a full-screen pop-up on both apps, reworked liquid metal (Mac) and Music Wall (both) shaders, and fixes for the spreadsheet column overflow, Bambu NaN, and secrets, connector and task files being overwritten when unreadable. Open: not seen in the installed app or on a Windows PC.
 - 27 Dec 2026: 2.2.97 (weekly audit fixes): chat-room file-size crash, SIGPIPE from MCP/Piper helpers, companion sessions end on remove/off, Claude max_tokens 8192 and no temperature, Windows flight-feed race, x-apikey redirect guard. Open: audit MEDIUMs (spreadsheet overflow, Bambu NaN, secrets.json wipe on read error, AppleScript on main, stale pid kill) not fixed.
 - 25 Dec 2026: 2.2.96 (smoother notch): NotchMotion pauses liquid metal and the AI orb while the notch springs open or shut; hovered metal and the Duo outline run at the display refresh rate (no 30/60 fps cap). Open: not timed with Instruments or seen on a real Mac; the CI Mac build is ad-hoc signed.
 - 25 Dec 2026: 2.2.95 release notes and version. Open: try flights with a real FlightAware key, and Netflix in Chrome.

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year</title>
+<style>
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; cursor: default; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; transition: opacity .6s; }
+#plain { position: fixed; inset: 0; display: none; place-items: center; text-align: center; background: rgba(8, 5, 18, .72); color: #ffd27a; font: 700 72px -apple-system, "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="plain" role="status"></div>
+<script src="scene.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
